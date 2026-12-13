@@ -1,0 +1,47 @@
+# Builds the PWA and publishes it to the "deploy-web" branch, which Hostinger pulls into the staging site.
+# Set the repository variable STAGING_API_BASE_URL (Settings → Secrets and variables → Actions → Variables),
+# e.g. https://dempo-api-staging.onrender.com/api/v1
+name: Deploy web (staging)
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "infra/hostinger/**", ".github/workflows/deploy-web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release
+      - name: Server settings and API address
+        env:
+          API_BASE_URL: ${{ vars.STAGING_API_BASE_URL }}
+        run: |
+          cp ../infra/hostinger/.htaccess build/web/.htaccess
+          echo "window.DEMPO_API_BASE_URL = \"${API_BASE_URL}\";" > build/web/config.js
+          echo "Built commit ${GITHUB_SHA::7} for API ${API_BASE_URL:-<not set>}"
+      - name: Publish to the deploy-web branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: app/build/web
+          publish_branch: deploy-web
+          force_orphan: true
+          commit_message: "Deploy web ${{ github.sha }}"

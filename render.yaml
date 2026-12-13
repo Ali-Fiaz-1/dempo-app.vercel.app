@@ -1,0 +1,27 @@
+# Render blueprint for the DEMPO staging backend.
+# Render → New → Blueprint → pick this repository. Values marked "sync: false" are typed in the Render dashboard.
+services:
+  - type: web
+    name: dempo-api-staging
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: ENVIRONMENT
+        value: staging
+      - key: DATABASE_URL  # Neon connection string (keep it secret)
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS  # the staging site, e.g. https://dempo.example.com
+        sync: false
+      - key: SEED_PASSWORD  # password for the dummy demo accounts
+        sync: false
