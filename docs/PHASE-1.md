@@ -52,7 +52,30 @@ and the `phase-1` tag is pushed.
 - App: `flutter analyze` no issues, 3 tests pass, release web build OK; signed in as Super Admin in the browser,
   dashboard, branches, employees (search, table) checked against the live API.
 - AI: 10 tests pass, lint clean; demo detected up to 4 people per frame with skeletons and posture labels.
-- Not yet checked locally: PostgreSQL (runs in CI) and Docker Compose (Docker not installed on this PC).
+- PostgreSQL 16 on the development PC: migration up/down/up and seed (run twice); API and app run on it.
+- GitHub Actions: backend (incl. PostgreSQL), AI and Flutter jobs all pass; deploy-web publishes the PWA build.
+- Demo mode: one-click sign-in as Super Admin, HR Manager, Branch Manager and Employee, each checked in the browser.
+- Not checked: `docker compose up` (Docker is not installed on the development PC).
+
+## Compared with the Phase 1 plan (DEMPO Phase Plan PDF)
+
+| Plan item | Owner | Status |
+|---|---|---|
+| Repository, structure, README, `.gitignore` | A | Done |
+| Branch protection on `main` | A | Open: needs GitHub Pro or a public repo for a private repository |
+| Add B and C as collaborators | A | Open: waiting for the members' GitHub usernames |
+| GitHub Actions CI | A | Done (backend, AI, Flutter) |
+| Flutter project, theme, PWA, login, forgot password, app shell, dashboards | A | Done |
+| Branches and Employees screens connected to the API | A | Done |
+| AI project, YOLOv8n-Pose skeleton on a video, simulated camera | B | Done |
+| Script that sends a posture event to the backend | B | Done on the AI side (`--send`); the receiving endpoint is Phase 2 (POST-06) |
+| 3–5 real test clips with consent | B | Open: client input; a dummy clip is used until then |
+| Note on camera angle and distance | B | Done (`ai/samples/README.md`) |
+| FastAPI, settings, OpenAPI docs, Docker Compose | C | Done (Compose not run locally) |
+| Tables, migration, JWT login, roles and branch checks, Argon2 | C | Done |
+| Branch and employee APIs, seed data | C | Done |
+| Each member's work merged from their own account | All | Open: all work is under the project owner's account |
+| Tag `phase-1` | All | Done (13 Dec 2026) |
 
 ## Done when
 

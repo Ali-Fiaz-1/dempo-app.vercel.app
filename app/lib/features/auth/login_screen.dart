@@ -28,12 +28,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _busy = false;
   String? _error;
 
+  String? _demoBusyEmail; // the demo account being signed in
+
   static const _demoAccounts = [
-    ('admin@dempo.test', 'Super Admin'),
-    ('hr@dempo.test', 'HR Manager'),
-    ('manager.lahore@dempo.test', 'Branch Manager'),
-    ('employee@dempo.test', 'Employee'),
+    _DemoAccount('admin@dempo.test', 'Super Admin', Icons.verified_user_outlined),
+    _DemoAccount('hr@dempo.test', 'HR Manager', Icons.badge_outlined),
+    _DemoAccount('manager.lahore@dempo.test', 'Branch Manager', Icons.apartment_outlined),
+    _DemoAccount('employee@dempo.test', 'Employee', Icons.person_outline),
   ];
+
+  /// Demo mode: one click signs in as the chosen role with its dummy account.
+  Future<void> _demoSignIn(_DemoAccount account) async {
+    setState(() {
+      _demoBusyEmail = account.email;
+      _error = null;
+      _email.text = account.email;
+      _password.text = AppConfig.demoPassword;
+    });
+    try {
+      await ref.read(authControllerProvider.notifier).login(
+            email: account.email,
+            password: AppConfig.demoPassword,
+            rememberMe: false,
+          );
+    } catch (error) {
+      if (mounted) setState(() => _error = friendlyError(error));
+    } finally {
+      if (mounted) setState(() => _demoBusyEmail = null);
+    }
+  }
 
   @override
   void initState() {
@@ -145,7 +168,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               if (AppConfig.showDemoAccounts) ...[
                 const SizedBox(height: 24),
-                _DemoAccounts(accounts: _demoAccounts, onPick: (email) => setState(() => _email.text = email)),
+                _DemoAccounts(
+                  accounts: _demoAccounts,
+                  busyEmail: _demoBusyEmail,
+                  enabled: !_busy && _demoBusyEmail == null,
+                  onPick: _demoSignIn,
+                ),
               ],
             ],
           ),
@@ -181,11 +209,22 @@ class _ErrorBanner extends StatelessWidget {
   }
 }
 
-class _DemoAccounts extends StatelessWidget {
-  const _DemoAccounts({required this.accounts, required this.onPick});
+class _DemoAccount {
+  const _DemoAccount(this.email, this.role, this.icon);
 
-  final List<(String, String)> accounts;
-  final ValueChanged<String> onPick;
+  final String email;
+  final String role;
+  final IconData icon;
+}
+
+/// Demo mode panel: one button per role that signs in straight away with dummy data.
+class _DemoAccounts extends StatelessWidget {
+  const _DemoAccounts({required this.accounts, required this.busyEmail, required this.enabled, required this.onPick});
+
+  final List<_DemoAccount> accounts;
+  final String? busyEmail;
+  final bool enabled;
+  final ValueChanged<_DemoAccount> onPick;
 
   @override
   Widget build(BuildContext context) {
@@ -199,26 +238,56 @@ class _DemoAccounts extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Demo accounts', style: TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 2),
+          Row(
+            children: [
+              const Icon(Icons.bolt_rounded, size: 18, color: AppColors.warning),
+              const SizedBox(width: 6),
+              const Text('Demo mode', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.warning.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: const Text('DUMMY DATA', style: TextStyle(color: AppColors.warning, fontSize: 10, fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
           const Text(
-            'Tap to fill the email. The password is in the project README.',
+            'Sign in with one click as any role.',
             style: TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (email, role) in accounts)
-                ActionChip(
-                  label: Text(role),
-                  tooltip: email,
-                  onPressed: () => onPick(email),
-                  backgroundColor: AppColors.surfaceHigh,
-                  side: const BorderSide(color: AppColors.border),
-                ),
-            ],
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = (constraints.maxWidth - 8) / 2;
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final account in accounts)
+                    SizedBox(
+                      width: width,
+                      child: OutlinedButton.icon(
+                        key: ValueKey('demo-${account.role}'),
+                        onPressed: enabled ? () => onPick(account) : null,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 42),
+                          backgroundColor: AppColors.surfaceHigh,
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        icon: busyEmail == account.email
+                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                            : Icon(account.icon, size: 18),
+                        label: Text(account.role, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ],
       ),

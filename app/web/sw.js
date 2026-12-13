@@ -4,7 +4,7 @@
  * - Network first: users always get the newest build when online; the cache is only a fallback.
  * - API calls (another origin) are never cached; live data needs a connection.
  */
-const CACHE = 'dempo-shell-v1';
+const CACHE = 'dempo-shell-v2';
 const SHELL = [
   './',
   'index.html',
@@ -38,7 +38,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(request)
+    // "no-cache" asks the server whether the file changed, so a new build is picked up at once (PWA-05).
+    fetch(request, { cache: 'no-cache' })
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();

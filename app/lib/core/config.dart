@@ -16,6 +16,10 @@ class AppConfig {
   static final String apiBaseUrl =
       _buildApiBaseUrl.isNotEmpty ? _buildApiBaseUrl : (runtimeApiBaseUrl() ?? _localApiBaseUrl);
 
-  /// Shows the demo account list on the login screen (dummy data only).
+  /// Demo mode: one-click sign-in buttons for each role on the login screen (dummy data only).
+  /// Turn off for the client's live system with --dart-define=SHOW_DEMO_ACCOUNTS=false.
   static const showDemoAccounts = bool.fromEnvironment('SHOW_DEMO_ACCOUNTS', defaultValue: true);
+
+  /// Password of the seeded demo accounts (SEED_PASSWORD in the backend). Dummy data only.
+  static const demoPassword = String.fromEnvironment('DEMO_PASSWORD', defaultValue: 'Dempo@12345');
 }
