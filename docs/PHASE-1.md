@@ -69,7 +69,7 @@ and the `phase-1` tag is pushed.
 | Branches and Employees screens connected to the API | A | Done |
 | AI project, YOLOv8n-Pose skeleton on a video, simulated camera | B | Done |
 | Script that sends a posture event to the backend | B | Done on the AI side (`--send`); the receiving endpoint is Phase 2 (POST-06) |
-| 3–5 real test clips with consent | B | Open: client input; a dummy clip is used until then |
+| 3–5 real test clips with consent | B | Done: 5 free Pexels office clips (model-released), see `ai/samples/README.md` |
 | Note on camera angle and distance | B | Done (`ai/samples/README.md`) |
 | FastAPI, settings, OpenAPI docs, Docker Compose | C | Done (Compose not run locally) |
 | Tables, migration, JWT login, roles and branch checks, Argon2 | C | Done |

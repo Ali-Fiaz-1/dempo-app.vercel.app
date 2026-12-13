@@ -60,6 +60,7 @@ def main() -> None:
     writer = None
     totals: Counter[str] = Counter()
     people_seen = 0
+    snapshot_has_people = False
     timings = []
 
     try:
@@ -93,8 +94,10 @@ def main() -> None:
                 h, w = image.shape[:2]
                 writer = cv2.VideoWriter(str(args.out / "annotated.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 2, (w, h))
             writer.write(image)
-            if frame.index == 0 or (people and not (args.out / "snapshot.jpg").exists()):
+            # Snapshot: the first frame with a person in it (or frame 0 if nobody is ever detected).
+            if (frame.index == 0 or people) and not snapshot_has_people:
                 cv2.imwrite(str(args.out / "snapshot.jpg"), image)
+                snapshot_has_people = bool(people)
             print(f"frame {frame.index:3d}  t={frame.timestamp:5.1f}s  people={len(people)}  "
                   + "  ".join(f"P{i}={classify(p, thresholds).posture.value}" for i, p in enumerate(people, start=1)))
     finally:
