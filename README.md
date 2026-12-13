@@ -1,0 +1,110 @@
+# DEMPO – Digital Employee Management & Performance Optimization
+
+An employee management and performance system for companies with several branches. Office cameras and AI measure
+attendance, activity and sitting posture, and every employee gets a daily efficiency score from 0 to 100.
+Delivered as one web app that installs as a **PWA** on Windows, macOS, Linux, Android and iPhone/iPad.
+
+| Part | Folder | Technology | Owner |
+|---|---|---|---|
+| App (PWA) | [`app/`](app/) | Flutter Web (Dart) | A – Hamza Rasheed |
+| AI vision service | [`ai/`](ai/) | Python, YOLOv8-Pose, OpenCV | B – M. Fareed |
+| Backend API | [`backend/`](backend/) | Python, FastAPI, SQLAlchemy, Alembic | C – M. Umair Nadeem |
+| Database | – | PostgreSQL (Neon on staging), Redis | C |
+| Deployment | [`docker-compose.yml`](docker-compose.yml), [`infra/`](infra/) | Docker, Nginx, MediaMTX | C |
+
+## Phase status
+
+| Phase | Dates | Status |
+|---|---|---|
+| Phase 1 – Foundation | 14 – 15 Dec 2026 | Done: backend, Flutter PWA, AI service ([checklist](docs/PHASE-1.md)) |
+| Phase 2 – Workforce core, cameras & AI | 16 – 31 Dec 2026 | Planned |
+| Phase 3 – Scoring, alerts, dashboards, reports | 1 – 8 Jan 2027 | Planned |
+| Testing week | 11 – 15 Jan 2027 | Planned |
+| Final delivery | 18 Jan 2027 | Planned |
+
+## Run locally
+
+### Option A – Docker (recommended)
+
+Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+```bash
+docker compose up --build
+```
+
+- API: http://localhost:8000 · API docs: http://localhost:8000/docs
+- PostgreSQL on `localhost:5432` (user/password/database: `dempo`), Redis on `localhost:6379`
+- Demo data is loaded automatically.
+
+### Option B – Backend without Docker (SQLite)
+
+Needs Python 3.12.
+
+```bash
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+alembic upgrade head
+python -m app.seed
+uvicorn app.main:app --reload
+```
+
+Run the tests with `pytest`.
+
+## Demo accounts (dummy data)
+
+All demo accounts use the password set in `SEED_PASSWORD` (see [`backend/.env.example`](backend/.env.example)).
+
+| Email | Role | Branch |
+|---|---|---|
+| admin@dempo.test | Super Admin | Lahore Head Office |
+| hr@dempo.test | HR Manager | Lahore Head Office |
+| manager.lahore@dempo.test | Branch Manager | Lahore Head Office |
+| manager.karachi@dempo.test | Branch Manager | Karachi Branch |
+| manager.islamabad@dempo.test | Branch Manager | Islamabad Branch |
+| employee@dempo.test | Employee | Lahore Head Office |
+
+The seed also creates 3 branches, 9 departments and 24 employees. Names, CNICs and photos
+([pravatar.cc](https://pravatar.cc)) are dummy data.
+
+## API overview (Phase 1)
+
+| Method | Path | Purpose | Requirement |
+|---|---|---|---|
+| POST | `/api/v1/auth/login` | Sign in, returns access (15 min) and refresh token (7 days, 30 with "Remember me") | AUTH-02, AUTH-03 |
+| POST | `/api/v1/auth/refresh` | New token pair; the old refresh token stops working | AUTH-02 |
+| POST | `/api/v1/auth/logout` | Revoke the refresh token | – |
+| GET | `/api/v1/auth/me` | Signed-in user, role, permissions, branch | AUTH-04 |
+| GET/POST | `/api/v1/branches` | List (scoped) / create branches | BRCH-01, BRCH-02 |
+| GET/PATCH/DELETE | `/api/v1/branches/{id}` | Detail / edit / delete (only without employees) | BRCH-01 |
+| POST | `/api/v1/branches/{id}/deactivate` · `/activate` | Change branch status | BRCH-01 |
+| GET/POST/PATCH/DELETE | `/api/v1/departments` | Departments per branch | EMPL-04 |
+| GET/POST | `/api/v1/employees` | List with search, filters, pagination (10/25/50) / add | EMPL-01, EMPL-02 |
+| GET/PATCH | `/api/v1/employees/{id}` | Detail / edit / deactivate | EMPL-02 |
+| GET | `/api/v1/roles` | Roles and permissions | AUTH-10 |
+| GET | `/api/v1/audit-logs` | Audit log | AUTH-07 |
+| GET | `/api/v1/dashboard/summary` | Headline counts for the dashboard | DASH-01 |
+| GET | `/health` | Health check | NFR-08 |
+
+### Security built in
+
+- Passwords hashed with Argon2; rule: 8+ characters with upper case, lower case and a digit (AUTH-09)
+- Login follows the FYP decision table; account locks for 15 minutes after 5 failed attempts (AUTH-03)
+- Every request checks the role's permissions and branch scope on the server (AUTH-04)
+- CNIC stored encrypted (NFR-02)
+- Logins and data changes written to the audit log (AUTH-07)
+
+## Repository structure
+
+```
+├── app/                Flutter web app (PWA)
+├── backend/            FastAPI API, database models, migrations, tests
+├── ai/                 YOLOv8-Pose vision service
+├── infra/              Nginx, MediaMTX and deployment configuration
+├── docs/               Plans, manuals, diagrams, test report
+└── docker-compose.yml  Local development stack
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the team's GitHub workflow.

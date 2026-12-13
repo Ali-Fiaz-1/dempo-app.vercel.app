@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Source for the PWA icons. Render with tool/make_icons.ps1 (headless Edge screenshots). -->
+<html>
+<head>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  svg { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4F7CFF"/>
+      <stop offset="1" stop-color="#22C3A6"/>
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed background so the maskable icon has no transparent edges -->
+  <rect width="512" height="512" fill="#0B1120"/>
+  <rect id="tile" x="56" y="56" width="400" height="400" rx="104" fill="url(#g)"/>
+  <!-- Rising bars and trend line: performance insight -->
+  <g fill="#FFFFFF">
+    <rect x="148" y="286" width="44" height="82" rx="12" opacity="0.85"/>
+    <rect x="234" y="236" width="44" height="132" rx="12" opacity="0.92"/>
+    <rect x="320" y="180" width="44" height="188" rx="12"/>
+  </g>
+  <polyline points="140,250 222,196 288,214 372,138" fill="none" stroke="#FFFFFF" stroke-width="18"
+            stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+  <circle cx="372" cy="138" r="16" fill="#FFFFFF"/>
+</svg>
+<script>
+  // ?maskable=1 shrinks the tile into the safe zone (inner 80%).
+  if (new URLSearchParams(location.search).get('maskable')) {
+    const tile = document.getElementById('tile');
+    tile.setAttribute('x', '0'); tile.setAttribute('y', '0');
+    tile.setAttribute('width', '512'); tile.setAttribute('height', '512'); tile.setAttribute('rx', '0');
+    document.querySelector('g').setAttribute('transform', 'translate(51 51) scale(0.8)');
+    document.querySelector('polyline').setAttribute('transform', 'translate(51 51) scale(0.8)');
+    document.querySelector('circle').setAttribute('transform', 'translate(51 51) scale(0.8)');
+  }
+</script>
+</body>
+</html>

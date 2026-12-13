@@ -1,0 +1,27 @@
+"""AI service settings, read from environment variables or ai/.env."""
+
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+AI_ROOT = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore", protected_namespaces=())
+
+    # YOLOv8 pose model. "yolov8n-pose.pt" is downloaded by Ultralytics on first use (about 6.5 MB).
+    pose_model: str = "yolov8n-pose.pt"
+    # POST-05: detections below this confidence are "Uncertain".
+    min_person_confidence: float = 0.5
+    min_keypoint_confidence: float = 0.5
+    # CAM-05: seconds between analysed frames (1 to 10).
+    frame_interval_seconds: float = 1.0
+    # Backend API that receives posture events (endpoint added in Phase 2, POST-06).
+    backend_url: str = "http://localhost:8000/api/v1"
+    service_token: str | None = None
+    samples_dir: Path = AI_ROOT / "samples"
+    output_dir: Path = AI_ROOT / "output"
+
+
+settings = Settings()

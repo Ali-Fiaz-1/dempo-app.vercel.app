@@ -1,0 +1,41 @@
+"""DEMPO API entry point. Run locally with: uvicorn app.main:app --reload"""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+
+from app.api.routes import auth, branches, departments, employees, misc
+from app.core.config import settings
+from app.core.database import SessionLocal
+
+app = FastAPI(
+    title=settings.app_name,
+    version="0.1.0",
+    description="Digital Employee Management & Performance Optimization – backend API.",
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    # The Flutter dev server picks a random localhost port, so allow localhost on any port.
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+for router in (auth.router, branches.router, departments.router, employees.router, misc.router):
+    app.include_router(router, prefix=settings.api_prefix)
+
+
+@app.get("/health", tags=["System"], summary="Health check (NFR-08)")
+def health() -> dict:
+    database = "ok"
+    try:
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
+    except Exception:  # noqa: BLE001 - report any database failure as unhealthy
+        database = "error"
+    return {"status": "ok" if database == "ok" else "degraded", "service": "backend", "database": database, "version": app.version}
