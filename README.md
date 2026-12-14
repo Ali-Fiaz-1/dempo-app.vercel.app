@@ -22,6 +22,20 @@ Delivered as one web app that installs as a **PWA** on Windows, macOS, Linux, An
 | Testing week | 11 – 15 Jan 2027 | Planned |
 | Final delivery | 18 Jan 2027 | Planned |
 
+## Staging (live)
+
+| What | Address |
+|---|---|
+| Website (installable PWA) | https://dempo-staging.vercel.app |
+| API | https://dempo-api-staging.vercel.app · docs: https://dempo-api-staging.vercel.app/docs |
+| Database | Neon project `dempo` (AWS Singapore) |
+
+Deploys are automatic: a commit on `main` that changes `backend/` redeploys the API, and one that changes
+`app/` rebuilds and redeploys the website (Vercel builds Flutter with `app/tool/vercel-build.sh`).
+On Vercel's free plan only the repository owner's commits deploy, so members open pull requests and the owner
+merges them with **Create a merge commit**. Database migrations are not run on Vercel: run
+`alembic upgrade head` against the staging database before merging a change that needs one.
+
 ## Run locally
 
 ### Option A – Docker (recommended)
