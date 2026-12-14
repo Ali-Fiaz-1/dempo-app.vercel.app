@@ -12,15 +12,18 @@ Delivered as one web app that installs as a **PWA** on Windows, macOS, Linux, An
 | Database | – | PostgreSQL (Neon on staging), Redis | C |
 | Deployment | [`docker-compose.yml`](docker-compose.yml), [`infra/`](infra/) | Docker, Nginx, MediaMTX | C |
 
-## Phase status
+## Project timeline
 
-| Phase | Dates | Status |
-|---|---|---|
-| Phase 1 – Foundation | 14 – 15 Dec 2026 | Done: backend, Flutter PWA, AI service ([checklist](docs/PHASE-1.md)) |
-| Phase 2 – Workforce core, cameras & AI | 16 – 31 Dec 2026 | Planned |
-| Phase 3 – Scoring, alerts, dashboards, reports | 1 – 8 Jan 2027 | Planned |
-| Testing week | 11 – 15 Jan 2027 | Planned |
-| Final delivery | 18 Jan 2027 | Planned |
+| Phase | Planned | Status | Completed | Details |
+|---|---|---|---|---|
+| **Phase 1** – Foundation | 14 – 15 Dec 2026 | **Completed** | **13 Dec 2026** (staging live 14 Dec) | [Checklist](docs/PHASE-1.md) · [Release `phase-1-complete`](../../releases/tag/phase-1-complete) |
+| **Phase 2** – Workforce core, cameras & AI | 16 – 31 Dec 2026 | **Next: starts 16 Dec 2026** | – | [Plan](docs/PHASE-2.md) |
+| **Phase 3** – Scoring, alerts, dashboards, reports | 1 – 8 Jan 2027 | Planned | – | – |
+| Testing week | 11 – 15 Jan 2027 | Planned | – | – |
+| Final delivery | 18 Jan 2027 | Planned | – | – |
+
+Each phase ends with a Git tag and a GitHub Release (`phase-1-complete`, `phase-2-complete`, `phase-3-complete`, then `v1.0`), so the
+code of every finished phase can be opened exactly as it was when the phase was completed.
 
 ## Staging (live)
 

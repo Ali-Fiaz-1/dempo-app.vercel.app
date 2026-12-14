@@ -1,5 +1,7 @@
 # Phase 1 – Foundation (Mon 14 – Tue 15 Dec 2026)
 
+**Status:** completed on **13 December 2026** (live staging published 14 December 2026; deadline was 15 December 2026) · Next: [Phase 2](PHASE-2.md), starting 16 December 2026
+
 Phase 1 is split into three parts, one per owner. The phase is done when every box below is ticked
 and the `phase-1` tag is pushed.
 
