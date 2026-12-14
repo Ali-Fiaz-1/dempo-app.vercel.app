@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.api.routes import (
+    announcements,
     attendance,
     auth,
     branches,
@@ -14,10 +15,13 @@ from app.api.routes import (
     employees,
     holidays,
     leave,
+    live,
     misc,
+    notifications,
     posture,
     roles,
     shifts,
+    tasks,
     users,
 )
 from app.core.config import settings
@@ -44,7 +48,7 @@ app.add_middleware(
 for router in (
     auth.router, users.router, roles.router, branches.router, departments.router, employees.router,
     shifts.router, holidays.router, cameras.router, attendance.router, leave.router, documents.router, posture.router,
-    misc.router,
+    tasks.router, announcements.router, notifications.router, live.router, misc.router,
 ):
     app.include_router(router, prefix=settings.api_prefix)
 

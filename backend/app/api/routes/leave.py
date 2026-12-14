@@ -23,6 +23,7 @@ from app.schemas.leave import (
 )
 from app.services import attendance_service as att
 from app.services import audit, leave_service
+from app.services import notifications as notes
 
 router = APIRouter(prefix="/leave", tags=["Leave"])
 
@@ -138,6 +139,13 @@ def _decide_check(db: Session, actor: User, leave: LeaveRequest) -> None:
         raise HTTPException(status.HTTP_409_CONFLICT, "You cannot decide your own leave request. Ask another approver.")
 
 
+def _tell_employee(db: Session, leave: LeaveRequest, decision: str) -> None:
+    notes.notify(
+        db, leave.employee.user_id, kind=f"leave_{decision}", title=f"Leave {decision}: {leave.start_date} to {leave.end_date}",
+        body=leave.decision_comment, link="/leave", entity="leave", entity_id=leave.id,
+    )
+
+
 @router.post("/requests/{request_id}/approve", response_model=LeaveRequestOut, summary="Approve: the calendar and the balance update")
 def approve(request_id: uuid.UUID, body: LeaveDecision, actor: Approver, request: Request, db: DbSession) -> LeaveRequestOut:
     leave = _get(db, request_id)
@@ -158,6 +166,7 @@ def approve(request_id: uuid.UUID, body: LeaveDecision, actor: Approver, request
         db, "leave_approved", user=actor, entity="leave", entity_id=leave.id,
         details={"employee": leave.employee.employee_code, "days": leave.days}, request=request,
     )
+    _tell_employee(db, leave, "approved")
     db.commit()
     db.refresh(leave)
     return LeaveRequestOut.model_validate(leave)
@@ -171,6 +180,7 @@ def reject(request_id: uuid.UUID, body: LeaveDecision, actor: Approver, request:
     _decide_check(db, actor, leave)
     leave.status, leave.decided_by_id, leave.decided_at, leave.decision_comment = "rejected", actor.id, utcnow(), body.comment.strip()
     audit.record(db, "leave_rejected", user=actor, entity="leave", entity_id=leave.id, details={"employee": leave.employee.employee_code}, request=request)
+    _tell_employee(db, leave, "rejected")
     db.commit()
     db.refresh(leave)
     return LeaveRequestOut.model_validate(leave)

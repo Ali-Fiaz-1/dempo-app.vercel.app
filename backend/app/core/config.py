@@ -56,6 +56,11 @@ class Settings(BaseSettings):
     max_document_mb: int = 10
     max_documents_per_employee: int = 50
 
+    # Tasks, reminders and the live status board (TASK-01, TASK-04, ALRT-09, DASH-04)
+    max_task_attachments: int = 5
+    task_reminder_hours: int = 24  # the assignee is reminded this long before the due time
+    live_stale_seconds: int = 180  # an AI result older than this no longer counts as the live state
+
     # CORS: comma-separated origins; localhost on any port is always allowed in local env.
     cors_origins: str = ""
 

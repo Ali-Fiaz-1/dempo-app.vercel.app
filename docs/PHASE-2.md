@@ -1,6 +1,6 @@
 # Phase 2 – Workforce core, cameras & AI (Wed 16 – Thu 31 Dec 2026)
 
-**Status:** in progress (backend for Parts 2.1 and 2.2 is live on staging; app and AI work starts 16 Dec 2026) · **Completed:** – (filled in when the `phase-2-complete` tag is created)
+**Status:** in progress (backend for Parts 2.1 to 2.3 is live on staging; app and AI work starts 16 Dec 2026) · **Completed:** – (filled in when the `phase-2-complete` tag is created)
 
 Phase 1 (completed 13 Dec 2026) delivered the foundation: login and roles, branches, employees, the installable PWA,
 the AI skeleton demo and live staging. Phase 2 adds everything an HR system needs, plus cameras and AI working live.
@@ -81,6 +81,25 @@ Rules: *late* = check-in after shift start + grace (default **10 min**), and `la
 
 **Done when:** a manager assigns a task and the employee moves it to Review, the manager approves it, the notification centre shows reminders, and the AI output has one posture and one activity result per minute per person.
 
+### Part 2.3 backend is ready: API for the app
+
+Live on the staging API (`/docs`), all paths under `/api/v1`. What Hamza can build on:
+
+| Screen | Endpoints |
+|---|---|
+| Task board | `GET /tasks?status=&assignee_id=&branch_id=&priority=&overdue=true&mine=true&search=&page_size=200` → group by `status` (todo, in_progress, review, done). Each task has `allowed_moves` (the columns this user may drop it on), `is_overdue` (highlight it, TASK-04) and `can_edit` |
+| Task moves | `POST /tasks/{id}/move {to, comment}`. Employee: To Do → In Progress, In Progress → Review ("Mark as Completed"). Manager: Review → Done (approve) or Review → In Progress (return; the comment is saved on the task). Every other move is refused; nobody approves their own task |
+| Create / edit task (Super Admin, Branch Manager) | `POST /tasks {title, description, assignee_id, due_at, priority: low\|medium\|high}` (`due_at` like `2026-12-20T18:00`, Pakistan time) · `PATCH /tasks/{id}` · `DELETE /tasks/{id}` |
+| Task detail | `GET /tasks/{id}` (with `comments`: author and time) · `POST /tasks/{id}/comments {body}` · attachments: `POST /tasks/{id}/attachments` (multipart `file`, PDF/JPG/PNG, max 5 × 10 MB), `GET …/attachments/{aid}/download`, `DELETE …/attachments/{aid}` |
+| Task numbers (TASK-05) | `GET /tasks/stats?employee_id=&branch_id=&due_from=&due_to=` → `completed_pct` (Done of all) and `on_time_pct` (sent to Review by the due time, of Done) |
+| Announcements | Read: `GET /announcements` (only those for me, not expired). Manage (Super Admin, HR, Branch Manager for own branch): `GET /announcements/manage`, `POST /announcements {title, body, audience: all\|branch\|role, branch_id, role_id, expires_at}`, `PATCH /announcements/{id}`, `POST /announcements/{id}/withdraw` |
+| Notification centre | `GET /notifications?tab=all\|unread\|alerts\|reminders` · bell counter `GET /notifications/unread-count` (poll every 10 s) · `POST /notifications/{id}/read` · `POST /notifications/read-all?tab=`. Each item has `category` (alert, reminder, info), `kind`, `title`, `body` and `link` (where to go in the app) |
+| Employee dashboard (DASH-02) | `GET /dashboard/me` → today, this month's attendance totals, task numbers, next 5 tasks, leave balances, latest 5 announcements, unread count (`efficiency_score` comes in Phase 3) |
+| HR dashboard (DASH-03) | `GET /dashboard/hr?branch_id=` → headcount, today's attendance totals, pending leave requests, late arrivals |
+| Live status board (DASH-04, for Fareed's screen in 2.4) | `GET /live/status?branch_id=&department_id=&state=` (poll every 10 s) → one row per employee with `state`: working, idle, inactive, absent (from the AI, while its last result is under 3 minutes old), otherwise from attendance: present, checked_out, not_started, absent, on_leave, off |
+
+How reminders work on staging: Vercel runs no scheduler during the day, so reminders (check-in reminder at shift start + grace, task due in 24 hours) are created the moment the app next asks for that user's notifications, which it does every 10 seconds while open. Each reminder is created once. You get notifications automatically for: new or changed task, task ready for review, approved or returned, new comment, leave approved or rejected, and announcements. Alerts (the Alerts tab) arrive in Phase 3.
+
 ## Part 2.4 – Live AI, integration and release (28 – 31 Dec)
 
 | Owner | Tasks |
@@ -118,5 +137,8 @@ Tick the boxes as work is merged. Dates are filled in when a part is completed.
   - [ ] A – Hamza: check-in/out with webcam presence check, calendar and daily summary, shifts, holidays and leave screens, Documents tab
   - [ ] B – Fareed: simulated camera service, sending posture events to the endpoint, frame interval, confidence rule
 - [ ] **Part 2.3** – Tasks, notifications, dashboards and per-minute AI (due 27 Dec) · completed: –
+  - [x] C – Umair: backend for tasks (board moves, comments, attachments, overdue, reminders, statistics), announcements, notification centre and reminders, live status, employee and HR dashboards · **done 15 Dec 2026** (built ahead of schedule; 175 automated tests pass)
+  - [ ] A – Hamza: task board and detail, announcements, notification centre, employee and HR dashboards
+  - [ ] B – Fareed: per-minute posture and activity, threshold profiles, seat-zone mapping
 - [ ] **Part 2.4** – Live AI, integration and release (due 31 Dec) · completed: –
 - [ ] Tag `phase-2-complete` and GitHub Release · completed: –

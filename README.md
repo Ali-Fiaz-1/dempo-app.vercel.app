@@ -17,7 +17,7 @@ Delivered as one web app that installs as a **PWA** on Windows, macOS, Linux, An
 | Phase | Planned | Status | Completed | Details |
 |---|---|---|---|---|
 | **Phase 1** – Foundation | 14 – 15 Dec 2026 | **Completed** | **13 Dec 2026** (staging live 14 Dec) | [Checklist](docs/PHASE-1.md) · [Release `phase-1-complete`](../../releases/tag/phase-1-complete) |
-| **Phase 2** – Workforce core, cameras & AI | 16 – 31 Dec 2026 | **In progress** (backend for Parts 2.1 and 2.2 live on staging) | – | [Plan](docs/PHASE-2.md) |
+| **Phase 2** – Workforce core, cameras & AI | 16 – 31 Dec 2026 | **In progress** (backend for Parts 2.1 to 2.3 live on staging) | – | [Plan](docs/PHASE-2.md) |
 | **Phase 3** – Scoring, alerts, dashboards, reports | 1 – 8 Jan 2027 | Planned | – | – |
 | Testing week | 11 – 15 Jan 2027 | Planned | – | – |
 | Final delivery | 18 Jan 2027 | Planned | – | – |
@@ -123,6 +123,14 @@ The seed also creates 3 branches, 9 departments and 24 employees. Names, CNICs a
 | GET/POST/DELETE | `/api/v1/employees/{id}/documents` · `/{doc}/download` | Employee documents: PDF/JPG/PNG, 10 MB, 50 per employee | EMPL-05 |
 | POST | `/api/v1/ai/posture-events` | AI service sends posture events (`Bearer` service token) | POST-06, AUTH-11 |
 | GET | `/api/v1/posture-events` | Stored posture events | POST-06 |
+| GET/POST | `/api/v1/tasks` · GET `/tasks/stats` | Task board and list (filters, overdue) / create and assign / completed and on-time % | TASK-01, 04, 05 |
+| GET/PATCH/DELETE | `/api/v1/tasks/{id}` | Task with comments / edit / delete | TASK-01 |
+| POST | `/api/v1/tasks/{id}/move` | Board move; only the allowed moves work | TASK-02, TASK-03 |
+| POST | `/api/v1/tasks/{id}/comments` · `/attachments` | Comments; up to 5 attachments of 10 MB (PDF/JPG/PNG) | TASK-01, TASK-03 |
+| GET/POST/PATCH | `/api/v1/announcements` · `/manage` · `/{id}/withdraw` | Announcements for me / to manage; audience all, branch or role; expiry | ANNC-01 |
+| GET/POST | `/api/v1/notifications` · `/unread-count` · `/{id}/read` · `/read-all` | Notification centre: All, Unread, Alerts, Reminders; reminders for check-in and tasks due | ALRT-09 |
+| GET | `/api/v1/live/status` | Live status board (poll every 10 s) | DASH-04 |
+| GET | `/api/v1/dashboard/me` · `/dashboard/hr` | Employee dashboard / HR dashboard | DASH-02, DASH-03 |
 | GET | `/health` | Health check | NFR-08 |
 
 Attendance rules (Annex B): *late* = check-in after shift start + grace (default 10 min), and `late_minutes` are counted **from shift start**; early exit = minutes before shift end. Days and shifts use `TIMEZONE=Asia/Karachi`. On the Vercel staging API a request body is limited to about **4.5 MB**, so documents above that size are refused there even though the app limit is 10 MB.
