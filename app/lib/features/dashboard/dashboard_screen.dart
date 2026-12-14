@@ -46,7 +46,7 @@ class DashboardScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
           summary.when(
-            loading: () => const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator())),
+            loading: () => const Column(children: [SkeletonCards(), SizedBox(height: 24), SkeletonList(rows: 5)]),
             error: (error, _) => ErrorView(message: friendlyError(error), onRetry: () => ref.invalidate(dashboardSummaryProvider)),
             data: (data) => isEmployee ? _EmployeeDashboard(me: me) : _ManagerDashboard(me: me, data: data),
           ),
@@ -155,7 +155,7 @@ class _EmployeeDashboard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(me.fullName, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                    Text(me.email, style: const TextStyle(color: AppColors.textSecondary)),
+                    Text(me.email, style: TextStyle(color: context.colors.textSecondary)),
                   ],
                 ),
               ),
@@ -180,13 +180,13 @@ class _Upcoming extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: AppColors.textSecondary),
+          Icon(icon, size: 20, color: context.colors.textSecondary),
           const SizedBox(width: 12),
           Expanded(child: Text(label)),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(6)),
-            child: Text(phase, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            decoration: BoxDecoration(color: context.colors.surfaceHigh, borderRadius: BorderRadius.circular(6)),
+            child: Text(phase, style: TextStyle(fontSize: 11, color: context.colors.textSecondary)),
           ),
         ],
       ),

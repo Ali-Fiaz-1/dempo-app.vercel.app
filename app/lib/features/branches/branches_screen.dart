@@ -147,7 +147,7 @@ class _BranchesScreenState extends ConsumerState<BranchesScreen> {
         ),
         const SizedBox(height: 20),
         if (_loading && _branches == null)
-          const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator()))
+          const Padding(padding: EdgeInsets.all(16), child: SkeletonList())
         else if (_error != null)
           ErrorView(message: _error!, onRetry: _load)
         else if (_branches!.isEmpty)
@@ -227,7 +227,7 @@ class _BranchCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(branch.name, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-                        Text(branch.city, style: const TextStyle(color: AppColors.textSecondary)),
+                        Text(branch.city, style: TextStyle(color: context.colors.textSecondary)),
                       ],
                     ),
                   ),
@@ -260,13 +260,13 @@ class _BranchCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       branch.managerName ?? 'No manager assigned',
-                      style: TextStyle(color: branch.managerName == null ? AppColors.textMuted : AppColors.textPrimary),
+                      style: TextStyle(color: branch.managerName == null ? context.colors.textMuted : context.colors.textPrimary),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Icon(Icons.schedule, size: 16, color: AppColors.textSecondary),
+                  Icon(Icons.schedule, size: 16, color: context.colors.textSecondary),
                   const SizedBox(width: 4),
-                  Text('${branch.workStart}–${branch.workEnd}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  Text('${branch.workStart}–${branch.workEnd}', style: TextStyle(color: context.colors.textSecondary, fontSize: 12)),
                 ],
               ),
             ],
@@ -289,7 +289,7 @@ class _Metric extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(value, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-        Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+        Text(label, style: TextStyle(color: context.colors.textSecondary, fontSize: 12)),
       ],
     );
   }
@@ -332,7 +332,7 @@ class _BranchDetailDialog extends ConsumerWidget {
                   if (snapshot.hasError) return Text(friendlyError(snapshot.error!));
                   if (!snapshot.hasData) return const LinearProgressIndicator();
                   final departments = snapshot.data!;
-                  if (departments.isEmpty) return const Text('No departments yet.', style: TextStyle(color: AppColors.textMuted));
+                  if (departments.isEmpty) return Text('No departments yet.', style: TextStyle(color: context.colors.textMuted));
                   return Column(
                     children: [
                       for (final d in departments)
@@ -341,7 +341,7 @@ class _BranchDetailDialog extends ConsumerWidget {
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.workspaces_outline, size: 20),
                           title: Text(d.name),
-                          trailing: Text('${d.employeeCount} employees', style: const TextStyle(color: AppColors.textSecondary)),
+                          trailing: Text('${d.employeeCount} employees', style: TextStyle(color: context.colors.textSecondary)),
                         ),
                     ],
                   );

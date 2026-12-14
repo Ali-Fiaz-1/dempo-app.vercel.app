@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
+import 'toast.dart';
+
+export 'skeleton.dart';
+export 'toast.dart';
 
 /// Round photo with the person's initials as a fallback.
 class AppAvatar extends StatelessWidget {
@@ -45,33 +49,26 @@ class AppAvatar extends StatelessWidget {
   }
 }
 
-/// Coloured pill for statuses such as Active, Inactive, On leave.
-class StatusChip extends StatelessWidget {
-  const StatusChip(this.status, {super.key});
+/// Coloured pill with a dot, e.g. Active, Late, On leave.
+class AppBadge extends StatelessWidget {
+  const AppBadge(this.label, {super.key, required this.color, this.dot = true});
 
-  final String status;
-
-  static (String, Color) describe(String status) => switch (status) {
-        'active' => ('Active', AppColors.accent),
-        'inactive' => ('Inactive', AppColors.textMuted),
-        'on_leave' => ('On leave', AppColors.warning),
-        _ => (status, AppColors.info),
-      };
+  final String label;
+  final Color color;
+  final bool dot;
 
   @override
   Widget build(BuildContext context) {
-    final (label, color) = describe(status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
-      ),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(20)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
+          if (dot) ...[
+            Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            const SizedBox(width: 6),
+          ],
           Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
         ],
       ),
@@ -79,7 +76,29 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/// Title row at the top of each page.
+/// Status pill for records such as Active, Inactive, On leave.
+class StatusChip extends StatelessWidget {
+  const StatusChip(this.status, {super.key});
+
+  final String status;
+
+  static const _grey = Color(0xFF8A97AB);
+
+  static (String, Color) describe(String status) => switch (status) {
+        'active' => ('Active', AppColors.accent),
+        'inactive' => ('Inactive', _grey),
+        'on_leave' => ('On leave', AppColors.warning),
+        _ => (status, AppColors.info),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color) = describe(status);
+    return AppBadge(label, color: color);
+  }
+}
+
+/// Title row at the top of each page: title, optional subtitle, actions on the right.
 class PageHeader extends StatelessWidget {
   const PageHeader({super.key, required this.title, this.subtitle, this.actions = const []});
 
@@ -89,14 +108,13 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+        Text(title, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3)),
         if (subtitle != null) ...[
           const SizedBox(height: 4),
-          Text(subtitle!, style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+          Text(subtitle!, style: context.text.bodyMedium?.copyWith(color: context.colors.textSecondary)),
         ],
       ],
     );
@@ -108,8 +126,8 @@ class PageHeader extends StatelessWidget {
             children: [
               heading,
               if (actions.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Wrap(spacing: 8, runSpacing: 8, children: actions),
+                const SizedBox(height: AppSpace.md),
+                Wrap(spacing: AppSpace.sm, runSpacing: AppSpace.sm, children: actions),
               ],
             ],
           );
@@ -118,7 +136,7 @@ class PageHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(child: heading),
-            Wrap(spacing: 8, runSpacing: 8, children: actions),
+            Wrap(spacing: AppSpace.sm, runSpacing: AppSpace.sm, children: actions),
           ],
         );
       },
@@ -126,7 +144,7 @@ class PageHeader extends StatelessWidget {
   }
 }
 
-/// KPI card: icon, value and label.
+/// KPI card: icon, value and label, with an optional trend.
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,
@@ -135,6 +153,7 @@ class StatCard extends StatelessWidget {
     required this.icon,
     this.color = AppColors.primary,
     this.caption,
+    this.onTap,
   });
 
   final String label;
@@ -142,31 +161,35 @@ class StatCard extends StatelessWidget {
   final IconData icon;
   final Color color;
   final String? caption;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Card(
+    final c = context.colors;
+    return HoverCard(
+      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Row(
           children: [
             Container(
-              width: 46,
-              height: 46,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
-              child: Icon(icon, color: color),
+              child: Icon(icon, color: color, size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: text.bodySmall?.copyWith(color: AppColors.textSecondary)),
+                  Text(label, style: context.text.bodySmall?.copyWith(color: c.textSecondary)),
                   const SizedBox(height: 4),
-                  Text(value, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  if (caption != null)
-                    Text(caption!, style: text.bodySmall?.copyWith(color: AppColors.textMuted)),
+                  Text(
+                    value,
+                    style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w700, fontFeatures: tabularFigures),
+                  ),
+                  if (caption != null) Text(caption!, style: context.text.bodySmall?.copyWith(color: c.textMuted)),
                 ],
               ),
             ),
@@ -177,11 +200,60 @@ class StatCard extends StatelessWidget {
   }
 }
 
+/// Card that lifts its border a little on hover; tappable when [onTap] is set.
+class HoverCard extends StatefulWidget {
+  const HoverCard({super.key, required this.child, this.onTap, this.padding});
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  State<HoverCard> createState() => _HoverCardState();
+}
+
+class _HoverCardState extends State<HoverCard> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final active = _hover && widget.onTap != null;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      cursor: widget.onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        curve: AppMotion.curve,
+        padding: widget.padding,
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: active ? AppColors.primary.withValues(alpha: 0.5) : c.border),
+          boxShadow: active
+              ? [BoxShadow(color: Colors.black.withValues(alpha: context.isDark ? 0.3 : 0.06), blurRadius: 18, offset: const Offset(0, 6))]
+              : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            onTap: widget.onTap,
+            child: widget.child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Card with a title, used for dashboard sections.
 class SectionCard extends StatelessWidget {
-  const SectionCard({super.key, required this.title, required this.child, this.trailing});
+  const SectionCard({super.key, required this.title, required this.child, this.trailing, this.subtitle});
 
   final String title;
+  final String? subtitle;
   final Widget child;
   final Widget? trailing;
 
@@ -196,7 +268,14 @@ class SectionCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                      if (subtitle != null)
+                        Text(subtitle!, style: context.text.bodySmall?.copyWith(color: context.colors.textSecondary)),
+                    ],
+                  ),
                 ),
                 if (trailing != null) trailing!,
               ],
@@ -204,6 +283,58 @@ class SectionCard extends StatelessWidget {
             const SizedBox(height: 14),
             child,
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Friendly empty or error state: icon, title, a line of help and an optional action.
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    required this.title,
+    this.message,
+    this.icon = Icons.inbox_outlined,
+    this.color,
+    this.action,
+    this.compact = false,
+  });
+
+  final String title;
+  final String? message;
+  final IconData icon;
+  final Color? color;
+  final Widget? action;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final tint = color ?? AppColors.primary;
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(compact ? AppSpace.lg : AppSpace.xxl),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: compact ? 48 : 64,
+                height: compact ? 48 : 64,
+                decoration: BoxDecoration(color: tint.withValues(alpha: 0.12), shape: BoxShape.circle),
+                child: Icon(icon, size: compact ? 24 : 30, color: tint),
+              ),
+              const SizedBox(height: AppSpace.lg),
+              Text(title, textAlign: TextAlign.center, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+              if (message != null) ...[
+                const SizedBox(height: 6),
+                Text(message!, textAlign: TextAlign.center, style: TextStyle(color: c.textSecondary, height: 1.4)),
+              ],
+              if (action != null) ...[const SizedBox(height: AppSpace.lg), action!],
+            ],
+          ),
         ),
       ),
     );
@@ -218,48 +349,27 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cloud_off_rounded, size: 48, color: AppColors.danger),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            if (onRetry != null) ...[
-              const SizedBox(height: 16),
-              OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text('Try again')),
-            ],
-          ],
-        ),
-      ),
+    return EmptyState(
+      title: 'Something went wrong',
+      message: message,
+      icon: Icons.cloud_off_rounded,
+      color: AppColors.danger,
+      action: onRetry == null
+          ? null
+          : OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh, size: 18), label: const Text('Try again')),
     );
   }
 }
 
 class EmptyView extends StatelessWidget {
-  const EmptyView({super.key, required this.message, this.icon = Icons.inbox_outlined});
+  const EmptyView({super.key, required this.message, this.icon = Icons.inbox_outlined, this.action});
 
   final String message;
   final IconData icon;
+  final Widget? action;
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 44, color: AppColors.textMuted),
-            const SizedBox(height: 10),
-            Text(message, style: const TextStyle(color: AppColors.textSecondary), textAlign: TextAlign.center),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => EmptyState(title: message, icon: icon, action: action, compact: true);
 }
 
 /// A label/value row used in detail dialogs.
@@ -272,16 +382,38 @@ class InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (icon != null) ...[Icon(icon, size: 18, color: AppColors.textSecondary), const SizedBox(width: 10)],
-          SizedBox(width: 120, child: Text(label, style: const TextStyle(color: AppColors.textSecondary))),
+          if (icon != null) ...[Icon(icon, size: 18, color: c.textSecondary), const SizedBox(width: 10)],
+          SizedBox(width: 120, child: Text(label, style: TextStyle(color: c.textSecondary))),
           Expanded(child: Text(value == null || value!.isEmpty ? '—' : value!)),
         ],
       ),
+    );
+  }
+}
+
+/// Small keyboard key, e.g. Ctrl K.
+class KeyHint extends StatelessWidget {
+  const KeyHint(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: c.surfaceHigh,
+        borderRadius: BorderRadius.circular(5),
+        border: Border.all(color: c.border),
+      ),
+      child: Text(label, style: TextStyle(fontSize: 11, color: c.textSecondary, fontWeight: FontWeight.w600)),
     );
   }
 }
@@ -313,23 +445,14 @@ class BrandMark extends StatelessWidget {
         ),
         if (showName) ...[
           const SizedBox(width: 10),
-          Text(
-            'DEMPO',
-            style: TextStyle(fontSize: size * 0.48, fontWeight: FontWeight.w800, letterSpacing: 1.2),
-          ),
+          Text('DEMPO', style: TextStyle(fontSize: size * 0.48, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
         ],
       ],
     );
   }
 }
 
+/// Short message for the user. Kept for older screens; shows a toast.
 void showMessage(BuildContext context, String message, {bool error = false}) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: error ? AppColors.danger : null,
-      ),
-    );
+  AppToast.show(context, message, kind: error ? ToastKind.error : ToastKind.success);
 }

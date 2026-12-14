@@ -14,15 +14,17 @@ Delivered as one web app that installs as a **PWA** on Windows, macOS, Linux, An
 
 ## Project timeline
 
-| Phase | Planned | Status | Completed | Details |
-|---|---|---|---|---|
-| **Phase 1** – Foundation | 14 – 15 Dec 2026 | **Completed** | **13 Dec 2026** (staging live 14 Dec) | [Checklist](docs/PHASE-1.md) · [Release `phase-1-complete`](../../releases/tag/phase-1-complete) |
-| **Phase 2** – Workforce core, cameras & AI | 16 – 31 Dec 2026 | **In progress** (backend for Parts 2.1 to 2.4 live on staging) | – | [Plan](docs/PHASE-2.md) |
-| **Phase 3** – Scoring, alerts, dashboards, reports | 1 – 8 Jan 2027 | Planned | – | – |
-| Testing week | 11 – 15 Jan 2027 | Planned | – | – |
-| Final delivery | 18 Jan 2027 | Planned | – | – |
+Full plan with every part: [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Each phase ends with a Git tag and a GitHub Release (`phase-1-complete`, `phase-2-complete`, `phase-3-complete`, then `v1.0`), so the
+| Phase | Dates | Status |
+|---|---|---|
+| **Phase 1** – Foundation | 14 – 15 Dec 2026 | **Completed** 13 Dec 2026 · [Checklist](docs/PHASE-1.md) · [Release `phase-1-complete`](../../releases/tag/phase-1-complete) |
+| **Phase 2** – Workforce core and product shell | 15 – 26 Dec 2026 | **In progress**: backend 2.1 – 2.4 and the design system 2.5 done · [Plan](docs/PHASE-2.md) |
+| **Phase 3** – Identity, cameras, AI and live monitoring | 27 Dec 2026 – 5 Jan 2027 | Planned |
+| **Phase 4** – Intelligence, reports and production | 6 – 12 Jan 2027 | Planned |
+| **Phase 5** – Finish, test and hand over | 13 – 18 Jan 2027 | Planned · **final test 18 Jan 2027** |
+
+Each phase ends with a Git tag and a GitHub Release (`phase-1-complete` to `phase-4-complete`, then `v1.0`), so the
 code of every finished phase can be opened exactly as it was when the phase was completed.
 
 ## Staging (live)

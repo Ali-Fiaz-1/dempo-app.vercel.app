@@ -44,7 +44,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(height: 6),
             Text(
               'Enter your work email and we will send you a link to set a new password.',
-              style: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
+              style: text.bodyMedium?.copyWith(color: context.colors.textSecondary),
             ),
             const SizedBox(height: 28),
             TextFormField(

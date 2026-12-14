@@ -25,7 +25,7 @@ class AuthLayout extends StatelessWidget {
           if (!wide) return SafeArea(child: form);
           return Row(
             children: [
-              const Expanded(flex: 5, child: _BrandPanel()),
+              Expanded(flex: 5, child: Theme(data: buildDarkTheme(), child: const _BrandPanel())),
               Expanded(flex: 4, child: form),
             ],
           );
@@ -69,7 +69,7 @@ class _BrandPanel extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             AppConfig.appFullName,
-            style: text.titleMedium?.copyWith(color: AppColors.textSecondary),
+            style: text.titleMedium?.copyWith(color: context.colors.textSecondary),
           ),
           const SizedBox(height: 36),
           for (final (icon, label) in _features)
@@ -92,7 +92,7 @@ class _BrandPanel extends StatelessWidget {
               ),
             ),
           const Spacer(),
-          Text('© 2026 DEMPO', style: text.bodySmall?.copyWith(color: AppColors.textMuted)),
+          Text('© 2026 DEMPO', style: text.bodySmall?.copyWith(color: context.colors.textMuted)),
         ],
       ),
     );

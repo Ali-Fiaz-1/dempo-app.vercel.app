@@ -105,7 +105,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 32),
               Text('Welcome back', style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
-              Text('Sign in to continue to your dashboard.', style: text.bodyMedium?.copyWith(color: AppColors.textSecondary)),
+              Text('Sign in to continue to your dashboard.', style: text.bodyMedium?.copyWith(color: context.colors.textSecondary)),
               const SizedBox(height: 28),
               if (_error != null) ...[
                 _ErrorBanner(message: _error!),
@@ -164,7 +164,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Text(
                 'Accounts are created by your administrator.',
                 textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(color: AppColors.textMuted),
+                style: text.bodySmall?.copyWith(color: context.colors.textMuted),
               ),
               if (AppConfig.showDemoAccounts) ...[
                 const SizedBox(height: 24),
@@ -231,9 +231,9 @@ class _DemoAccounts extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,9 +255,9 @@ class _DemoAccounts extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Sign in with one click as any role.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+            style: TextStyle(color: context.colors.textMuted, fontSize: 12),
           ),
           const SizedBox(height: 10),
           LayoutBuilder(
@@ -275,7 +275,7 @@ class _DemoAccounts extends StatelessWidget {
                         onPressed: enabled ? () => onPick(account) : null,
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(0, 42),
-                          backgroundColor: AppColors.surfaceHigh,
+                          backgroundColor: context.colors.surfaceHigh,
                           alignment: Alignment.centerLeft,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                         ),

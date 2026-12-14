@@ -39,7 +39,7 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     Text(me.fullName, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    Text(me.email, style: const TextStyle(color: AppColors.textSecondary)),
+                    Text(me.email, style: TextStyle(color: context.colors.textSecondary)),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
@@ -76,8 +76,8 @@ class ProfileScreen extends ConsumerWidget {
               for (final permission in me.role.permissions.toList()..sort())
                 Chip(
                   label: Text(permission, style: const TextStyle(fontSize: 12)),
-                  backgroundColor: AppColors.surfaceHigh,
-                  side: const BorderSide(color: AppColors.border),
+                  backgroundColor: context.colors.surfaceHigh,
+                  side: BorderSide(color: context.colors.border),
                 ),
             ],
           ),

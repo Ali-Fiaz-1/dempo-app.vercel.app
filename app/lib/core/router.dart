@@ -11,6 +11,8 @@ import '../features/dashboard/dashboard_screen.dart';
 import '../features/employees/employees_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/shell/app_shell.dart';
+import '../features/shell/coming_soon_screen.dart';
+import '../features/shell/navigation.dart';
 import '../features/shell/splash_screen.dart';
 import 'permissions.dart';
 
@@ -37,6 +39,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (isPublic || location == '/splash') return '/dashboard';
       if (location.startsWith('/branches') && !me.canAny(Perm.anyBranches)) return '/dashboard';
       if (location.startsWith('/employees') && !me.canAny(Perm.anyEmployees)) return '/dashboard';
+      final item = navItemFor(location);
+      if (item != null && !item.visibleFor(me)) return '/dashboard';
       return null;
     },
     routes: [
@@ -48,8 +52,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: '/dashboard', pageBuilder: (_, __) => page(const DashboardScreen())),
           GoRoute(path: '/branches', pageBuilder: (_, __) => page(const BranchesScreen())),
-          GoRoute(path: '/employees', pageBuilder: (_, __) => page(const EmployeesScreen())),
+          GoRoute(
+            path: '/employees',
+            pageBuilder: (_, state) => page(EmployeesScreen(initialSearch: state.uri.queryParameters['q'])),
+          ),
           GoRoute(path: '/profile', pageBuilder: (_, __) => page(const ProfileScreen())),
+          // Pages that later parts build. Each shows what it will do and which part builds it.
+          for (final item in allNavItems.where((i) => !i.ready))
+            GoRoute(path: item.path, pageBuilder: (_, __) => page(ComingSoonScreen(item: item))),
         ],
       ),
     ],

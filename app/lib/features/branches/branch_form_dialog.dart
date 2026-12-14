@@ -129,7 +129,7 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
                 const SizedBox(height: 12),
                 TextFormField(controller: _phone, decoration: const InputDecoration(labelText: 'Phone')),
                 const SizedBox(height: 16),
-                const Text('Working hours', style: TextStyle(color: AppColors.textSecondary)),
+                Text('Working hours', style: TextStyle(color: context.colors.textSecondary)),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -151,7 +151,7 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text('Working days', style: TextStyle(color: AppColors.textSecondary)),
+                Text('Working days', style: TextStyle(color: context.colors.textSecondary)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,

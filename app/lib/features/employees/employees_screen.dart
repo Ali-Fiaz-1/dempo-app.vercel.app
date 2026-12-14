@@ -20,7 +20,10 @@ final _dateFormat = DateFormat('d MMM y');
 /// Employee list with search, filters and pagination 10/25/50 (EMPL-01).
 /// Add/edit forms and the profile tabs follow in Phase 2 (EMPL-02, EMPL-03).
 class EmployeesScreen extends ConsumerStatefulWidget {
-  const EmployeesScreen({super.key});
+  const EmployeesScreen({super.key, this.initialSearch});
+
+  /// Pre-filled search, e.g. from the Ctrl+K command palette (/employees?q=...).
+  final String? initialSearch;
 
   @override
   ConsumerState<EmployeesScreen> createState() => _EmployeesScreenState();
@@ -45,8 +48,19 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
   @override
   void initState() {
     super.initState();
+    _search.text = widget.initialSearch ?? '';
     _loadFilters();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(EmployeesScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialSearch != oldWidget.initialSearch) {
+      _search.text = widget.initialSearch ?? '';
+      _page = 1;
+      _load();
+    }
   }
 
   @override
@@ -179,7 +193,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
               if (_error != null)
                 ErrorView(message: _error!, onRetry: _load)
               else if (_result == null)
-                const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator()))
+                const Padding(padding: EdgeInsets.all(16), child: SkeletonList())
               else if (_result!.items.isEmpty)
                 const EmptyView(message: 'No employees match these filters.', icon: Icons.person_search_outlined)
               else
@@ -249,16 +263,16 @@ class _EmployeeTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const header = TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600, fontSize: 12);
+    final header = TextStyle(color: context.colors.textSecondary, fontWeight: FontWeight.w600, fontSize: 12);
     return SizedBox(
       width: double.infinity,
       child: DataTable(
         showCheckboxColumn: false,
-        headingRowColor: WidgetStateProperty.all(AppColors.surfaceHigh),
+        headingRowColor: WidgetStateProperty.all(context.colors.surfaceHigh),
         dataRowMinHeight: 60,
         dataRowMaxHeight: 64,
         columnSpacing: 20,
-        columns: const [
+        columns: [
           DataColumn(label: Text('EMPLOYEE', style: header)),
           DataColumn(label: Text('ID', style: header)),
           DataColumn(label: Text('BRANCH', style: header)),
@@ -282,7 +296,7 @@ class _EmployeeTable extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(e.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          Text(e.email, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                          Text(e.email, style: TextStyle(color: context.colors.textSecondary, fontSize: 12)),
                         ],
                       ),
                     ],
@@ -319,7 +333,7 @@ class _EmployeeList extends StatelessWidget {
             title: Text(e.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
             subtitle: Text(
               '${e.code} · ${e.position ?? 'No position'}\n${e.branch.name}${e.department != null ? ' · ${e.department!.name}' : ''}',
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: context.colors.textSecondary),
             ),
             isThreeLine: true,
             trailing: StatusChip(e.status),
@@ -351,7 +365,7 @@ class _Pagination extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Rows per page', style: TextStyle(color: AppColors.textSecondary)),
+              Text('Rows per page', style: TextStyle(color: context.colors.textSecondary)),
               const SizedBox(width: 8),
               DropdownButton<int>(
                 value: pageSize,
@@ -361,7 +375,7 @@ class _Pagination extends StatelessWidget {
               ),
             ],
           ),
-          Text('${result.firstIndex}–${result.lastIndex} of ${result.total}', style: const TextStyle(color: AppColors.textSecondary)),
+          Text('${result.firstIndex}–${result.lastIndex} of ${result.total}', style: TextStyle(color: context.colors.textSecondary)),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -416,7 +430,7 @@ class _EmployeeDetailDialog extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(e.fullName, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                            Text('${e.code} · ${e.position ?? '—'}', style: const TextStyle(color: AppColors.textSecondary)),
+                            Text('${e.code} · ${e.position ?? '—'}', style: TextStyle(color: context.colors.textSecondary)),
                             const SizedBox(height: 6),
                             StatusChip(e.status),
                           ],
