@@ -26,7 +26,7 @@ Delivered as one web app that installs as a **PWA** on Windows, macOS, Linux, An
 
 | What | Address |
 |---|---|
-| Website (installable PWA) | https://dempo-staging.vercel.app |
+| Website (installable PWA) | https://dempo-app.vercel.app (also https://dempo-staging.vercel.app) |
 | API | https://dempo-api-staging.vercel.app · docs: https://dempo-api-staging.vercel.app/docs |
 | Database | Neon project `dempo` (AWS Singapore) |
 

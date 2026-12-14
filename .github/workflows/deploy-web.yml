@@ -1,12 +1,10 @@
-# Builds the PWA and publishes it to the "deploy-web" branch, which Hostinger pulls into the staging site.
-# Set the repository variable STAGING_API_BASE_URL (Settings → Secrets and variables → Actions → Variables),
-# e.g. https://dempo-api-staging.onrender.com/api/v1
-name: Deploy web (staging)
+# Optional, for hosting the PWA on Hostinger (or any static host): builds the PWA and publishes it to the
+# "deploy-web" branch, which Hostinger can pull. Staging runs on Vercel, which builds the app itself
+# (app/vercel.json), so this workflow only runs when started by hand (Actions → Run workflow).
+# It uses the repository variable STAGING_API_BASE_URL, e.g. https://dempo-api-staging.vercel.app/api/v1
+name: Build web for static hosting (manual)
 
 on:
-  push:
-    branches: [main]
-    paths: ["app/**", "infra/hostinger/**", "infra/vercel-web/**", ".github/workflows/deploy-web.yml"]
   workflow_dispatch:
 
 permissions:
