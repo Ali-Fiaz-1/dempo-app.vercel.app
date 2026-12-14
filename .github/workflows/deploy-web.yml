@@ -6,7 +6,7 @@ name: Deploy web (staging)
 on:
   push:
     branches: [main]
-    paths: ["app/**", "infra/hostinger/**", ".github/workflows/deploy-web.yml"]
+    paths: ["app/**", "infra/hostinger/**", "infra/vercel-web/**", ".github/workflows/deploy-web.yml"]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,7 @@ jobs:
           API_BASE_URL: ${{ vars.STAGING_API_BASE_URL }}
         run: |
           cp ../infra/hostinger/.htaccess build/web/.htaccess
+          cp ../infra/vercel-web/vercel.json build/web/vercel.json
           echo "window.DEMPO_API_BASE_URL = \"${API_BASE_URL}\";" > build/web/config.js
           echo "Built commit ${GITHUB_SHA::7} for API ${API_BASE_URL:-<not set>}"
       - name: Publish to the deploy-web branch
