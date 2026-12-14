@@ -1,30 +1,83 @@
 # Phase 2 – Workforce core, cameras & AI (Wed 16 – Thu 31 Dec 2026)
 
-**Status:** next, starts Wednesday 16 December 2026 · **Completed:** – (will be filled in when the `phase-2-complete` tag is created)
+**Status:** next, starts Wednesday 16 December 2026 · **Completed:** – (filled in when the `phase-2-complete` tag is created)
 
-Phase 1 (completed 13 Dec 2026) delivered the foundation: login and roles, branches, employees, the installable
-PWA, the AI skeleton demo and live staging. Phase 2 adds everything an HR system needs, plus cameras and AI working live.
-Weekly pushes: Sun 20 Dec and Sun 27 Dec.
+Phase 1 (completed 13 Dec 2026) delivered the foundation: login and roles, branches, employees, the installable PWA,
+the AI skeleton demo and live staging. Phase 2 adds everything an HR system needs, plus cameras and AI working live.
 
-## What Phase 2 delivers
+Requirement IDs (AUTH-01, ATND-03 …) are from the *Requirements & Delivery Plan*.
 
-| Owner | Area | Main tasks (requirement IDs from the Requirements & Delivery Plan) |
-|---|---|---|
-| A – Hamza Rasheed | App (`app/`) | Users and roles screen (AUTH-10), employee add/edit and profile tabs (EMPL-02 to 05), monitoring notice (AUTH-11), **online check-in / check-out with webcam presence check**, attendance calendar, shifts, holidays and leave screens (ATND), task board (TASK-01 to 04), announcements and notification centre (ANNC-01, ALRT-09), employee and HR dashboards (DASH-02, DASH-03) |
-| B – M. Fareed | AI and cameras (`ai/`) | Camera registration and zones (CAMR-01 to 05, 08), posture and activity per minute (POST-01 to 05, 07), automatic attendance from the seat zone (ATND-02, 05, 06), browser webcam mode (CAMR-06), live camera view (CAMR-07), live status board (DASH-04), AI measurement round 1 |
-| C – M. Umair Nadeem | Backend (`backend/`) | Account emails and password reset (AUTH-01, 05), account lock and deactivation (AUTH-03, 08), audit log, full employee API with documents (EMPL-02 to 05), attendance engine and leave (ATND), tasks API (TASK), announcements and notifications, WebSocket channel, receiving posture events from the AI (POST-06) |
+## The four parts
 
-## Done when
+| Part | Dates | Theme | Demo at the end of the part |
+|---|---|---|---|
+| **2.1** | Wed 16 – Sat 19 Dec | People, shifts and camera set-up | Admin creates an employee, sets a shift and registers a camera with a seat zone |
+| **2.2** | Sun 20 – Wed 23 Dec | Attendance, leave and the AI event pipeline | An employee checks in online; leave is requested and approved; the AI sends an event the backend stores |
+| **2.3** | Thu 24 – Sun 27 Dec | Tasks, notifications, dashboards and per-minute AI | Manager assigns a task, employee completes it; notification and dashboards update; AI gives posture and activity per minute |
+| **2.4** | Mon 28 – Thu 31 Dec | Live AI, integration and release | Seat-zone camera marks attendance automatically and the live status board changes; `phase-2-complete` tag |
 
-An employee checks in online (webcam shows a person) or is detected at their seat on a simulated camera, then
-attendance, late minutes and breaks appear on the calendar, posture and activity update live on the status board,
-and tasks and leave work end to end. Tag `phase-2-complete` on Thu 31 Dec 2026.
+Weekly pushes to GitHub: **Sun 20 Dec** and **Sun 27 Dec** (end of 2.1/2.2 and 2.3), plus the tag on **Thu 31 Dec**.
+
+## Part 2.1 – People, shifts and camera set-up (16 – 19 Dec)
+
+| Owner | Tasks |
+|---|---|
+| **C – Umair** (`backend/`) | Account creation with set-password email and password reset link (AUTH-01, AUTH-05; emails print to the log until an email account is provided) · deactivate and reactivate users (AUTH-08) · profile and password change API (AUTH-06) · editable role permissions (AUTH-10) · monitoring-notice acceptance (AUTH-11) · shifts and holidays API (ATND-01, ATND-08) · camera, zone and seat-assignment API (CAMR-01, 02, 05, 08) |
+| **A – Hamza** (`app/`) | Users and roles screen (AUTH-10) · profile and change-password screens (AUTH-06) · set-password and reset-password screens (AUTH-05) · monitoring-notice screen on first login (AUTH-11) · employee add/edit form and profile tabs (EMPL-02, EMPL-03) · departments screen (EMPL-04) |
+| **B – Fareed** (`ai/`, `app/lib/features/cameras/`) | Seat-zone logic: which zone and so which employee a detected person belongs to (CAMR-02, 08) · camera health checker: Online, Degraded, Offline (CAMR-03) · cameras and zones screen: register a camera and draw zones on a snapshot (CAMR-01, 02), using Umair's camera API |
+
+**Done when:** Admin creates an employee and gets a set-password email in the log, assigns a shift, registers a camera and draws a seat zone.
+
+## Part 2.2 – Attendance, leave and the AI event pipeline (20 – 23 Dec)
+
+| Owner | Tasks |
+|---|---|
+| **C – Umair** | Manual check-in / check-out with manager correction (ATND-03) · late and early minutes against the shift (ATND-04) · end-of-day Absent job (ATND-10) · leave requests, approval and yearly quotas (ATND-09) · daily summary and monthly calendar data (ATND-07) · employee documents upload (EMPL-05) · **endpoint that receives posture events from the AI (POST-06), finished by Mon 21 Dec so Fareed can connect** |
+| **A – Hamza** | **Check-in / check-out buttons with a webcam presence check** (a person must be in front of the camera) · attendance calendar and daily summary (ATND-07) · shifts, holidays and leave screens (ATND-01, 08, 09) · employee Documents tab (EMPL-05) |
+| **B – Fareed** | Simulated camera service: an uploaded video plays in a loop like a live camera (CAMR-04) · AI sends posture events to Umair's endpoint (POST-06) · frame interval 1–10 s per camera (CAMR-05) · confidence rule: uncertain results are marked and not counted (POST-05) |
+
+**Done when:** an employee checks in online and the calendar shows it; a leave request is approved and shows as "Leave"; the AI's event appears in the database.
+
+## Part 2.3 – Tasks, notifications, dashboards and per-minute AI (24 – 27 Dec)
+
+| Owner | Tasks |
+|---|---|
+| **C – Umair** | Tasks API: create, assign, board moves, comments, attachments, overdue reminder 24 h before (TASK-01 to 05) · announcements API (ANNC-01) · notifications and reminders: All, Unread, Alerts, Reminders (ALRT-09) · attendance reminders at shift start plus grace · live status API for the dashboards |
+| **A – Hamza** | Task board (To Do, In Progress, Review, Done) and task detail (TASK-01 to 04) · announcements screens (ANNC-01) · notification centre with tabs and unread counter (ALRT-09) · employee dashboard and HR dashboard (DASH-02, DASH-03) |
+| **B – Fareed** | Posture quality per minute: Good, Bad, Uncertain, and activity state: Working, Idle, Inactive, Absent (POST-03) · threshold profiles: Desk, Call centre, Standing (POST-04) · person → seat zone → employee mapping · no event stored for an employee who has not accepted the monitoring notice (AUTH-11) · no video or image stored (POST-07) |
+
+**Done when:** a manager assigns a task and the employee moves it to Review, the manager approves it, the notification centre shows reminders, and the AI output has one posture and one activity result per minute per person.
+
+## Part 2.4 – Live AI, integration and release (28 – 31 Dec)
+
+| Owner | Tasks |
+|---|---|
+| **B – Fareed** | **Automatic attendance from the seat zone**: check-in at first detection, check-out after 30 minutes absent (ATND-02) · breaks of 5 minutes or more (ATND-05) · entry/exit headcount (ATND-06) · browser webcam mode with skeleton overlay (CAMR-06) · live status board screen (DASH-04) · **AI measurement round 1** on the test clips (POST-01, POST-03) |
+| **C – Umair** | Live camera view for Super Admin and the branch manager, with a log entry for every view (CAMR-07, AUTH-07) · camera offline detection (CAMR-03) · live status updates · automated tests for attendance rules and permissions · apply new database migrations to the staging database (Neon) before merging |
+| **A – Hamza** | Live monitoring screen: skeleton overlay, posture, status, duration, break time (CAMR-06, 07) · responsive and PWA polish (PWA-02) · user-manual draft for the Phase 2 features · full click-through test on phone, tablet and desktop |
+| **All** | Integration test of the whole flow · fix bugs · update this file and `docs/PHASE-1.md` style checklist · tag `phase-2-complete` and publish the release on **Thu 31 Dec** |
+
+**Done when:** a person sitting at a seat on the simulated camera is checked in automatically, the live status board shows Working and then Idle, and everything from Parts 2.1 to 2.3 still works on staging.
+
+## Working rules for Phase 2
+
+- **API first:** Umair publishes an endpoint (visible at `/docs` on the staging API) before Hamza and Fareed build on it. If an endpoint is late, build the screen with dummy data and connect it afterwards.
+- **Ownership:** each member works in their own folder. Fareed's camera screens live in `app/lib/features/cameras/` so they do not clash with Hamza's files.
+- **Pull requests:** every piece of work goes in through a pull request on your own branch (`a/…`, `b/…`, `c/…`); Ali merges it.
+- **Migrations:** a change that needs a new database table or column needs an Alembic migration, applied to Neon before the pull request is merged.
+
+## Known limits on the free staging setup
+
+- **No WebSocket on Vercel:** on staging, live screens refresh by asking the API every 5 to 10 seconds. Real push over WebSocket comes with the final server (Phase 3 / delivery).
+- **The AI service does not run on Vercel:** it runs on a PC (later a VPS or the client's server) and sends events to the staging API over the internet.
+- **Camera live video (RTSP) needs a relay** (MediaMTX) on a server; on staging the simulated camera and the browser webcam are used instead.
 
 ## Progress
 
-Tick the boxes as work is merged.
+Tick the boxes as work is merged. Dates are filled in when a part is completed.
 
-- [ ] A – Hamza: app screens listed above
-- [ ] B – Fareed: cameras, zones and AI classification listed above
-- [ ] C – Umair: backend APIs and engines listed above
-- [ ] Tag `phase-2-complete` and GitHub Release
+- [ ] **Part 2.1** – People, shifts and camera set-up (due 19 Dec) · completed: –
+- [ ] **Part 2.2** – Attendance, leave and the AI event pipeline (due 23 Dec) · completed: –
+- [ ] **Part 2.3** – Tasks, notifications, dashboards and per-minute AI (due 27 Dec) · completed: –
+- [ ] **Part 2.4** – Live AI, integration and release (due 31 Dec) · completed: –
+- [ ] Tag `phase-2-complete` and GitHub Release · completed: –
