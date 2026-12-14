@@ -17,7 +17,7 @@ Delivered as one web app that installs as a **PWA** on Windows, macOS, Linux, An
 | Phase | Planned | Status | Completed | Details |
 |---|---|---|---|---|
 | **Phase 1** – Foundation | 14 – 15 Dec 2026 | **Completed** | **13 Dec 2026** (staging live 14 Dec) | [Checklist](docs/PHASE-1.md) · [Release `phase-1-complete`](../../releases/tag/phase-1-complete) |
-| **Phase 2** – Workforce core, cameras & AI | 16 – 31 Dec 2026 | **Next: starts 16 Dec 2026** | – | [Plan](docs/PHASE-2.md) |
+| **Phase 2** – Workforce core, cameras & AI | 16 – 31 Dec 2026 | **In progress** (backend for Parts 2.1 and 2.2 live on staging) | – | [Plan](docs/PHASE-2.md) |
 | **Phase 3** – Scoring, alerts, dashboards, reports | 1 – 8 Jan 2027 | Planned | – | – |
 | Testing week | 11 – 15 Jan 2027 | Planned | – | – |
 | Final delivery | 18 Jan 2027 | Planned | – | – |
@@ -86,7 +86,7 @@ All demo accounts use the password set in `SEED_PASSWORD` (see [`backend/.env.ex
 The seed also creates 3 branches, 9 departments and 24 employees. Names, CNICs and photos
 ([pravatar.cc](https://pravatar.cc)) are dummy data.
 
-## API overview (Phase 1)
+## API overview (Phase 1 and Phase 2 so far)
 
 | Method | Path | Purpose | Requirement |
 |---|---|---|---|
@@ -112,7 +112,20 @@ The seed also creates 3 branches, 9 departments and 24 employees. Names, CNICs a
 | GET/POST/PATCH/DELETE | `/api/v1/shifts` | Shifts per branch; an employee's `shift_id` | ATND-01 |
 | GET/POST/DELETE | `/api/v1/holidays` | Holidays per branch and year | ATND-08 |
 | GET/POST/PATCH/DELETE | `/api/v1/cameras` · `/cameras/{id}/zones` · `/cameras/zones/{id}` | Cameras, connection test, zones, seat assignment | CAMR-01, 02, 05, 08 |
+| GET | `/api/v1/attendance/today` | My day: shift, day type, record, which buttons to show | ATND-03 |
+| POST | `/api/v1/attendance/check-in` · `/check-out` | Manual check-in (with webcam presence flag) / check-out | ATND-03, ATND-04 |
+| GET/POST | `/api/v1/attendance` | List entries (filters, pages) / manager or HR adds a missing entry | ATND-03 |
+| PATCH | `/api/v1/attendance/{id}` | Correct an entry; reason required, audited | ATND-03 |
+| GET | `/api/v1/attendance/daily` · `/attendance/calendar` | Daily summary of a branch / monthly calendar of one employee | ATND-07 |
+| POST | `/api/v1/attendance/close-day` | End-of-day job: Absent marks, open check-ins closed (also runs nightly by Vercel Cron) | ATND-10 |
+| GET/PUT | `/api/v1/leave/policy` · GET `/leave/balance` | Yearly leave days per type (annual 14, sick 8, casual 10) / balances | ATND-09 |
+| GET/POST | `/api/v1/leave/requests` · `/{id}/approve` · `/reject` · `/cancel` | Leave requests and decisions (no self-approval; reject needs a comment) | ATND-09 |
+| GET/POST/DELETE | `/api/v1/employees/{id}/documents` · `/{doc}/download` | Employee documents: PDF/JPG/PNG, 10 MB, 50 per employee | EMPL-05 |
+| POST | `/api/v1/ai/posture-events` | AI service sends posture events (`Bearer` service token) | POST-06, AUTH-11 |
+| GET | `/api/v1/posture-events` | Stored posture events | POST-06 |
 | GET | `/health` | Health check | NFR-08 |
+
+Attendance rules (Annex B): *late* = check-in after shift start + grace (default 10 min), and `late_minutes` are counted **from shift start**; early exit = minutes before shift end. Days and shifts use `TIMEZONE=Asia/Karachi`. On the Vercel staging API a request body is limited to about **4.5 MB**, so documents above that size are refused there even though the app limit is 10 MB.
 
 ### Security built in
 

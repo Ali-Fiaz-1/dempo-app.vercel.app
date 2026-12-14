@@ -6,6 +6,9 @@
       "maxDuration": 30
     }
   },
+  "crons": [
+    { "path": "/api/v1/attendance/cron/close-day", "schedule": "5 19 * * *" }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/api/index" }
   ]

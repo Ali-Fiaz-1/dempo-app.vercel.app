@@ -1,6 +1,6 @@
 # Phase 2 – Workforce core, cameras & AI (Wed 16 – Thu 31 Dec 2026)
 
-**Status:** next, starts Wednesday 16 December 2026 · **Completed:** – (filled in when the `phase-2-complete` tag is created)
+**Status:** in progress (backend for Parts 2.1 and 2.2 is live on staging; app and AI work starts 16 Dec 2026) · **Completed:** – (filled in when the `phase-2-complete` tag is created)
 
 Phase 1 (completed 13 Dec 2026) delivered the foundation: login and roles, branches, employees, the installable PWA,
 the AI skeleton demo and live staging. Phase 2 adds everything an HR system needs, plus cameras and AI working live.
@@ -54,6 +54,23 @@ Notes: emails are only written to the server log until the client provides an em
 
 **Done when:** an employee checks in online and the calendar shows it; a leave request is approved and shows as "Leave"; the AI's event appears in the database.
 
+### Part 2.2 backend is ready: API for the app and the AI
+
+Live on the staging API (`https://dempo-api-staging.vercel.app/docs`), all paths under `/api/v1`. What Hamza and Fareed can build on:
+
+| Screen / service | Endpoints |
+|---|---|
+| Check-in / check-out (home) | `GET /attendance/today` → `day_type` (working, holiday, off, leave), `shift`, `record`, `can_check_in`, `can_check_out`. Buttons: `POST /attendance/check-in {presence_confirmed}` (send `true` when the webcam saw a person) · `POST /attendance/check-out` |
+| Attendance list (manager / HR) | `GET /attendance?from=&to=&branch_id=&employee_id=&status=present\|late\|absent&page=&page_size=` · add a missing day `POST /attendance {employee_id, work_date, check_in_at, check_out_at, reason}` · correct `PATCH /attendance/{id} {check_in_at, check_out_at, reason}` (reason required) |
+| Daily summary | `GET /attendance/daily?date=&branch_id=` → `totals` per status and one row per employee |
+| Monthly calendar | `GET /attendance/calendar?month=YYYY-MM&employee_id=` (without `employee_id`: my own). Day status: present, late, absent, leave, holiday, off, not_marked, upcoming |
+| Leave | `GET /leave/balance?year=&employee_id=` · `POST /leave/requests {leave_type: annual\|sick\|casual, start_date, end_date, reason}` · `GET /leave/requests` · `POST /leave/requests/{id}/approve {comment}` · `/reject {comment}` (comment required) · `/cancel` · HR: `GET/PUT /leave/policy` |
+| Documents tab | `GET /employees/{id}/documents` · upload `POST /employees/{id}/documents` (multipart: `file`, optional `title`) · `GET …/documents/{doc}/download` · `DELETE …/documents/{doc}` |
+| AI service (Fareed) | `POST /ai/posture-events` with header `Authorization: Bearer <SERVICE_TOKEN>` and body `{events: [{camera_id, zone_id, posture: good\|bad\|uncertain, activity, confidence, captured_at, …}]}` (1–500 events). The seat zone tells the backend which employee it is; events of employees who have not accepted the monitoring notice are dropped. Try it: `python -m dempo_ai.demo --camera-id <uuid> --zone-id <uuid> --send` (token in the git-ignored `ai/.env`, ask Ali) · viewer `GET /posture-events` |
+| End of day | Runs automatically every night at 00:05 Pakistan time (Vercel Cron): marks Absent (never on holidays, off days or approved leave) and closes open check-ins at shift end. Super Admin can run it by hand: `POST /attendance/close-day?date=` |
+
+Rules: *late* = check-in after shift start + grace (default **10 min**), and `late_minutes` are counted **from shift start**; early exit = minutes before shift end; times are shown in Pakistan time (`check_in_local`). Approving leave removes Absent marks for those days. On staging a request body is limited to about **4.5 MB** (Vercel), so upload documents smaller than that there, although the real limit is 10 MB.
+
 ## Part 2.3 – Tasks, notifications, dashboards and per-minute AI (24 – 27 Dec)
 
 | Owner | Tasks |
@@ -97,6 +114,9 @@ Tick the boxes as work is merged. Dates are filled in when a part is completed.
   - [ ] A – Hamza: users and roles screen, profile and password screens, set/reset-password screens, monitoring notice, employee form and profile, departments
   - [ ] B – Fareed: cameras and zones screen, seat-zone logic, camera health checker
 - [ ] **Part 2.2** – Attendance, leave and the AI event pipeline (due 23 Dec) · completed: –
+  - [x] C – Umair: backend for check-in/out, corrections, late/early minutes, end-of-day job, leave, daily summary and calendar, documents, AI posture-event endpoint · **done 14 Dec 2026** (built ahead of schedule; 152 automated tests pass; live on staging)
+  - [ ] A – Hamza: check-in/out with webcam presence check, calendar and daily summary, shifts, holidays and leave screens, Documents tab
+  - [ ] B – Fareed: simulated camera service, sending posture events to the endpoint, frame interval, confidence rule
 - [ ] **Part 2.3** – Tasks, notifications, dashboards and per-minute AI (due 27 Dec) · completed: –
 - [ ] **Part 2.4** – Live AI, integration and release (due 31 Dec) · completed: –
 - [ ] Tag `phase-2-complete` and GitHub Release · completed: –

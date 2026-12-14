@@ -15,7 +15,8 @@ from sqlalchemy.orm import Session
 from app.core.database import SessionLocal
 from app.core.permissions import DEFAULT_ROLES, RoleKey
 from app.core.security import encrypt_value, hash_password
-from app.models import Branch, Camera, Department, Employee, Holiday, Role, Shift, User, Zone
+from app.models import Branch, Camera, Department, Employee, Holiday, LeavePolicy, Role, Shift, User, Zone
+from app.services.leave_service import DEFAULT_QUOTAS
 
 SEED_PASSWORD = os.getenv("SEED_PASSWORD", "Dempo@12345")
 
@@ -112,11 +113,15 @@ def seed_attendance_and_cameras(db: Session, branches: dict[str, Branch]) -> Non
         shift = db.scalar(select(Shift).where(Shift.branch_id == branch.id, Shift.name == "General"))
         if shift is None:
             shift = Shift(branch_id=branch.id, name="General", start_time=time(9, 0), end_time=time(18, 0),
-                          grace_minutes=15, break_allowance_minutes=60)
+                          grace_minutes=10, break_allowance_minutes=60)
             db.add(shift)
             db.flush()
         for employee in db.scalars(select(Employee).where(Employee.branch_id == branch.id, Employee.shift_id.is_(None))):
             employee.shift_id = shift.id
+
+    for leave_type, days in DEFAULT_QUOTAS.items():  # ATND-09 yearly leave quotas
+        if db.get(LeavePolicy, leave_type) is None:
+            db.add(LeavePolicy(leave_type=leave_type, yearly_days=days))
 
     for day, name in HOLIDAYS:
         if db.scalar(select(Holiday.id).where(Holiday.holiday_date == day, Holiday.branch_id.is_(None))) is None:

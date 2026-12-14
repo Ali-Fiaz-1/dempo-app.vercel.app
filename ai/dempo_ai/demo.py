@@ -27,7 +27,8 @@ from dempo_ai.posture import PostureThresholds, classify
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="DEMPO AI demo: YOLOv8-Pose on a simulated camera")
     parser.add_argument("--source", default=str(settings.samples_dir / "sample_office.mp4"), help="video file, RTSP URL or webcam number")
-    parser.add_argument("--camera-id", default="sim-cam-01")
+    parser.add_argument("--camera-id", default="sim-cam-01", help="camera id; for --send use the camera's UUID from the backend")
+    parser.add_argument("--zone-id", default=None, help="seat zone id (UUID) of the person; the backend finds the employee from it")
     parser.add_argument("--frames", type=int, default=20, help="number of frames to analyse")
     parser.add_argument("--interval", type=float, default=settings.frame_interval_seconds, help="seconds between analysed frames")
     parser.add_argument("--model", default=settings.pose_model)
@@ -76,18 +77,20 @@ def main() -> None:
                 totals[result.posture.value] += 1
                 draw_person(image, person, result, f"P{number}", thresholds.min_keypoint_confidence)
                 event = PostureEvent(
-                    camera_id=args.camera_id, person_index=number, posture=result.posture.value,
+                    camera_id=args.camera_id, zone_id=args.zone_id, person_index=number, posture=result.posture.value,
                     confidence=person.confidence, torso_lean_deg=result.torso_lean_deg,
                     neck_forward_ratio=result.neck_forward_ratio, reasons=result.reasons,
                     frame_index=frame.index, video_time_s=frame.timestamp,
                 )
                 events.send(event)
                 if backend:
-                    status = backend.send(event)
-                    if status == 404:
-                        print("Backend has no posture-event endpoint yet (added in Phase 2). Not sending more events.")
+                    code, message = backend.send(event)
+                    if code != 200:
+                        print(f"Backend answered {code}: {message}. Not sending more events.")
                         backend.close()
                         backend = None
+                    else:
+                        print(f"  sent: {message}")
 
             draw_header(image, f"DEMPO AI | {args.camera_id} | frame {frame.index} | t={frame.timestamp:.0f}s | people: {len(people)}")
             if writer is None:

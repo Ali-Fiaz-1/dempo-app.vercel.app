@@ -10,7 +10,7 @@ class ShiftBase(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     start_time: time
     end_time: time
-    grace_minutes: int = Field(default=15, ge=0, le=120)
+    grace_minutes: int = Field(default=10, ge=0, le=120)  # Annex B default
     break_allowance_minutes: int = Field(default=60, ge=0, le=240)
 
     @model_validator(mode="after")

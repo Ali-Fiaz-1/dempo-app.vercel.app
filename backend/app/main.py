@@ -4,7 +4,22 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api.routes import auth, branches, cameras, departments, employees, holidays, misc, roles, shifts, users
+from app.api.routes import (
+    attendance,
+    auth,
+    branches,
+    cameras,
+    departments,
+    documents,
+    employees,
+    holidays,
+    leave,
+    misc,
+    posture,
+    roles,
+    shifts,
+    users,
+)
 from app.core.config import settings
 from app.core.database import SessionLocal
 
@@ -28,7 +43,8 @@ app.add_middleware(
 
 for router in (
     auth.router, users.router, roles.router, branches.router, departments.router, employees.router,
-    shifts.router, holidays.router, cameras.router, misc.router,
+    shifts.router, holidays.router, cameras.router, attendance.router, leave.router, documents.router, posture.router,
+    misc.router,
 ):
     app.include_router(router, prefix=settings.api_prefix)
 

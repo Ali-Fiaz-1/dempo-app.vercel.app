@@ -80,3 +80,26 @@ def manager_lhr(client):
 @pytest.fixture()
 def employee(client):
     return auth_headers(client, "employee@dempo.test")
+
+
+@pytest.fixture()
+def manager_khi(client):
+    return auth_headers(client, "manager.karachi@dempo.test")
+
+
+@pytest.fixture()
+def clock(monkeypatch):
+    """A fake "now" for attendance: clock.set("2026-12-16 09:05") in Pakistan time."""
+    from datetime import datetime
+
+    from app.services import attendance_service as att
+
+    class Clock:
+        def set(self, local_text: str):
+            local = datetime.fromisoformat(local_text)
+            utc = att.to_utc(local)
+            monkeypatch.setattr(att, "utcnow", lambda: utc)
+            monkeypatch.setattr(att, "today_local", lambda: local.date())
+            return self
+
+    return Clock()

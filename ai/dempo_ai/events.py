@@ -10,13 +10,18 @@ import httpx
 
 @dataclass
 class PostureEvent:
-    camera_id: str
-    person_index: int  # in Phase 2 this becomes the employee, from the seat zone (CAMR-08)
+    """Matches the backend's POST /api/v1/ai/posture-events (POST-06). The backend finds the employee from zone_id."""
+
+    camera_id: str  # the camera's id from the backend (a UUID)
+    person_index: int  # informational: the demo numbers the people in a frame
     posture: str  # good | bad | uncertain
     confidence: float
     torso_lean_deg: float | None
     neck_forward_ratio: float | None
     reasons: list[str] = field(default_factory=list)
+    zone_id: str | None = None  # the seat zone the person is in (the backend's zone id)
+    activity: str | None = None  # working | idle | inactive | absent (per-minute classification arrives in Part 2.3)
+    kind: str = "change"  # change | minute
     frame_index: int = 0
     video_time_s: float = 0.0
     captured_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat(timespec="seconds"))
@@ -45,17 +50,21 @@ class JsonlSink:
 
 
 class BackendSink:
-    """Posts events to the backend API. The receiving endpoint is part of Phase 2 (POST-06)."""
+    """Posts events to the backend API with the service token (backend setting AI_SERVICE_TOKEN, here SERVICE_TOKEN)."""
 
     path = "/ai/posture-events"
 
-    def __init__(self, backend_url: str, token: str | None = None, timeout: float = 5.0):
+    def __init__(self, backend_url: str, token: str | None = None, timeout: float = 10.0):
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         self.client = httpx.Client(base_url=backend_url.rstrip("/"), headers=headers, timeout=timeout)
 
-    def send(self, event: PostureEvent) -> int:
-        response = self.client.post(self.path, json=event.to_dict())
-        return response.status_code
+    def send(self, event: PostureEvent) -> tuple[int, str]:
+        """Returns (HTTP status, a short message). The backend skips events of employees who have not accepted the notice."""
+        response = self.client.post(self.path, json={"events": [event.to_dict()]})
+        if response.status_code == 200:
+            result = response.json()
+            return 200, f"stored={result['stored']} no_consent={result['skipped_no_consent']} unknown={result['skipped_unknown']}"
+        return response.status_code, response.text[:200]
 
     def close(self) -> None:
         self.client.close()

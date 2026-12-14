@@ -45,6 +45,17 @@ class Settings(BaseSettings):
         "score. By continuing you confirm that you have read this notice."
     )
 
+    # Attendance days are judged in this time zone (shift times are local times).
+    timezone: str = "Asia/Karachi"
+
+    # Secrets for machine callers. Leave empty to switch the endpoint off.
+    ai_service_token: str | None = None  # the AI service sends posture events with this token (POST-06)
+    cron_secret: str | None = None  # the scheduler (Vercel Cron) closes the day with this secret (ATND-10)
+
+    # Employee documents (EMPL-05)
+    max_document_mb: int = 10
+    max_documents_per_employee: int = 50
+
     # CORS: comma-separated origins; localhost on any port is always allowed in local env.
     cors_origins: str = ""
 
