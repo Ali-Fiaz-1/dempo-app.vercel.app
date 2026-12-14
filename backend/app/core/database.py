@@ -1,9 +1,11 @@
 """Database engine, session factory and declarative base."""
 
+import os
 from collections.abc import Generator
 
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
 
@@ -22,7 +24,10 @@ class Base(DeclarativeBase):
 
 
 _connect_args = {"check_same_thread": False} if settings.is_sqlite else {}
-engine = create_engine(settings.database_url, pool_pre_ping=True, connect_args=_connect_args)
+# Serverless hosts (Vercel sets VERCEL=1) freeze instances between requests, so pooled connections would go
+# stale; open one connection per request there instead.
+_pool_args = {"poolclass": NullPool} if os.getenv("VERCEL") else {"pool_pre_ping": True}
+engine = create_engine(settings.database_url, connect_args=_connect_args, **_pool_args)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

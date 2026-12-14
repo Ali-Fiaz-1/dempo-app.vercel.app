@@ -1,6 +1,7 @@
 # Secrets
 .env
-*.env.local
+.env.*
+!.env.example
 
 # Python
 .venv/
@@ -33,3 +34,6 @@ uploads/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Vercel CLI link (per machine)
+.vercel/
