@@ -30,6 +30,8 @@ class LiveRow(BaseModel):
     posture: Literal["good", "bad", "uncertain"] | None  # from the latest AI result, while it is recent
     check_in_local: str | None
     check_out_local: str | None
+    check_in_source: str | None = None  # manual | camera
+    break_minutes: int = 0  # ATND-05: today's breaks so far
 
 
 class LiveStatus(BaseModel):

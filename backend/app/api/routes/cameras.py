@@ -29,7 +29,7 @@ from app.schemas.camera import (
     ZoneUpdate,
     mask_stream_url,
 )
-from app.services import audit
+from app.services import audit, camera_health
 
 router = APIRouter(prefix="/cameras", tags=["Cameras"])
 
@@ -83,7 +83,10 @@ def list_cameras(user: CurrentUser, db: DbSession, branch_id: uuid.UUID | None =
         query = query.where(Camera.branch_id.in_(allowed))
     if branch_id:
         query = query.where(Camera.branch_id == branch_id)
-    return [_out(c, zones=False) for c in db.scalars(query)]
+    cameras = list(db.scalars(query))
+    if camera_health.refresh_all(db, cameras):  # CAMR-03: statuses are current whenever cameras are read
+        db.commit()
+    return [_out(c, zones=False) for c in cameras]
 
 
 @router.post("", response_model=CameraOut, status_code=status.HTTP_201_CREATED, summary="Register a camera (CAMR-01)")
@@ -113,6 +116,8 @@ def create_camera(body: CameraCreate, actor: Manager, request: Request, db: DbSe
 def get_camera(camera_id: uuid.UUID, user: CurrentUser, db: DbSession) -> CameraOut:
     camera = _get(db, camera_id)
     ensure_branch_access(user, camera.branch_id)
+    if camera_health.refresh(db, camera):
+        db.commit()
     return _out(camera)
 
 

@@ -2,7 +2,8 @@
 
 The AI service signs in with a service token (AI_SERVICE_TOKEN). The employee of an event comes from its seat zone.
 No result is stored for an employee who has not accepted the monitoring notice (AUTH-11). No image is ever received
-or stored (POST-07).
+or stored (POST-07). Seat-zone results also drive automatic attendance and breaks (ATND-02, ATND-05) and show the
+camera is working (CAMR-03).
 """
 
 import hmac
@@ -21,6 +22,7 @@ from app.models import Camera, Employee, PostureEvent, Zone
 from app.schemas.common import Page
 from app.schemas.posture import IngestResult, PostureEventBatch, PostureEventOut
 from app.services import attendance_service as att
+from app.services import camera_health
 
 router = APIRouter(tags=["Posture events"])
 
@@ -38,7 +40,7 @@ def ingest(body: PostureEventBatch, db: DbSession) -> IngestResult:
     cameras: dict[uuid.UUID, Camera | None] = {}
     stored = no_consent = unknown = 0
     now = utcnow()
-    seen_camera: Camera | None = None
+    detections: list[tuple] = []  # (time, employee, present) for automatic attendance
     for event in body.events:
         if event.camera_id not in cameras:
             cameras[event.camera_id] = db.get(Camera, event.camera_id)
@@ -56,16 +58,20 @@ def ingest(body: PostureEventBatch, db: DbSession) -> IngestResult:
         if employee is not None and (employee.user is None or employee.user.monitoring_accepted_at is None):
             no_consent += 1  # AUTH-11: nothing is recorded until the employee accepts the notice
             continue
-        captured = att.to_utc(event.captured_at) if event.captured_at else now
+        captured = min(att.to_utc(event.captured_at) if event.captured_at else now, now)
         db.add(PostureEvent(
             employee_id=employee.id if employee else None, camera_id=camera.id, zone_id=event.zone_id, kind=event.kind,
             posture=event.posture, activity=event.activity, confidence=event.confidence, torso_lean_deg=event.torso_lean_deg,
-            neck_forward_ratio=event.neck_forward_ratio, reasons=event.reasons, captured_at=min(captured, now),
+            neck_forward_ratio=event.neck_forward_ratio, reasons=event.reasons, captured_at=captured,
         ))
         stored += 1
-        seen_camera = camera
-    if seen_camera is not None:  # the camera just proved it is working
-        seen_camera.status, seen_camera.last_seen_at = "online", now
+        camera_health.frames_seen(camera, captured)  # the camera just proved it is working
+        if employee is not None:
+            detections.append((captured, employee, event.activity != "absent"))
+    cache: dict = {}
+    for captured, employee, present in sorted(detections, key=lambda d: d[0]):
+        att.register_detection(db, employee, captured, present, cache)
+    camera_health.refresh_all(db, [c for c in cameras.values() if c is not None])
     db.commit()
     first = next(iter(cameras.values()), None)
     return IngestResult(stored=stored, skipped_no_consent=no_consent, skipped_unknown=unknown, camera_status=first.status if first else "unknown")

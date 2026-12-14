@@ -61,6 +61,14 @@ class Settings(BaseSettings):
     task_reminder_hours: int = 24  # the assignee is reminded this long before the due time
     live_stale_seconds: int = 180  # an AI result older than this no longer counts as the live state
 
+    # Cameras (CAMR-03, CAMR-07) and automatic attendance (ATND-02, ATND-05)
+    camera_offline_seconds: int = 120  # no frames for this long: Offline
+    camera_degraded_seconds: int = 120  # frame rate below half the setting for this long: Degraded
+    media_relay_url: str | None = None  # live video relay (MediaMTX), e.g. https://relay.example.com; empty on staging
+    simulated_video_base_url: str | None = None  # where demo videos can be played from in the browser
+    auto_checkout_absent_minutes: int = 30  # ATND-02: absent this long ends the day's presence
+    break_min_minutes: int = 5  # ATND-05: an absence of at least this long counts as a break
+
     # CORS: comma-separated origins; localhost on any port is always allowed in local env.
     cors_origins: str = ""
 

@@ -108,6 +108,7 @@ def live_status(
             posture=fresh.posture if fresh else None,
             check_in_local=att.local_hhmm(record.check_in_at) if record else None,
             check_out_local=att.local_hhmm(record.check_out_at) if record else None,
+            check_in_source=record.check_in_source if record else None, break_minutes=record.break_minutes if record else 0,
         ))
     totals["employees"] = len(employees)
     return LiveStatus(generated_at=now, refresh_seconds=REFRESH_SECONDS, totals=dict(totals), rows=rows)

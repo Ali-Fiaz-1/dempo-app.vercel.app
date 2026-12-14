@@ -35,6 +35,10 @@ class AttendanceOut(BaseModel):
     late_minutes: int
     early_exit_minutes: int
     present_minutes: int
+    break_minutes: int  # ATND-05: absences of 5 minutes or more from the seat during the shift
+    break_count: int
+    break_over_minutes: int  # time above the shift's break allowance (flag it when above 0)
+    last_detected_at: UtcDatetime | None  # the last time the camera saw the employee at their seat
     corrected: bool
     correction_reason: str | None
     corrected_at: UtcDatetime | None
@@ -85,6 +89,8 @@ class DailyRow(BaseModel):
     check_out_local: str | None
     late_minutes: int
     early_exit_minutes: int
+    break_minutes: int = 0
+    check_in_source: str | None = None  # manual | camera
 
 
 class DailySummary(BaseModel):

@@ -53,6 +53,8 @@ def to_out(record: Attendance) -> AttendanceOut:
         check_in_source=record.check_in_source, check_out_source=record.check_out_source,
         presence_confirmed=record.presence_confirmed, status=record.status, late_minutes=record.late_minutes,
         early_exit_minutes=record.early_exit_minutes, present_minutes=record.present_minutes,
+        break_minutes=record.break_minutes, break_count=record.break_count,
+        break_over_minutes=svc.break_over_minutes(record, employee.shift), last_detected_at=record.last_detected_at,
         corrected=record.corrected_by_id is not None, correction_reason=record.correction_reason, corrected_at=record.corrected_at,
     )
 
@@ -213,6 +215,7 @@ def daily_summary(actor: Manager, db: DbSession, day: Annotated[date | None, Que
             status=state, check_in_local=svc.local_hhmm(record.check_in_at) if record else None,
             check_out_local=svc.local_hhmm(record.check_out_at) if record else None,
             late_minutes=record.late_minutes if record else 0, early_exit_minutes=record.early_exit_minutes if record else 0,
+            break_minutes=record.break_minutes if record else 0, check_in_source=record.check_in_source if record else None,
         ))
     totals["employees"] = len(rows)
     return DailySummary(date=day, totals=dict(totals), rows=rows)

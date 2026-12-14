@@ -6,6 +6,14 @@ A working day belongs to a branch's local date. Times are stored as UTC; shift t
 - late:  the check-in is later than shift start + grace; late_minutes counts from the shift start.
 - early: the check-out is earlier than the shift end; early_exit_minutes counts to the shift end.
 - present_minutes: minutes between check-in and check-out that fall inside the shift (Annex B.3).
+
+Automatic attendance from the seat zone (ATND-02, ATND-05), fed by the AI's results:
+- check-in: the first detection of the employee in their seat zone during the shift window (labelled "camera");
+  a manual check-in made earlier is kept.
+- check-out: the last detection, once the employee has been absent for 30 minutes; at the latest the shift end.
+  If the employee comes back, the camera check-out is undone.
+- breaks: every absence of 5 minutes or more inside the shift adds to break_minutes; time above the shift's break
+  allowance is flagged (break_over_minutes).
 """
 
 from datetime import UTC, date, datetime, time, timedelta
@@ -236,9 +244,79 @@ def close_day(db: Session, day: date) -> dict:
             absent_marked += 1
         elif record.check_in_at is not None and record.check_out_at is None and employee.shift is not None:
             end = at_local(day, employee.shift.end_time)
+            if record.check_in_source == "camera" and record.last_detected_at is not None:
+                end, source = min(record.last_detected_at, end), "camera"  # ATND-02: last detection, at most the shift end
+            else:
+                source = "auto"
             if end > record.check_in_at:
-                record.check_out_at, record.check_out_source = end, "auto"
+                record.check_out_at, record.check_out_source = end, source
                 apply_times(record, employee.shift)
                 auto_checkouts += 1
     db.flush()
     return {"date": day, "absent_marked": absent_marked, "auto_checkouts": auto_checkouts}
+
+
+# ---------------------------------------------------------------- automatic attendance (ATND-02, ATND-05)
+
+
+def break_over_minutes(record: Attendance, shift: Shift | None) -> int:
+    if shift is None:
+        return 0
+    return max(0, record.break_minutes - shift.break_allowance_minutes)
+
+
+def _expected_at_work(db: Session, employee: Employee, day: date, cache: dict) -> bool:
+    """A working day for this employee (not a weekly off, holiday or approved leave, and after joining)."""
+    key = (employee.id, day)
+    if key not in cache:
+        cache[key] = (
+            employee.status != "inactive" and employee.shift is not None
+            and (employee.joining_date is None or employee.joining_date <= day)
+            and is_working_day(employee.branch, day)
+            and not holiday_name(holidays_between(db, day, day), employee.branch_id, day)
+            and not approved_leave_days(db, [employee.id], day, day)
+        )
+    return cache[key]
+
+
+def register_detection(db: Session, employee: Employee, at: datetime, present: bool, cache: dict | None = None) -> None:
+    """One AI result for an employee's seat zone at `at` (UTC): present (seen at the seat) or absent."""
+    cache = {} if cache is None else cache
+    day = to_local(at).date()
+    if not _expected_at_work(db, employee, day, cache):
+        return
+    shift = employee.shift
+    start, end = at_local(day, shift.start_time), at_local(day, shift.end_time)
+    if not (start <= at <= end):
+        return  # outside the shift window
+    record = get_record(db, employee.id, day)
+    min_break = timedelta(minutes=settings.break_min_minutes)
+
+    if present:
+        if record is None:
+            record = Attendance(employee_id=employee.id, work_date=day, presence_confirmed=True)
+            record.employee = employee
+            db.add(record)
+        if record.check_in_at is None:
+            record.check_in_at, record.check_in_source, record.presence_confirmed = at, "camera", True
+        last = record.last_detected_at
+        if last is not None and at > last:
+            if at - last >= min_break:
+                record.break_minutes += minutes_between(last, at)
+                record.break_count += 1
+            if record.check_out_source == "camera":  # back at the seat: the camera check-out no longer holds
+                record.check_out_at = record.check_out_source = None
+        if last is None or at > last:
+            record.last_detected_at = at
+        apply_times(record, shift)
+        db.flush()
+        return
+
+    if (
+        record is not None and record.check_in_source == "camera" and record.check_out_at is None
+        and record.last_detected_at is not None
+        and at - record.last_detected_at >= timedelta(minutes=settings.auto_checkout_absent_minutes)
+    ):
+        record.check_out_at, record.check_out_source = record.last_detected_at, "camera"
+        apply_times(record, shift)
+        db.flush()

@@ -53,6 +53,10 @@ class Attendance(UUIDPk, Timestamps, Base):
     late_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     early_exit_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     present_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)  # minutes inside the shift (Annex B.3)
+    # ATND-02, ATND-05: filled from the AI's seat-zone results
+    last_detected_at: Mapped[datetime | None] = mapped_column(DateTime)  # the last time the employee was seen at their seat
+    break_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)  # absences of 5 minutes or more in the shift
+    break_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     corrected_by_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))
     corrected_at: Mapped[datetime | None] = mapped_column(DateTime)
     correction_reason: Mapped[str | None] = mapped_column(String(300))

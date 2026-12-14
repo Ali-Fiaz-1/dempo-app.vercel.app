@@ -1,10 +1,11 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
+from app.core.timeutil import utcnow
 from app.models.mixins import Timestamps, UUIDPk
 
 
@@ -21,7 +22,10 @@ class Camera(UUIDPk, Timestamps, Base):
     simulated_source: Mapped[str | None] = mapped_column(String(255))  # video file name for simulated cameras
     frame_interval_seconds: Mapped[int] = mapped_column(Integer, nullable=False, default=1)  # CAMR-05
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="offline")  # online | degraded | offline
-    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime)
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime)  # the last time frames were analysed (CAMR-03)
+    last_fps: Mapped[float | None] = mapped_column(Float)  # frames analysed per second, from the AI heartbeat
+    low_fps_since: Mapped[datetime | None] = mapped_column(DateTime)  # start of a run of heartbeats below half the expected rate
+    status_changed_at: Mapped[datetime | None] = mapped_column(DateTime)
     last_test_at: Mapped[datetime | None] = mapped_column(DateTime)
     last_test_message: Mapped[str | None] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
@@ -44,3 +48,44 @@ class Zone(UUIDPk, Timestamps, Base):
 
     camera: Mapped[Camera] = relationship(back_populates="zones")
     employee: Mapped["Employee | None"] = relationship(lazy="joined")  # noqa: F821
+
+
+class CameraStatusChange(UUIDPk, Base):
+    """CAMR-03: history of a camera's health (used later for the camera-offline alert and suggestion rule 10)."""
+
+    __tablename__ = "camera_status_changes"
+
+    camera_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("cameras.id", ondelete="CASCADE"), index=True, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False)
+    previous_status: Mapped[str | None] = mapped_column(String(20))
+    changed_at: Mapped[datetime] = mapped_column(DateTime, index=True, nullable=False)
+
+
+class CameraViewLog(UUIDPk, Base):
+    """CAMR-07: every live view of a camera, with who watched and for how long."""
+
+    __tablename__ = "camera_view_logs"
+
+    camera_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("cameras.id", ondelete="CASCADE"), index=True, nullable=False)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime, index=True, nullable=False, default=utcnow)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime)
+    ip_address: Mapped[str | None] = mapped_column(String(64))
+
+    camera: Mapped[Camera] = relationship(lazy="joined")
+    user: Mapped["User | None"] = relationship(lazy="joined")  # noqa: F821
+
+
+class ZoneCount(UUIDPk, Base):
+    """ATND-06: people entering and leaving through an Entry/Exit zone in a period. Nobody is identified."""
+
+    __tablename__ = "zone_counts"
+    __table_args__ = (Index("ix_zone_counts_branch_time", "branch_id", "captured_at"),)
+
+    zone_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("zones.id", ondelete="CASCADE"), index=True, nullable=False)
+    camera_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("cameras.id", ondelete="CASCADE"), nullable=False)
+    branch_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False)
+    entered: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    exited: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    captured_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)

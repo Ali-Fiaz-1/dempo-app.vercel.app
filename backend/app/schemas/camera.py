@@ -123,7 +123,9 @@ class CameraOut(ORMModel):
     simulated_source: str | None
     frame_interval_seconds: int
     status: Literal["online", "degraded", "offline"]
-    last_seen_at: datetime | None
+    last_seen_at: datetime | None  # the last time frames were analysed
+    last_fps: float | None = None  # frames analysed per second at the last heartbeat
+    status_changed_at: datetime | None = None
     last_test_at: datetime | None
     last_test_message: str | None
     is_active: bool

@@ -1,6 +1,6 @@
 # Phase 2 – Workforce core, cameras & AI (Wed 16 – Thu 31 Dec 2026)
 
-**Status:** in progress (backend for Parts 2.1 to 2.3 is live on staging; app and AI work starts 16 Dec 2026) · **Completed:** – (filled in when the `phase-2-complete` tag is created)
+**Status:** in progress (backend for Parts 2.1 to 2.4 is live on staging; app and AI work starts 16 Dec 2026) · **Completed:** – (filled in when the `phase-2-complete` tag is created)
 
 Phase 1 (completed 13 Dec 2026) delivered the foundation: login and roles, branches, employees, the installable PWA,
 the AI skeleton demo and live staging. Phase 2 adds everything an HR system needs, plus cameras and AI working live.
@@ -111,6 +111,30 @@ How reminders work on staging: Vercel runs no scheduler during the day, so remin
 
 **Done when:** a person sitting at a seat on the simulated camera is checked in automatically, the live status board shows Working and then Idle, and everything from Parts 2.1 to 2.3 still works on staging.
 
+### Part 2.4 backend is ready: API for the AI and the app
+
+The backend half of automatic attendance (ATND-02, 05, 06) is done too, because it has to live in `backend/`: Fareed's AI only sends results, the backend applies the rules. All paths under `/api/v1`.
+
+**For Fareed (AI service, header `Authorization: Bearer <SERVICE_TOKEN>`, token in the git-ignored `ai/.env`):**
+
+| What to send | Endpoint | What the backend does |
+|---|---|---|
+| Posture and activity per minute for each seat zone (already built) | `POST /ai/posture-events` | Seat results with `activity` working, idle or inactive mean "seen at the seat"; `absent` means not seen. First detection in the shift = check-in (labelled camera); absent 30 minutes = check-out at the last detection (undone if the person comes back); at most the shift end. Each absence of 5+ minutes = a break. Only for employees who accepted the monitoring notice |
+| Every 30–60 s per camera: frames analysed | `POST /ai/camera-heartbeat {heartbeats: [{camera_id, frames_analysed, period_seconds}]}` · Python: `BackendSink.heartbeat(camera_id, frames, seconds)` | Online / Degraded (below half of 1 / frame interval for 2 min) / Offline (no frames for 2 min). Going Offline alerts the Super Admin and the branch manager |
+| People through Entry/Exit zones since the last call | `POST /ai/zone-counts {counts: [{camera_id, zone_id, entered, exited}]}` · Python: `BackendSink.zone_count(...)` | Adds them to today's headcount. Only Entry/Exit zones are accepted |
+
+**For Hamza and Fareed (screens):**
+
+| Screen | Endpoints |
+|---|---|
+| Camera list with health | `GET /camera-health` (or `GET /cameras`): `status` online, degraded, offline; `last_seen_at`, `last_fps`. Poll every 10 s |
+| Live camera view (CAMR-07) | `POST /cameras/{id}/live-view` → `mode`: `relay` (play `playback_url` as HLS), `simulated` (play the demo video) or `unavailable` (show `message`). When the viewer closes, `POST /cameras/{id}/live-view/{view_id}/end`. Only the Super Admin and that branch's manager may watch; every view is logged (`GET /camera-views` for the Super Admin) |
+| Live monitoring and status board | `GET /live/status` now also gives `check_in_source` and today's `break_minutes` |
+| Attendance screens | Each entry now has `break_minutes`, `break_count`, `break_over_minutes` (flag when above 0) and `last_detected_at`; the daily summary rows have `break_minutes` and `check_in_source` |
+| Headcount (ATND-06) | `GET /headcount?branch_id=&date=` → per branch: entered, exited, inside, per zone |
+
+On staging, live IP-camera video is not possible (no relay server on Vercel), so the view returns `unavailable` for RTSP cameras; with the final server's MediaMTX relay (`MEDIA_RELAY_URL`) it returns a playable address. A simulated camera's video plays once `SIMULATED_VIDEO_BASE_URL` points to where the demo videos are published.
+
 ## Working rules for Phase 2
 
 - **API first:** Umair publishes an endpoint (visible at `/docs` on the staging API) before Hamza and Fareed build on it. If an endpoint is late, build the screen with dummy data and connect it afterwards.
@@ -141,4 +165,7 @@ Tick the boxes as work is merged. Dates are filled in when a part is completed.
   - [ ] A – Hamza: task board and detail, announcements, notification centre, employee and HR dashboards
   - [ ] B – Fareed: per-minute posture and activity, threshold profiles, seat-zone mapping
 - [ ] **Part 2.4** – Live AI, integration and release (due 31 Dec) · completed: –
+  - [x] C – Umair: backend for live camera view with a log of every view, camera health and offline alert, automatic attendance and breaks from the AI's seat results, entry/exit headcount, more automated tests (10 hand-calculated attendance cases, a permission table for all four roles) · **done 15 Dec 2026** (217 automated tests pass)
+  - [ ] B – Fareed: send heartbeats and entry/exit counts, browser webcam mode, live status board screen, AI measurement round 1
+  - [ ] A – Hamza: live monitoring screen, responsive polish, user manual draft, click-through test
 - [ ] Tag `phase-2-complete` and GitHub Release · completed: –

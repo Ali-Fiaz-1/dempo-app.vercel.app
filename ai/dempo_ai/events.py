@@ -66,5 +66,27 @@ class BackendSink:
             return 200, f"stored={result['stored']} no_consent={result['skipped_no_consent']} unknown={result['skipped_unknown']}"
         return response.status_code, response.text[:200]
 
+    def heartbeat(self, camera_id: str, frames_analysed: int, period_seconds: float, error: str | None = None) -> tuple[int, str]:
+        """CAMR-03: send every 30 to 60 seconds per camera: how many frames were analysed in that period.
+
+        The backend shows the camera Offline after 2 minutes without frames, Degraded when the rate stays below half
+        of 1 / frame interval for 2 minutes.
+        """
+        beat = {"camera_id": camera_id, "frames_analysed": frames_analysed, "period_seconds": period_seconds, "error": error}
+        response = self.client.post("/ai/camera-heartbeat", json={"heartbeats": [beat]})
+        if response.status_code == 200:
+            cameras = response.json()["cameras"]
+            return 200, cameras[0]["status"] if cameras else "unknown camera"
+        return response.status_code, response.text[:200]
+
+    def zone_count(self, camera_id: str, zone_id: str, entered: int, exited: int) -> tuple[int, str]:
+        """ATND-06: people who entered and left through an Entry/Exit zone since the last call (nobody is identified)."""
+        count = {"camera_id": camera_id, "zone_id": zone_id, "entered": entered, "exited": exited}
+        response = self.client.post("/ai/zone-counts", json={"counts": [count]})
+        if response.status_code == 200:
+            result = response.json()
+            return 200, f"stored={result['stored']} skipped={result['skipped']}"
+        return response.status_code, response.text[:200]
+
     def close(self) -> None:
         self.client.close()
