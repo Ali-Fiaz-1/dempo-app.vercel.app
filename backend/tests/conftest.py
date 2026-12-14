@@ -15,6 +15,7 @@ import app.models  # noqa: E402,F401
 from app.core.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.seed import SEED_PASSWORD, seed  # noqa: E402
+from app.services import email as mail  # noqa: E402
 
 PASSWORD = SEED_PASSWORD
 
@@ -28,6 +29,12 @@ def db_session():
         seed(session)
     yield TestingSession
     engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def clean_outbox():
+    mail.outbox.clear()
+    yield
 
 
 @pytest.fixture()

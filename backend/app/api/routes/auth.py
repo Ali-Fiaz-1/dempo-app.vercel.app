@@ -1,9 +1,19 @@
 from fastapi import APIRouter, Request, status
 
 from app.api.deps import CurrentUser, DbSession
+from app.core.config import settings
+from app.core.timeutil import utcnow
 from app.models import User
 from app.schemas.auth import LoginRequest, LoginResponse, MeOut, RefreshRequest, RoleOut, TokenPair
-from app.services import auth_service
+from app.schemas.common import Message
+from app.schemas.users import (
+    ChangePasswordRequest,
+    ForgotPasswordRequest,
+    MonitoringNotice,
+    ProfileUpdate,
+    ResetPasswordRequest,
+)
+from app.services import account_service, audit, auth_service
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -44,3 +54,52 @@ def logout(body: RefreshRequest, request: Request, db: DbSession) -> None:
 @router.get("/me", response_model=MeOut, summary="The signed-in user, role, permissions and branch")
 def me(user: CurrentUser) -> MeOut:
     return to_me(user)
+
+
+@router.patch("/me", response_model=MeOut, summary="Edit my name, phone and photo (AUTH-06)")
+def update_me(body: ProfileUpdate, user: CurrentUser, request: Request, db: DbSession) -> MeOut:
+    changes = body.model_dump(exclude_unset=True)
+    for field, value in changes.items():
+        setattr(user, field, value)
+    employee = user.employee
+    if employee:  # the linked employee record shows the same name, phone and photo
+        for field, target in (("full_name", "full_name"), ("phone", "phone"), ("avatar_url", "photo_url")):
+            if field in changes:
+                setattr(employee, target, changes[field])
+    audit.record(db, "profile_updated", user=user, entity="user", entity_id=user.id, details={"fields": sorted(changes)}, request=request)
+    db.commit()
+    db.refresh(user)
+    return to_me(user)
+
+
+@router.post("/change-password", response_model=TokenPair, summary="Change my password; needs the current one (AUTH-06)")
+def change_password(body: ChangePasswordRequest, user: CurrentUser, request: Request, db: DbSession) -> TokenPair:
+    return account_service.change_password(db, user, body.current_password, body.new_password, request)
+
+
+@router.post("/forgot-password", response_model=Message, summary="Email a password-reset link (AUTH-05)")
+def forgot_password(body: ForgotPasswordRequest, request: Request, db: DbSession) -> Message:
+    account_service.forgot_password(db, body.email, request)
+    return Message(detail="If an account with this email exists, a reset link has been sent.")
+
+
+@router.post("/reset-password", response_model=Message, summary="Set a new password with an emailed link (AUTH-01, AUTH-05)")
+def reset_password(body: ResetPasswordRequest, request: Request, db: DbSession) -> Message:
+    """Also used for the first password of a new account. The link works once and expires."""
+    account_service.reset_password(db, body.token, body.new_password, request)
+    return Message(detail="Your password has been set. You can sign in now.")
+
+
+@router.get("/monitoring-notice", response_model=MonitoringNotice, summary="The monitoring notice and whether I accepted it (AUTH-11)")
+def monitoring_notice(user: CurrentUser) -> MonitoringNotice:
+    return MonitoringNotice(text=settings.monitoring_notice_text, accepted_at=user.monitoring_accepted_at)
+
+
+@router.post("/accept-monitoring-notice", response_model=MonitoringNotice, summary="Accept the monitoring notice (AUTH-11)")
+def accept_monitoring_notice(user: CurrentUser, request: Request, db: DbSession) -> MonitoringNotice:
+    """No camera result is recorded for an employee until this has been accepted."""
+    if user.monitoring_accepted_at is None:
+        user.monitoring_accepted_at = utcnow()
+        audit.record(db, "monitoring_notice_accepted", user=user, request=request)
+        db.commit()
+    return MonitoringNotice(text=settings.monitoring_notice_text, accepted_at=user.monitoring_accepted_at)

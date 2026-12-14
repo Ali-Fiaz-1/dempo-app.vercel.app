@@ -31,7 +31,7 @@ from app.services import audit
 INVALID_CREDENTIALS = "Invalid email or password."
 
 
-def _issue_tokens(db: Session, user: User, remember_me: bool) -> TokenPair:
+def issue_tokens(db: Session, user: User, remember_me: bool) -> TokenPair:
     access, expires_in = create_access_token(user.id, user.role.key, user.token_version)
     days = settings.refresh_token_remember_days if remember_me else settings.refresh_token_days
     jti = uuid.uuid4()
@@ -87,7 +87,7 @@ def login(db: Session, email: str, password: str, remember_me: bool, request: Re
     user.failed_login_count = 0
     user.locked_until = None
     user.last_login_at = now
-    tokens = _issue_tokens(db, user, remember_me)
+    tokens = issue_tokens(db, user, remember_me)
     audit.record(db, "login_success", user=user, details={"remember_me": remember_me}, request=request)
     db.commit()
     return user, tokens
@@ -111,7 +111,7 @@ def refresh(db: Session, refresh_token: str) -> TokenPair:
 
     # Rotate: the old refresh token can be used only once.
     stored.revoked_at = now
-    tokens = _issue_tokens(db, user, stored.remember_me)
+    tokens = issue_tokens(db, user, stored.remember_me)
     db.commit()
     return tokens
 

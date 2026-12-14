@@ -29,8 +29,10 @@ class Employee(UUIDPk, Timestamps, Base):
     position: Mapped[str | None] = mapped_column(String(100))
     joining_date: Mapped[date | None] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")  # active | inactive | on_leave
+    shift_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("shifts.id", ondelete="SET NULL"), index=True)  # ATND-01
     photo_url: Mapped[str | None] = mapped_column(String(500))
 
     user: Mapped["User | None"] = relationship(back_populates="employee")  # noqa: F821
     branch: Mapped["Branch"] = relationship(lazy="joined")  # noqa: F821
     department: Mapped["Department | None"] = relationship(lazy="joined")  # noqa: F821
+    shift: Mapped["Shift | None"] = relationship(lazy="joined")  # noqa: F821

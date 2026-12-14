@@ -41,6 +41,7 @@ class EmployeeBase(BaseModel):
     address: str | None = None
     branch_id: uuid.UUID
     department_id: uuid.UUID | None = None
+    shift_id: uuid.UUID | None = None
     position: str | None = Field(default=None, max_length=100)
     joining_date: date | None = None
     status: EmployeeStatus = "active"
@@ -64,6 +65,7 @@ class EmployeeUpdate(BaseModel):
     address: str | None = None
     branch_id: uuid.UUID | None = None
     department_id: uuid.UUID | None = None
+    shift_id: uuid.UUID | None = None
     position: str | None = Field(default=None, max_length=100)
     joining_date: date | None = None
     status: EmployeeStatus | None = None
@@ -89,6 +91,7 @@ class EmployeeListItem(ORMModel):
     photo_url: str | None
     branch: NamedRef
     department: NamedRef | None
+    shift: NamedRef | None = None
     joining_date: date | None
 
 

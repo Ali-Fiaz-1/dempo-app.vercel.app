@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import CurrentUser, DbSession, allowed_branch_ids, ensure_branch_access, has_permission, require, user_scope
 from app.core.permissions import P, Scope
 from app.core.security import decrypt_value, encrypt_value
-from app.models import Branch, Department, Employee, User
+from app.models import Branch, Department, Employee, Shift, User
 from app.schemas.common import Page
 from app.schemas.employee import EmployeeCreate, EmployeeListItem, EmployeeOut, EmployeeUpdate
 from app.services import audit
@@ -62,7 +62,9 @@ def _get_visible(db: Session, user: User, employee_id: uuid.UUID) -> Employee:
     return employee
 
 
-def _check_branch_and_department(db: Session, branch_id: uuid.UUID, department_id: uuid.UUID | None, *, new_assignment: bool) -> None:
+def _check_branch_and_department(
+    db: Session, branch_id: uuid.UUID, department_id: uuid.UUID | None, *, new_assignment: bool, shift_id: uuid.UUID | None = None
+) -> None:
     branch = db.get(Branch, branch_id)
     if branch is None:
         raise HTTPException(422, "Branch does not exist.")
@@ -72,6 +74,10 @@ def _check_branch_and_department(db: Session, branch_id: uuid.UUID, department_i
         dept = db.get(Department, department_id)
         if dept is None or dept.branch_id != branch_id:
             raise HTTPException(422, "Department does not belong to the selected branch.")
+    if shift_id is not None:
+        shift = db.get(Shift, shift_id)
+        if shift is None or shift.branch_id != branch_id:
+            raise HTTPException(422, "Shift does not belong to the selected branch.")
 
 
 def _email_taken(db: Session, email: str, exclude_id: uuid.UUID | None = None) -> bool:
@@ -113,7 +119,7 @@ def list_employees(
 @router.post("", response_model=EmployeeOut, status_code=status.HTTP_201_CREATED, summary="Add an employee")
 def create_employee(body: EmployeeCreate, user: Editor, request: Request, db: DbSession) -> EmployeeOut:
     ensure_branch_access(user, body.branch_id)
-    _check_branch_and_department(db, body.branch_id, body.department_id, new_assignment=True)
+    _check_branch_and_department(db, body.branch_id, body.department_id, new_assignment=True, shift_id=body.shift_id)
     email = body.email.lower()
     if _email_taken(db, email):
         raise HTTPException(status.HTTP_409_CONFLICT, "An employee with this email already exists.")
@@ -144,9 +150,12 @@ def update_employee(employee_id: uuid.UUID, body: EmployeeUpdate, user: Editor, 
     branch_id = changes.get("branch_id", employee.branch_id)
     if "branch_id" in changes:
         ensure_branch_access(user, branch_id)
-    if "branch_id" in changes or "department_id" in changes:
+    if "branch_id" in changes or "department_id" in changes or "shift_id" in changes:
         department_id = changes.get("department_id", employee.department_id)
-        _check_branch_and_department(db, branch_id, department_id, new_assignment=branch_id != employee.branch_id)
+        shift_id = changes.get("shift_id", employee.shift_id)
+        if "branch_id" in changes and "shift_id" not in changes and employee.shift and employee.shift.branch_id != branch_id:
+            shift_id = changes["shift_id"] = None  # a shift belongs to one branch, so moving branch clears it
+        _check_branch_and_department(db, branch_id, department_id, new_assignment=branch_id != employee.branch_id, shift_id=shift_id)
     if "email" in changes and changes["email"]:
         changes["email"] = changes["email"].lower()
         if _email_taken(db, changes["email"], exclude_id=employee.id):

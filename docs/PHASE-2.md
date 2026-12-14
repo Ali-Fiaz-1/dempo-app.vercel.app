@@ -28,6 +28,22 @@ Weekly pushes to GitHub: **Sun 20 Dec** and **Sun 27 Dec** (end of 2.1/2.2 and 2
 
 **Done when:** Admin creates an employee and gets a set-password email in the log, assigns a shift, registers a camera and draws a seat zone.
 
+### Part 2.1 backend is ready: API for the app
+
+The staging API is live at `https://dempo-api-staging.vercel.app` (try every endpoint at `/docs`). What Hamza and Fareed can build on:
+
+| Screen | Endpoints |
+|---|---|
+| Set / reset password | Emails link to the web app at `/#/set-password?token=...` (new account, valid 48 h) and `/#/reset-password?token=...` (30 min). The screen sends `POST /auth/reset-password {token, new_password}`. Forgot password: `POST /auth/forgot-password {email}` |
+| Profile | `PATCH /auth/me {full_name, phone, avatar_url}` · `POST /auth/change-password {current_password, new_password}` (returns new tokens: store them) |
+| Monitoring notice | `GET /auth/monitoring-notice` · `POST /auth/accept-monitoring-notice`; show the notice while `monitoring_accepted_at` is empty |
+| Users and roles | `GET/POST /users`, `PATCH /users/{id}`, `POST /users/{id}/deactivate`, `/activate`, `/resend-setup` · `GET /roles`, `GET /roles/permissions` (checkbox groups), `POST/PATCH/DELETE /roles` |
+| Employee form | `shift_id` on `POST/PATCH /employees` · `GET /shifts?branch_id=` |
+| Shifts and holidays | `GET/POST/PATCH/DELETE /shifts` · `GET/POST/DELETE /holidays?year=` |
+| Cameras and zones | `GET/POST/PATCH/DELETE /cameras`, `POST /cameras/{id}/test`, `GET/POST /cameras/{id}/zones`, `PATCH/DELETE /cameras/zones/{id}` (zone corners are fractions 0 to 1 of the frame; `employee_id` on a `work_seat` zone assigns the seat) |
+
+Notes: emails are only written to the server log until the client provides an email account (SMTP). On the live demo, accounts created in the app therefore get no real email; the link can be re-sent with `/resend-setup` once email is set up.
+
 ## Part 2.2 – Attendance, leave and the AI event pipeline (20 – 23 Dec)
 
 | Owner | Tasks |
@@ -77,6 +93,9 @@ Weekly pushes to GitHub: **Sun 20 Dec** and **Sun 27 Dec** (end of 2.1/2.2 and 2
 Tick the boxes as work is merged. Dates are filled in when a part is completed.
 
 - [ ] **Part 2.1** – People, shifts and camera set-up (due 19 Dec) · completed: –
+  - [x] C – Umair: backend for accounts, password links, roles, shifts, holidays, cameras, zones and seats · **done 14 Dec 2026** (built ahead of schedule; 91 automated tests pass; live on staging)
+  - [ ] A – Hamza: users and roles screen, profile and password screens, set/reset-password screens, monitoring notice, employee form and profile, departments
+  - [ ] B – Fareed: cameras and zones screen, seat-zone logic, camera health checker
 - [ ] **Part 2.2** – Attendance, leave and the AI event pipeline (due 23 Dec) · completed: –
 - [ ] **Part 2.3** – Tasks, notifications, dashboards and per-minute AI (due 27 Dec) · completed: –
 - [ ] **Part 2.4** – Live AI, integration and release (due 31 Dec) · completed: –

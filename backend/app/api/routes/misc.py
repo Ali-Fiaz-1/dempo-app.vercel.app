@@ -1,4 +1,4 @@
-"""Roles list, audit log and the Phase 1 dashboard summary."""
+"""Audit log and the dashboard summary."""
 
 import uuid
 from datetime import datetime
@@ -10,19 +10,10 @@ from sqlalchemy import func, select
 
 from app.api.deps import CurrentUser, DbSession, allowed_branch_ids, require, user_scope
 from app.core.permissions import P, Scope
-from app.models import AuditLog, Branch, Department, Employee, Role
-from app.schemas.auth import RoleOut
+from app.models import AuditLog, Branch, Department, Employee
 from app.schemas.common import ORMModel, Page
 
 router = APIRouter(tags=["System"])
-
-
-@router.get(
-    "/roles", response_model=list[RoleOut], dependencies=[Depends(require(P.USERS_MANAGE, P.USERS_CREATE_EMPLOYEE, P.SETTINGS_MANAGE))],
-    summary="Roles and their permissions",
-)
-def list_roles(db: DbSession) -> list[RoleOut]:
-    return [RoleOut.model_validate(r) for r in db.scalars(select(Role).order_by(Role.name))]
 
 
 class AuditOut(ORMModel):

@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.database import SessionLocal
 from app.core.permissions import DEFAULT_ROLES, RoleKey
 from app.core.security import encrypt_value, hash_password
-from app.models import Branch, Department, Employee, Role, User
+from app.models import Branch, Camera, Department, Employee, Holiday, Role, Shift, User, Zone
 
 SEED_PASSWORD = os.getenv("SEED_PASSWORD", "Dempo@12345")
 
@@ -81,6 +81,64 @@ def _cnic(n: int) -> str:
 
 def _phone(n: int) -> str:
     return f"+92 300 {1000000 + n * 1237:07d}"
+
+
+# Company-wide holidays (dummy dates for the demo)
+HOLIDAYS = [
+    (date(2026, 12, 25), "Quaid-e-Azam Day"),
+    (date(2027, 2, 5), "Kashmir Solidarity Day"),
+    (date(2027, 3, 23), "Pakistan Day"),
+    (date(2027, 5, 1), "Labour Day"),
+    (date(2027, 8, 14), "Independence Day"),
+]
+
+# One simulated camera per branch: seats (employee email) and two shared zones, as polygons in 0..1 frame units.
+CAMERAS = {
+    "LHR": ("Lahore office floor", ["employee@dempo.test", "ahmed.hassan@dempo.test"]),
+    "KHI": ("Karachi office floor", ["saad.qureshi@dempo.test"]),
+    "ISB": ("Islamabad office floor", ["waqas.haider@dempo.test"]),
+}
+SEAT_POLYGONS = [
+    [[0.05, 0.35], [0.35, 0.35], [0.35, 0.95], [0.05, 0.95]],
+    [[0.40, 0.35], [0.70, 0.35], [0.70, 0.95], [0.40, 0.95]],
+]
+ENTRY_POLYGON = [[0.75, 0.40], [0.98, 0.40], [0.98, 0.98], [0.75, 0.98]]
+RESTRICTED_POLYGON = [[0.05, 0.02], [0.45, 0.02], [0.45, 0.30], [0.05, 0.30]]
+
+
+def seed_attendance_and_cameras(db: Session, branches: dict[str, Branch]) -> None:
+    """ATND-01 shifts, ATND-08 holidays, CAMR-01/02/08 one simulated camera with seat zones per branch."""
+    for branch in branches.values():
+        shift = db.scalar(select(Shift).where(Shift.branch_id == branch.id, Shift.name == "General"))
+        if shift is None:
+            shift = Shift(branch_id=branch.id, name="General", start_time=time(9, 0), end_time=time(18, 0),
+                          grace_minutes=15, break_allowance_minutes=60)
+            db.add(shift)
+            db.flush()
+        for employee in db.scalars(select(Employee).where(Employee.branch_id == branch.id, Employee.shift_id.is_(None))):
+            employee.shift_id = shift.id
+
+    for day, name in HOLIDAYS:
+        if db.scalar(select(Holiday.id).where(Holiday.holiday_date == day, Holiday.branch_id.is_(None))) is None:
+            db.add(Holiday(holiday_date=day, name=name, branch_id=None))
+
+    for code, (camera_name, seat_emails) in CAMERAS.items():
+        branch = branches[code]
+        camera = db.scalar(select(Camera).where(Camera.branch_id == branch.id, Camera.name == camera_name))
+        if camera is None:
+            camera = Camera(branch_id=branch.id, name=camera_name, source_type="simulated",
+                            simulated_source="pexels_03_working_thinking.mp4", frame_interval_seconds=1, status="online")
+            db.add(camera)
+            db.flush()
+        zones = [(f"Seat {i + 1}", "work_seat", SEAT_POLYGONS[i], email) for i, email in enumerate(seat_emails)]
+        zones += [("Main door", "entry_exit", ENTRY_POLYGON, None), ("Server room", "restricted", RESTRICTED_POLYGON, None)]
+        for zone_name, zone_type, polygon, email in zones:
+            if db.scalar(select(Zone.id).where(Zone.camera_id == camera.id, Zone.name == zone_name)):
+                continue
+            employee = db.scalar(select(Employee).where(Employee.email == email)) if email else None
+            db.add(Zone(camera_id=camera.id, name=zone_name, zone_type=zone_type, polygon=polygon,
+                        employee_id=employee.id if employee else None))
+    db.flush()
 
 
 def ensure_roles(db: Session) -> dict[str, Role]:
@@ -166,13 +224,14 @@ def seed(db: Session) -> None:
         email = name.lower().replace(" ", ".") + "@dempo.test"
         add_employee(name, email, code, dept, position, gender, status)
 
+    seed_attendance_and_cameras(db, branches)
     db.commit()
 
 
 def main() -> None:
     with SessionLocal() as db:
         seed(db)
-    print("Seed complete: roles, 3 branches, departments, 6 user accounts and 24 employees.")
+    print("Seed complete: roles, 3 branches, 9 departments, 6 accounts, 24 employees, shifts, holidays and 3 cameras.")
 
 
 if __name__ == "__main__":

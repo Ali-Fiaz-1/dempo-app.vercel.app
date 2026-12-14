@@ -103,6 +103,15 @@ The seed also creates 3 branches, 9 departments and 24 employees. Names, CNICs a
 | GET | `/api/v1/roles` | Roles and permissions | AUTH-10 |
 | GET | `/api/v1/audit-logs` | Audit log | AUTH-07 |
 | GET | `/api/v1/dashboard/summary` | Headline counts for the dashboard | DASH-01 |
+| POST | `/api/v1/auth/forgot-password` · `/reset-password` | Emailed one-time link (30 min); the same link type sets the first password of a new account | AUTH-01, AUTH-05 |
+| PATCH | `/api/v1/auth/me` · POST `/auth/change-password` | Edit my name, phone, photo; change my password | AUTH-06 |
+| GET/POST | `/api/v1/auth/monitoring-notice` · `/accept-monitoring-notice` | Monitoring notice on first login | AUTH-11 |
+| GET/POST/PATCH | `/api/v1/users` · `/users/{id}` | Accounts: create (sends set-password email), list, edit | AUTH-01, AUTH-06 |
+| POST | `/api/v1/users/{id}/deactivate` · `/activate` · `/resend-setup` | Deactivate / reactivate, resend the set-password email | AUTH-08 |
+| GET/POST/PATCH/DELETE | `/api/v1/roles` · `/roles/permissions` | Roles and permission checkboxes, custom roles | AUTH-10 |
+| GET/POST/PATCH/DELETE | `/api/v1/shifts` | Shifts per branch; an employee's `shift_id` | ATND-01 |
+| GET/POST/DELETE | `/api/v1/holidays` | Holidays per branch and year | ATND-08 |
+| GET/POST/PATCH/DELETE | `/api/v1/cameras` · `/cameras/{id}/zones` · `/cameras/zones/{id}` | Cameras, connection test, zones, seat assignment | CAMR-01, 02, 05, 08 |
 | GET | `/health` | Health check | NFR-08 |
 
 ### Security built in

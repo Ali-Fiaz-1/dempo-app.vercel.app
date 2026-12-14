@@ -21,6 +21,8 @@ class P(StrEnum):
     AUDIT_VIEW = "audit.view"
     USERS_MANAGE = "users.manage"
     USERS_CREATE_EMPLOYEE = "users.create_employee"
+    USERS_VIEW = "users.view"
+    USERS_DEACTIVATE = "users.deactivate"
     BRANCHES_MANAGE = "branches.manage"
     BRANCHES_VIEW = "branches.view"
     CAMERAS_MANAGE = "cameras.manage"
@@ -30,6 +32,7 @@ class P(StrEnum):
     ATTENDANCE_MANAGE = "attendance.manage"
     ATTENDANCE_APPROVE = "attendance.approve"
     ATTENDANCE_SELF = "attendance.self"
+    ATTENDANCE_SETTINGS = "attendance.settings"  # shifts and holidays
     TASKS_MANAGE = "tasks.manage"
     TASKS_VIEW = "tasks.view"
     TASKS_SELF = "tasks.self"
@@ -81,7 +84,8 @@ DEFAULT_ROLES: dict[str, dict] = {
         "description": "Manages employee records, attendance and leave across branches.",
         "scope": Scope.ALL,
         "permissions": [
-            P.USERS_CREATE_EMPLOYEE, P.BRANCHES_VIEW, P.EMPLOYEES_MANAGE, P.EMPLOYEES_VIEW,
+            P.USERS_CREATE_EMPLOYEE, P.USERS_VIEW, P.USERS_DEACTIVATE, P.BRANCHES_VIEW,
+            P.EMPLOYEES_MANAGE, P.EMPLOYEES_VIEW, P.ATTENDANCE_SETTINGS,
             P.ATTENDANCE_MANAGE, P.ATTENDANCE_APPROVE, P.TASKS_VIEW, P.SCORES_VIEW,
             P.REPORTS_VIEW, P.AI_VIEW, P.ALERTS_VIEW,
             P.ANNOUNCEMENTS_MANAGE, P.ANNOUNCEMENTS_VIEW,

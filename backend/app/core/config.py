@@ -27,6 +27,24 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./dempo.db"
     redis_url: str = "redis://localhost:6379/0"
 
+    # Email for account set-up and password reset (AUTH-01, AUTH-05). Without SMTP_HOST the emails are only
+    # logged (development and staging); set the SMTP_* values to send real emails.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str = "DEMPO <no-reply@dempo.local>"
+    app_base_url: str = "http://localhost:5000"  # where the web app lives; used in email links
+    set_password_hours: int = 48  # how long a new account's set-password link works
+    reset_password_minutes: int = 30  # AUTH-05
+
+    # AUTH-11: text shown on the first login. The final wording is supplied by the client.
+    monitoring_notice_text: str = (
+        "DEMPO uses office cameras to measure attendance, activity and sitting posture and to calculate your "
+        "efficiency score. No video or images are stored. You can see your own data and the reasons behind your "
+        "score. By continuing you confirm that you have read this notice."
+    )
+
     # CORS: comma-separated origins; localhost on any port is always allowed in local env.
     cors_origins: str = ""
 
