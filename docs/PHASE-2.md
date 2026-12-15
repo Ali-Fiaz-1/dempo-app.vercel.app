@@ -17,7 +17,7 @@ Requirement IDs (AUTH-01, ATND-03 …) are from the *Requirements & Delivery Pla
 | **2.6** | 18 – 19 Dec | People: company setup wizard, employee list and profile with documents, Excel/CSV import, invite by email, users and roles editor, monitoring notice, settings centre | Done 15 Dec |
 | **2.7** | 20 – 22 Dec | Time: check-in/out with the office-network rule, attendance calendar and daily summary, timesheets and overtime, leave requests and approvals, shifts and holidays | Done 15 Dec (timesheet and overtime totals move to the reports in 4.3) |
 | **2.8** | 23 – 24 Dec | Work: task board and detail, announcements, notification centre, employee and HR dashboards, audit log | Done 15 Dec |
-| **2.9** | 25 – 26 Dec | Full Phase 2 test, fixes, demo, tag `phase-2-complete`, Phase 2 zip | Planned |
+| **2.9** | 25 – 26 Dec | Full Phase 2 test, fixes, demo, tag `phase-2-complete`, Phase 2 zip | Done 15 Dec |
 
 Cameras, AI, face check-in and live monitoring moved to Phase 3 (27 Dec – 5 Jan); see [ROADMAP.md](ROADMAP.md).
 
@@ -121,4 +121,4 @@ On staging, live IP-camera video is not possible (no relay server on Vercel), so
 - [x] **Part 2.6** people screens · completed 15 Dec 2026 (commit `112549e`)
 - [x] **Part 2.7** time screens · completed 15 Dec 2026 (timesheet and overtime totals move to the reports in Part 4.3)
 - [x] **Part 2.8** work screens · completed 15 Dec 2026
-- [ ] **Part 2.9** test, demo and tag `phase-2-complete` (due 26 Dec)
+- [x] **Part 2.9** full test, tag `phase-2-complete` and zip · completed 15 Dec 2026 (backend, 18 app tests and strict analyze all pass; live checked)
