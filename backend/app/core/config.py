@@ -42,8 +42,12 @@ class Settings(BaseSettings):
     monitoring_notice_text: str = (
         "DEMPO uses office cameras to measure attendance, activity and sitting posture and to calculate your "
         "efficiency score. No video or images are stored. You can see your own data and the reasons behind your "
-        "score. By continuing you confirm that you have read this notice."
+        "score. If your branch uses face check-in, a numeric face code (not a photo) is stored encrypted. "
+        "By continuing you confirm that you have read this notice."
     )
+
+    # Face matching (Part 3.1): two face codes closer than this are the same person (lower = stricter).
+    face_match_threshold: float = 0.5
 
     # Attendance days are judged in this time zone (shift times are local times).
     timezone: str = "Asia/Karachi"

@@ -22,6 +22,7 @@ from app.schemas.attendance_records import (
     CalendarDay,
     CalendarOut,
     CheckInRequest,
+    CheckOutRequest,
     CloseDayResult,
     CorrectionRequest,
     DailyRow,
@@ -32,7 +33,7 @@ from app.schemas.attendance_records import (
 )
 from app.schemas.common import Page
 from app.services import attendance_service as svc
-from app.services import audit
+from app.services import audit, face_service
 
 router = APIRouter(prefix="/attendance", tags=["Attendance"])
 
@@ -86,19 +87,20 @@ def today(user: Employee_, request: Request, db: DbSession) -> TodayOut:
         can_check_in=not checked_in, can_check_out=checked_in and record.check_out_at is None,
         network_rule=bool(employee.branch.office_networks),
         on_office_network=svc.on_office_network(employee, audit.client_ip(request)),
+        face_mode=employee.branch.face_mode, face_enrolled=face_service.profile_for(db, employee.id) is not None,
     )
 
 
 @router.post("/check-in", response_model=AttendanceOut, summary="Check in (ATND-03). The entry is labelled manual")
 def check_in(body: CheckInRequest, user: Employee_, request: Request, db: DbSession) -> AttendanceOut:
-    record = svc.check_in(db, user, body.presence_confirmed, audit.client_ip(request))
+    record = svc.check_in(db, user, body.presence_confirmed, audit.client_ip(request), face_token=body.face_token)
     db.commit()
     return to_out(record)
 
 
 @router.post("/check-out", response_model=AttendanceOut, summary="Check out (ATND-03)")
-def check_out(user: Employee_, request: Request, db: DbSession) -> AttendanceOut:
-    record = svc.check_out(db, user, audit.client_ip(request))
+def check_out(user: Employee_, request: Request, db: DbSession, body: CheckOutRequest | None = None) -> AttendanceOut:
+    record = svc.check_out(db, user, audit.client_ip(request), face_token=body.face_token if body else None)
     db.commit()
     return to_out(record)
 

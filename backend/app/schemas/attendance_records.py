@@ -46,6 +46,11 @@ class AttendanceOut(BaseModel):
 
 class CheckInRequest(BaseModel):
     presence_confirmed: bool = False  # the web app saw a person in front of the webcam
+    face_token: str | None = None  # proof from POST /face/verify (needed at branches with the face rule)
+
+
+class CheckOutRequest(BaseModel):
+    face_token: str | None = None
 
 
 class CorrectionRequest(BaseModel):
@@ -78,6 +83,8 @@ class TodayOut(BaseModel):
     can_check_out: bool
     network_rule: bool = False  # the branch limits check-in to its office network
     on_office_network: bool | None = None  # None when there is no rule
+    face_mode: Literal["button", "face_or_button", "face"] = "button"
+    face_enrolled: bool = False
 
 
 class DailyRow(BaseModel):

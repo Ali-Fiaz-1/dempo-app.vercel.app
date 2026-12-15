@@ -26,7 +26,7 @@ Each phase ends with a demo, a Git tag and a clean zip without passwords or keys
 
 | Part | Dates | What |
 |---|---|---|
-| 3.1 | 27 – 29 Dec | Face backend: enrolment, 128-number face code (encrypted, no photo kept), one face per account, liveness, matching, mismatch alerts |
+| 3.1 | 27 – 29 Dec | Face backend: enrolment, 128-number face code (encrypted, no photo kept), one face per account, liveness, matching, mismatch alerts **(done 15 Dec)** |
 | 3.2 | 30 – 31 Dec | Face screens: enrolment, face check-in/out, branch rule (face / face or button / button), kiosk mode, HR face reset |
 | 3.3 | 27 Dec – 2 Jan | AI service: per-minute posture and activity, thresholds, simulated cameras, browser webcam mode, heartbeats and entry/exit counts |
 | 3.4 | 1 – 3 Jan | Live monitoring: cameras and seat zones, live status board, live screen and webcam viewing (WebRTC), "you are being viewed" banner |

@@ -15,6 +15,7 @@ from app.api.routes import (
     documents,
     employee_import,
     employees,
+    face,
     holidays,
     leave,
     live,
@@ -50,7 +51,7 @@ app.add_middleware(
 
 for router in (
     auth.router, users.router, roles.router, settings_routes.router, branches.router, departments.router, employee_import.router, employees.router,
-    shifts.router, holidays.router, camera_live.router, cameras.router, attendance.router, leave.router, documents.router, posture.router,
+    face.router, shifts.router, holidays.router, camera_live.router, cameras.router, attendance.router, leave.router, documents.router, posture.router,
     tasks.router, announcements.router, notifications.router, live.router, misc.router,
 ):
     app.include_router(router, prefix=settings.api_prefix)

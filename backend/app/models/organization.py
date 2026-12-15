@@ -27,6 +27,8 @@ class Branch(UUIDPk, Timestamps, Base):
     work_end: Mapped[time] = mapped_column(Time, nullable=False, default=time(18, 0))
     # Office network rule: when not empty, employees may check in and out only from these IP ranges (CIDR).
     office_networks: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    # Face rule (Part 3.1): button = no face needed | face_or_button = face optional | face = face required.
+    face_mode: Mapped[str] = mapped_column(String(20), nullable=False, default="button", server_default="button")
     working_days: Mapped[list[int]] = mapped_column(JSON, nullable=False, default=lambda: list(DEFAULT_WORKING_DAYS))
 
     manager: Mapped["User | None"] = relationship(foreign_keys=[manager_id], lazy="joined")  # noqa: F821

@@ -16,7 +16,7 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  static const _tabs = [('all', 'All'), ('alert', 'Alerts'), ('reminder', 'Reminders'), ('info', 'Updates')];
+  static const _tabs = [('all', 'All'), ('unread', 'Unread'), ('alerts', 'Alerts'), ('reminders', 'Reminders')];
   String _tab = 'all';
   List<AppNotification>? _items;
   String? _error;

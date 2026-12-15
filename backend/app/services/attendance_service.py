@@ -117,9 +117,23 @@ def ensure_on_office_network(employee, ip: str | None) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You can only check in and out from the office network.")
 
 
-def check_in(db: Session, user: User, presence_confirmed: bool, ip: str | None = None) -> Attendance:
-    """ATND-03: the employee taps Check in. The entry is labelled manual."""
-    employee = own_employee(user)
+def face_source(employee: Employee, face_token: str | None, *, proven: bool = False) -> str:
+    """Part 3.1 branch rule: 'face' branches need a fresh face proof; the others label the entry by how it was done."""
+    from app.services import face_service
+
+    ok = proven or face_service.token_is_valid(face_token, employee.id)
+    if employee.branch.face_mode == "face" and not ok:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your branch needs a face check. Use Face check-in.")
+    return "face" if ok else "manual"
+
+
+def check_in(
+    db: Session, user: User | None, presence_confirmed: bool, ip: str | None = None, *,
+    face_token: str | None = None, employee: Employee | None = None, proven: bool = False,
+) -> Attendance:
+    """ATND-03: the employee taps Check in (labelled manual), or proves their face (labelled face)."""
+    employee = employee or own_employee(user)
+    source = face_source(employee, face_token, proven=proven)
     ensure_on_office_network(employee, ip)
     day = today_local()
     record = get_record(db, employee.id, day)
@@ -130,15 +144,19 @@ def check_in(db: Session, user: User, presence_confirmed: bool, ip: str | None =
         record.employee = employee
         db.add(record)
     record.check_in_at = utcnow()
-    record.check_in_source = "manual"
+    record.check_in_source = source
     record.presence_confirmed = presence_confirmed
     apply_times(record, employee.shift)
     db.flush()
     return record
 
 
-def check_out(db: Session, user: User, ip: str | None = None) -> Attendance:
-    employee = own_employee(user)
+def check_out(
+    db: Session, user: User | None, ip: str | None = None, *,
+    face_token: str | None = None, employee: Employee | None = None, proven: bool = False,
+) -> Attendance:
+    employee = employee or own_employee(user)
+    source = face_source(employee, face_token, proven=proven)
     ensure_on_office_network(employee, ip)
     record = get_record(db, employee.id, today_local())
     if record is None or record.check_in_at is None:
@@ -146,7 +164,7 @@ def check_out(db: Session, user: User, ip: str | None = None) -> Attendance:
     if record.check_out_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "You have already checked out today.")
     record.check_out_at = max(utcnow(), record.check_in_at + timedelta(seconds=1))
-    record.check_out_source = "manual"
+    record.check_out_source = source
     apply_times(record, employee.shift)
     db.flush()
     return record

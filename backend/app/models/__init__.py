@@ -6,6 +6,7 @@ from app.models.auth_token import PasswordToken
 from app.models.camera import Camera, CameraStatusChange, CameraViewLog, Zone, ZoneCount
 from app.models.document import Document
 from app.models.employee import Employee
+from app.models.face import FaceChallenge, FaceProfile
 from app.models.notification import Announcement, Notification
 from app.models.organization import Branch, Department
 from app.models.posture import PostureEvent
@@ -15,7 +16,7 @@ from app.models.user import RefreshToken, Role, User
 
 __all__ = [
     "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraStatusChange", "CameraViewLog",
-    "CompanySettings", "Department", "Document", "Employee", "Holiday",
+    "CompanySettings", "Department", "Document", "Employee", "FaceChallenge", "FaceProfile", "Holiday",
     "LeavePolicy", "LeaveRequest", "Notification", "PasswordToken", "PostureEvent", "RefreshToken", "Role", "Shift",
     "Task", "TaskAttachment", "TaskComment", "User", "Zone", "ZoneCount",
 ]

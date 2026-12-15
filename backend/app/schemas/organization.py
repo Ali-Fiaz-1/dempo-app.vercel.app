@@ -30,6 +30,9 @@ def _check_days(days: list[int] | None) -> list[int] | None:
     return sorted(set(days))
 
 
+FaceMode = Literal["button", "face_or_button", "face"]
+
+
 class BranchBase(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     code: str = Field(min_length=2, max_length=10, pattern=r"^[A-Za-z0-9-]+$")
@@ -41,6 +44,7 @@ class BranchBase(BaseModel):
     work_end: time = time(18, 0)
     working_days: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5])
     office_networks: list[str] = Field(default_factory=list)
+    face_mode: FaceMode = "button"
 
     _days = field_validator("working_days")(_check_days)
     _nets = field_validator("office_networks")(_check_networks)
@@ -61,6 +65,7 @@ class BranchUpdate(BaseModel):
     work_end: time | None = None
     working_days: list[int] | None = None
     office_networks: list[str] | None = None
+    face_mode: FaceMode | None = None
 
     _days = field_validator("working_days")(_check_days)
     _nets = field_validator("office_networks")(_check_networks)
@@ -85,6 +90,7 @@ class BranchOut(ORMModel):
     work_end: time
     working_days: list[int]
     office_networks: list[str] = []
+    face_mode: FaceMode = "button"
     employee_count: int = 0
     department_count: int = 0
     created_at: datetime
