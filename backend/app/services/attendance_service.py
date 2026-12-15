@@ -16,6 +16,7 @@ Automatic attendance from the seat zone (ATND-02, ATND-05), fed by the AI's resu
   allowance is flagged (break_over_minutes).
 """
 
+import ipaddress
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -99,9 +100,27 @@ def own_employee(user: User) -> Employee:
     return employee
 
 
-def check_in(db: Session, user: User, presence_confirmed: bool) -> Attendance:
+def on_office_network(employee, ip: str | None) -> bool | None:
+    """None when the branch has no network rule; otherwise whether this address is inside one of its ranges."""
+    nets = list(employee.branch.office_networks or [])
+    if not nets:
+        return None
+    try:
+        address = ipaddress.ip_address(ip or "")
+    except ValueError:
+        return False
+    return any(address in ipaddress.ip_network(n, strict=False) for n in nets)
+
+
+def ensure_on_office_network(employee, ip: str | None) -> None:
+    if on_office_network(employee, ip) is False:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "You can only check in and out from the office network.")
+
+
+def check_in(db: Session, user: User, presence_confirmed: bool, ip: str | None = None) -> Attendance:
     """ATND-03: the employee taps Check in. The entry is labelled manual."""
     employee = own_employee(user)
+    ensure_on_office_network(employee, ip)
     day = today_local()
     record = get_record(db, employee.id, day)
     if record is not None and record.check_in_at is not None:
@@ -118,8 +137,9 @@ def check_in(db: Session, user: User, presence_confirmed: bool) -> Attendance:
     return record
 
 
-def check_out(db: Session, user: User) -> Attendance:
+def check_out(db: Session, user: User, ip: str | None = None) -> Attendance:
     employee = own_employee(user)
+    ensure_on_office_network(employee, ip)
     record = get_record(db, employee.id, today_local())
     if record is None or record.check_in_at is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "You have not checked in today.")

@@ -76,6 +76,8 @@ class TodayOut(BaseModel):
     record: AttendanceOut | None
     can_check_in: bool
     can_check_out: bool
+    network_rule: bool = False  # the branch limits check-in to its office network
+    on_office_network: bool | None = None  # None when there is no rule
 
 
 class DailyRow(BaseModel):

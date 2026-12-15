@@ -63,7 +63,7 @@ def to_out(record: Attendance) -> AttendanceOut:
 
 
 @router.get("/today", response_model=TodayOut, summary="My day: shift, status and which buttons are available")
-def today(user: Employee_, db: DbSession) -> TodayOut:
+def today(user: Employee_, request: Request, db: DbSession) -> TodayOut:
     employee = svc.own_employee(user)
     day = svc.today_local()
     record = svc.get_record(db, employee.id, day)
@@ -84,19 +84,21 @@ def today(user: Employee_, db: DbSession) -> TodayOut:
         shift=ShiftRef.model_validate(shift, from_attributes=True) if shift else None,
         record=to_out(record) if record else None,
         can_check_in=not checked_in, can_check_out=checked_in and record.check_out_at is None,
+        network_rule=bool(employee.branch.office_networks),
+        on_office_network=svc.on_office_network(employee, audit.client_ip(request)),
     )
 
 
 @router.post("/check-in", response_model=AttendanceOut, summary="Check in (ATND-03). The entry is labelled manual")
-def check_in(body: CheckInRequest, user: Employee_, db: DbSession) -> AttendanceOut:
-    record = svc.check_in(db, user, body.presence_confirmed)
+def check_in(body: CheckInRequest, user: Employee_, request: Request, db: DbSession) -> AttendanceOut:
+    record = svc.check_in(db, user, body.presence_confirmed, audit.client_ip(request))
     db.commit()
     return to_out(record)
 
 
 @router.post("/check-out", response_model=AttendanceOut, summary="Check out (ATND-03)")
-def check_out(user: Employee_, db: DbSession) -> AttendanceOut:
-    record = svc.check_out(db, user)
+def check_out(user: Employee_, request: Request, db: DbSession) -> AttendanceOut:
+    record = svc.check_out(db, user, audit.client_ip(request))
     db.commit()
     return to_out(record)
 

@@ -18,7 +18,7 @@ Each phase ends with a demo, a Git tag and a clean zip without passwords or keys
 | 2.1 – 2.4 | 15 Dec | Backend: accounts and permissions, shifts, holidays, attendance, leave, documents, tasks, announcements, notifications, live status, camera health, automatic attendance, headcount | Done |
 | 2.5 | 16 – 17 Dec | Design system and app shell: light and dark theme, grouped sidebar, breadcrumb top bar, Ctrl+K search, notification bell, toasts, skeleton loaders, empty states, phone/tablet/desktop layouts | Done |
 | 2.6 | 18 – 19 Dec | People: company setup wizard, employee list and profile, Excel/CSV import, invite by email, users and roles editor, documents, settings centre | Done 15 Dec |
-| 2.7 | 20 – 22 Dec | Time: check-in/out with office-network rule, attendance calendar, timesheets and overtime, leave, shifts and holidays | Planned |
+| 2.7 | 20 – 22 Dec | Time: check-in/out with office-network rule, attendance calendar, timesheets and overtime, leave, shifts and holidays | Done 15 Dec (timesheets and overtime totals move to 4.3) |
 | 2.8 | 23 – 24 Dec | Work: task board, announcements, notification centre, dashboards, audit log | Planned |
 | 2.9 | 25 – 26 Dec | Full Phase 2 test; demo and tag `phase-2-complete` | Planned |
 

@@ -126,8 +126,6 @@ const navSections = [
       selectedIcon: Icons.fact_check_rounded,
       permissions: Perm.anyAttendance,
       keywords: ['check in', 'check out', 'timesheet', 'overtime', 'late'],
-      comingIn: 'Part 2.7',
-      description: 'Check in and out, the attendance calendar, timesheets and overtime.',
     ),
     NavItem(
       label: 'Leave',
@@ -136,8 +134,6 @@ const navSections = [
       selectedIcon: Icons.beach_access_rounded,
       permissions: Perm.anyLeave,
       keywords: ['holiday', 'time off', 'vacation', 'balance'],
-      comingIn: 'Part 2.7',
-      description: 'Request leave, see your balance, and approve your team\'s requests.',
     ),
     NavItem(
       label: 'Shifts & holidays',
@@ -146,8 +142,6 @@ const navSections = [
       selectedIcon: Icons.event_note_rounded,
       permissions: [Perm.attendanceSettings],
       keywords: ['schedule', 'working hours', 'calendar'],
-      comingIn: 'Part 2.7',
-      description: 'Working hours, grace time, breaks and the holiday calendar.',
     ),
   ]),
   NavSection('Work', [

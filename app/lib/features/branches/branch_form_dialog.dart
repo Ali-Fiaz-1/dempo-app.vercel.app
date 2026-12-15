@@ -23,6 +23,7 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
   late final _city = TextEditingController(text: widget.branch?.city);
   late final _address = TextEditingController(text: widget.branch?.address);
   late final _phone = TextEditingController(text: widget.branch?.phone);
+  late final _networks = TextEditingController(text: widget.branch?.officeNetworks.join(', '));
   late TimeOfDay _start = _parse(widget.branch?.workStart ?? '09:00');
   late TimeOfDay _end = _parse(widget.branch?.workEnd ?? '18:00');
   late final Set<int> _days = {...(widget.branch?.workingDays ?? const [0, 1, 2, 3, 4, 5])};
@@ -40,7 +41,7 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
 
   @override
   void dispose() {
-    for (final c in [_name, _code, _city, _address, _phone]) {
+    for (final c in [_name, _code, _city, _address, _phone, _networks]) {
       c.dispose();
     }
     super.dispose();
@@ -70,6 +71,7 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
       'work_start': '${_format(_start)}:00',
       'work_end': '${_format(_end)}:00',
       'working_days': _days.toList()..sort(),
+      'office_networks': _networks.text.split(RegExp(r'[,\s]+')).where((e) => e.isNotEmpty).toList(),
     };
     try {
       final api = ref.read(branchesApiProvider);
@@ -128,6 +130,16 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
                 TextFormField(controller: _address, decoration: const InputDecoration(labelText: 'Address'), maxLines: 2),
                 const SizedBox(height: 12),
                 TextFormField(controller: _phone, decoration: const InputDecoration(labelText: 'Phone')),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _networks,
+                  decoration: const InputDecoration(
+                    labelText: 'Office network (optional)',
+                    hintText: '203.0.113.0/24, 198.51.100.7',
+                    helperText: 'If set, employees can check in and out only from these IP addresses',
+                    helperMaxLines: 2,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 Text('Working hours', style: TextStyle(color: context.colors.textSecondary)),
                 const SizedBox(height: 8),

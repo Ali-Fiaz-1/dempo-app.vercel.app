@@ -86,6 +86,8 @@ class ApiClient {
 
   Future<dynamic> patch(String path, {Object? data}) => _send(() => _dio.patch(path, data: data));
 
+  Future<dynamic> put(String path, {Object? data}) => _send(() => _dio.put(path, data: data));
+
   Future<dynamic> delete(String path) => _send(() => _dio.delete(path));
 
   /// Upload one file as multipart form data (documents, imports).

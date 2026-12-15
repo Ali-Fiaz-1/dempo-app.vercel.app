@@ -8,8 +8,11 @@ import '../features/account/set_password_screen.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
+import '../features/attendance/attendance_screen.dart';
 import '../features/branches/branches_screen.dart';
+import '../features/leave/leave_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/shifts/shifts_screen.dart';
 import '../features/users/users_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/employees/employees_screen.dart';
@@ -69,6 +72,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: '/dashboard', pageBuilder: (_, _) => page(const DashboardScreen())),
           GoRoute(path: '/branches', pageBuilder: (_, _) => page(const BranchesScreen())),
+          GoRoute(path: '/attendance', pageBuilder: (_, _) => page(const AttendanceScreen())),
+          GoRoute(path: '/leave', pageBuilder: (_, _) => page(const LeaveScreen())),
+          GoRoute(path: '/shifts', pageBuilder: (_, _) => page(const ShiftsScreen())),
           GoRoute(path: '/users', pageBuilder: (_, _) => page(const UsersScreen())),
           GoRoute(path: '/settings', pageBuilder: (_, _) => page(const SettingsScreen())),
           GoRoute(

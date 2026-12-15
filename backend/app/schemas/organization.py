@@ -1,3 +1,4 @@
+import ipaddress
 import uuid
 from datetime import datetime, time
 from typing import Literal
@@ -7,6 +8,18 @@ from pydantic import BaseModel, Field, field_validator
 from app.schemas.common import ORMModel
 
 BranchStatus = Literal["active", "inactive"]
+
+
+def _check_networks(values: list[str] | None) -> list[str] | None:
+    if values is None:
+        return None
+    out = []
+    for raw in values:
+        try:
+            out.append(str(ipaddress.ip_network(raw.strip(), strict=False)))
+        except ValueError as exc:
+            raise ValueError(f"'{raw}' is not an IP address or range (example: 203.0.113.0/24).") from exc
+    return out
 
 
 def _check_days(days: list[int] | None) -> list[int] | None:
@@ -27,8 +40,10 @@ class BranchBase(BaseModel):
     work_start: time = time(9, 0)
     work_end: time = time(18, 0)
     working_days: list[int] = Field(default_factory=lambda: [0, 1, 2, 3, 4, 5])
+    office_networks: list[str] = Field(default_factory=list)
 
     _days = field_validator("working_days")(_check_days)
+    _nets = field_validator("office_networks")(_check_networks)
 
 
 class BranchCreate(BranchBase):
@@ -45,8 +60,10 @@ class BranchUpdate(BaseModel):
     work_start: time | None = None
     work_end: time | None = None
     working_days: list[int] | None = None
+    office_networks: list[str] | None = None
 
     _days = field_validator("working_days")(_check_days)
+    _nets = field_validator("office_networks")(_check_networks)
 
 
 class ManagerRef(ORMModel):
@@ -67,6 +84,7 @@ class BranchOut(ORMModel):
     work_start: time
     work_end: time
     working_days: list[int]
+    office_networks: list[str] = []
     employee_count: int = 0
     department_count: int = 0
     created_at: datetime

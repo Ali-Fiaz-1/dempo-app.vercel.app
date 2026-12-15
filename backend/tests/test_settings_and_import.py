@@ -5,7 +5,7 @@ import io
 from openpyxl import Workbook
 
 from app.services import email as mail
-from tests.helpers import API, find_user
+from tests.helpers import API, branch_id, find_user
 
 SETTINGS = f"{API}/settings"
 IMPORT = f"{API}/employees/import"
@@ -155,3 +155,26 @@ def test_import_needs_required_columns_and_known_types(client, hr):
 def test_branch_manager_cannot_import_and_hr_cannot_without_permission(client, manager_lhr, employee):
     assert upload(client, manager_lhr, HEADER.encode()).status_code == 403
     assert upload(client, employee, HEADER.encode()).status_code == 403
+
+
+# ---------- office network rule (Part 2.7) ----------
+
+def test_check_in_only_from_the_office_network(client, admin, employee):
+    lhr = branch_id(client, admin, "LHR")
+    today = client.get(f"{API}/attendance/today", headers=employee).json()
+    assert today["network_rule"] is False and today["on_office_network"] is None
+
+    bad = client.patch(f"{API}/branches/{lhr}", json={"office_networks": ["not-an-ip"]}, headers=admin)
+    assert bad.status_code == 422
+    ok = client.patch(f"{API}/branches/{lhr}", json={"office_networks": ["203.0.113.0/24", "198.51.100.7"]}, headers=admin)
+    assert ok.status_code == 200 and ok.json()["office_networks"] == ["203.0.113.0/24", "198.51.100.7/32"]
+
+    outside = {"x-forwarded-for": "192.0.2.10"}
+    assert client.get(f"{API}/attendance/today", headers={**employee, **outside}).json()["on_office_network"] is False
+    blocked = client.post(f"{API}/attendance/check-in", json={}, headers={**employee, **outside})
+    assert blocked.status_code == 403 and "office network" in blocked.text
+
+    inside = {"x-forwarded-for": "203.0.113.55"}
+    assert client.get(f"{API}/attendance/today", headers={**employee, **inside}).json()["on_office_network"] is True
+    allowed = client.post(f"{API}/attendance/check-in", json={}, headers={**employee, **inside})
+    assert allowed.status_code == 200, allowed.text

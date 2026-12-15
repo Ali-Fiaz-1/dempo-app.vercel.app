@@ -106,6 +106,7 @@ class Branch {
     this.managerId,
     this.managerName,
     this.managerEmail,
+    this.officeNetworks = const [],
   });
 
   factory Branch.fromJson(Map<String, dynamic> json) {
@@ -126,6 +127,7 @@ class Branch {
       managerId: manager?['id'] as String?,
       managerName: manager?['full_name'] as String?,
       managerEmail: manager?['email'] as String?,
+      officeNetworks: ((json['office_networks'] as List?) ?? const []).cast<String>(),
     );
   }
 
@@ -136,6 +138,7 @@ class Branch {
   final String? address;
   final String? phone;
   final String status;
+  final List<String> officeNetworks;
   final String workStart;
   final String workEnd;
   final List<int> workingDays;
