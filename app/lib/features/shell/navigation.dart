@@ -183,6 +183,15 @@ const navSections = [
   ]),
   NavSection('Monitoring', [
     NavItem(
+      label: 'Webcam mode',
+      path: '/webcam',
+      icon: Icons.laptop_chromebook_outlined,
+      selectedIcon: Icons.laptop_chromebook_rounded,
+      permissions: [Perm.monitoringSelf],
+      keywords: ['camera', 'posture', 'laptop', 'work from home'],
+      description: 'Use this device\'s camera for posture and activity.',
+    ),
+    NavItem(
       label: 'Cameras',
       path: '/cameras',
       icon: Icons.videocam_outlined,

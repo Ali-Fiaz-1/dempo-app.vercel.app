@@ -17,10 +17,11 @@ from sqlalchemy import func, select
 from app.api.deps import CurrentUser, DbSession, allowed_branch_ids, require, user_scope
 from app.core.config import settings
 from app.core.permissions import P, Scope
+from app.core.security import decrypt_value
 from app.core.timeutil import utcnow
-from app.models import Camera, Employee, PostureEvent, Zone
+from app.models import Camera, Employee, PostureEvent, User, Zone
 from app.schemas.common import Page
-from app.schemas.posture import IngestResult, PostureEventBatch, PostureEventOut
+from app.schemas.posture import AiCamera, AiZone, IngestResult, PostureEventBatch, PostureEventOut, WebcamBatch
 from app.services import attendance_service as att
 from app.services import camera_health
 
@@ -113,3 +114,64 @@ def list_events(
     rows = db.scalars(query.order_by(PostureEvent.captured_at.desc()).offset((page - 1) * page_size).limit(page_size))
     return Page(items=[PostureEventOut.model_validate(r) for r in rows], total=total, page=page, page_size=page_size)
 
+
+
+# ---------------------------------------------------------------- what the AI service runs
+
+
+@router.get("/ai/cameras", response_model=list[AiCamera], dependencies=[Depends(service_token)], summary="AI service: the cameras to run, with their zones")
+def cameras_for_ai(db: DbSession) -> list[AiCamera]:
+    rows = db.scalars(select(Camera).where(Camera.is_active.is_(True), Camera.source_type != "webcam").order_by(Camera.name)).unique()
+    return [
+        AiCamera(
+            id=c.id, name=c.name, branch_id=c.branch_id, source_type=c.source_type, stream_url=decrypt_value(c.stream_url_encrypted),
+            simulated_source=c.simulated_source, frame_interval_seconds=c.frame_interval_seconds,
+            zones=[AiZone(id=z.id, name=z.name, zone_type=z.zone_type, polygon=z.polygon, has_employee=z.employee_id is not None) for z in c.zones],
+        )
+        for c in rows
+    ]
+
+
+# ---------------------------------------------------------------- browser webcam mode
+
+
+WEBCAM_NAME = "Browser webcams"
+
+
+def _webcam_camera(db, branch_id: uuid.UUID) -> Camera:
+    camera = db.scalar(select(Camera).where(Camera.branch_id == branch_id, Camera.source_type == "webcam"))
+    if camera is None:
+        camera = Camera(branch_id=branch_id, name=WEBCAM_NAME, source_type="webcam", frame_interval_seconds=1, is_active=True, status="online")
+        db.add(camera)
+        db.flush()
+    return camera
+
+
+@router.post(
+    "/monitoring/webcam-events", response_model=IngestResult, summary="Browser webcam mode: my own device sends its per-minute results",
+)
+def webcam_events(body: WebcamBatch, user: Annotated[User, Depends(require(P.MONITORING_SELF))], db: DbSession) -> IngestResult:
+    """The pose is worked out in the browser; only these numbers arrive, never an image (POST-07). They count as the
+    employee's own results, like a seat zone, so they feed the same attendance and activity logic."""
+    employee = user.employee
+    if employee is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Your account is not linked to an employee record. Ask HR.")
+    if user.monitoring_accepted_at is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Accept the monitoring notice first.")
+    camera = _webcam_camera(db, employee.branch_id)
+    now = utcnow()
+    detections = []
+    for event in body.events:
+        captured = min(att.to_utc(event.captured_at) if event.captured_at else now, now)
+        db.add(PostureEvent(
+            employee_id=employee.id, camera_id=camera.id, zone_id=None, kind=event.kind, posture=event.posture, activity=event.activity,
+            confidence=event.confidence, torso_lean_deg=event.torso_lean_deg, neck_forward_ratio=event.neck_forward_ratio,
+            reasons=event.reasons, captured_at=captured,
+        ))
+        detections.append((captured, event.activity != "absent"))
+    camera_health.frames_seen(camera, max(c for c, _ in detections))
+    cache: dict = {}
+    for captured, present in sorted(detections):
+        att.register_detection(db, employee, captured, present, cache)
+    db.commit()
+    return IngestResult(stored=len(detections), skipped_no_consent=0, skipped_unknown=0, camera_status=camera.status)

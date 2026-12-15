@@ -71,3 +71,23 @@ Migration `0008` adds `face_profiles`, `face_challenges` and `branches.face_mode
   (enrol, face check-in at a face-only branch, kiosk recognition, HR list) with the camera step stood in by codes from a sample
   video, and the no-camera message. **Not yet tested:** the live webcam liveness actions on a real person. Do this on a phone and a
   laptop with the real staging site before relying on it; the thresholds in `dempo_face.js` (`done()` and `metrics()`) are the knobs.
+
+
+## Part 3.3: AI service and browser webcam mode
+
+- **AI service** (`ai/`, see `ai/README.md`): `python -m dempo_ai.run` runs every active camera: seat-zone results per minute
+  (posture, Working/Idle/Inactive/Absent), quick change events, heartbeats and entry/exit counts. New modules: `activity.py`,
+  `zones.py`, `tracker.py`, `minute.py`, `runner.py`, `run.py`. 36 tests, no model needed.
+- **Backend:**
+  - `GET /ai/cameras` (service token): active cameras with the real stream address, video file, interval and zones.
+  - `POST /monitoring/webcam-events` (`monitoring.self`): the signed-in employee's own results from the browser
+    (same fields as `/ai/posture-events`, no zone). Needs the monitoring notice. Stored for the employee on a system-made
+    *Browser webcams* camera (`source_type = webcam`, one per branch, never offline, not sent to the AI service, cannot be created by hand).
+    Feeds the same automatic attendance and activity logic as a seat zone.
+- **Browser webcam mode** (*Monitoring → Webcam mode*, all staff): the camera is read on the device by face-api.js
+  (`face/dempo_webcam.js`), the picture is shown on screen and never sent. A laptop sees a face, not a body, so posture means
+  *too close to the screen* (face wider than 45 % of the frame) or *head tilted* (over 15°); activity comes from head movement.
+  One result per minute is posted (`WebcamMonitor`, unit tested). The thresholds are starting values.
+- **Tested:** AI end to end on the sample clip with a local backend (seat result Working/good, camera Online, fps 1.0); a bug
+  found there (posture limits passed in the wrong order) is fixed and covered. **Not tested:** the webcam screen with a real camera
+  (the test browser has none), IP cameras, and door counting on a real door clip.

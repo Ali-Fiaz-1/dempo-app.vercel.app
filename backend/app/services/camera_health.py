@@ -31,6 +31,8 @@ def expected_fps(camera: Camera) -> float:
 
 
 def evaluate(camera: Camera, now: datetime) -> str:
+    if camera.source_type == "webcam":  # browser webcams come and go with the person at the desk; no offline alerts
+        return "online" if camera.is_active else "offline"
     if not camera.is_active or camera.last_seen_at is None:
         return "offline"
     if now - camera.last_seen_at >= timedelta(seconds=settings.camera_offline_seconds):

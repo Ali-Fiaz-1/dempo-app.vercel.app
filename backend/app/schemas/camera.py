@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.schemas.common import ORMModel
 
-SourceType = Literal["rtsp", "simulated"]
+SourceType = Literal["rtsp", "simulated", "webcam"]  # "webcam" is created by the system for browser webcam mode
 ZoneType = Literal["work_seat", "entry_exit", "restricted"]
 SAFE_FILE = re.compile(r"^[\w][\w .\-]{0,200}\.(mp4|avi|mov|mkv)$", re.IGNORECASE)
 
@@ -54,6 +54,8 @@ class CameraBase(BaseModel):
 
     @model_validator(mode="after")
     def _source_matches_type(self):
+        if self.source_type == "webcam":
+            raise ValueError("Browser webcam cameras are created by the system.")
         if self.source_type == "rtsp" and not self.stream_url:
             raise ValueError("An IP camera needs a stream address (rtsp://...).")
         if self.source_type == "simulated" and not self.simulated_source:

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:web/web.dart' as web;
 
 import '../../core/theme.dart';
+import '../monitoring/webcam_monitor.dart';
 
 @JS('DempoFace.safe.load')
 external JSPromise<_Result> _load();
@@ -18,6 +19,9 @@ external JSPromise<_Result> _wait(web.HTMLVideoElement video, JSNumber ms);
 @JS('DempoFace.safe.capture')
 external JSPromise<_Result> _capture(web.HTMLVideoElement video, JSString action, JSFunction onStatus);
 
+@JS('DempoWebcam.sample')
+external JSPromise<_Sample> _sample(web.HTMLVideoElement video);
+
 @JS('DempoFace.stopCamera')
 external void _stop(web.HTMLVideoElement video);
 
@@ -26,6 +30,17 @@ extension type _Result._(JSObject _) implements JSObject {
   external String? get error;
   external bool? get found;
   external JSArray<JSArray<JSNumber>>? get frames;
+}
+
+extension type _Sample._(JSObject _) implements JSObject {
+  external bool get ok;
+  external String? get error;
+  external bool get present;
+  external double? get confidence;
+  external double? get faceWidth;
+  external double? get noseX;
+  external double? get noseY;
+  external double? get roll;
 }
 
 /// The camera could not be opened, or the person did not complete the check.
@@ -91,6 +106,20 @@ class FaceCameraState extends State<FaceCamera> {
     final r = await _wait(_video, timeout.inMilliseconds.toJS).toDart;
     if (!r.ok) throw FaceCameraException(r.error ?? 'Face detection failed.');
     return r.found ?? false;
+  }
+
+  /// One look at the camera for webcam mode: numbers only, never a picture.
+  Future<WebcamSample> sample() async {
+    final r = await _sample(_video).toDart;
+    if (!r.ok) throw FaceCameraException(r.error ?? 'The camera check failed.');
+    return WebcamSample(
+      present: r.present,
+      confidence: r.confidence ?? 0,
+      faceWidth: r.faceWidth ?? 0,
+      noseX: r.noseX ?? 0,
+      noseY: r.noseY ?? 0,
+      roll: r.roll ?? 0,
+    );
   }
 
   /// Shows the challenge through [onStatus] and returns 3 – 8 face codes taken while the person does it.

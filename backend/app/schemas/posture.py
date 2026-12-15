@@ -31,6 +31,42 @@ class PostureEventBatch(BaseModel):
     events: list[PostureEventIn] = Field(min_length=1, max_length=500)
 
 
+class WebcamEvent(BaseModel):
+    kind: Kind = "minute"
+    posture: Posture
+    activity: Activity | None = None
+    confidence: float = Field(ge=0, le=1)
+    torso_lean_deg: float | None = None
+    neck_forward_ratio: float | None = None
+    reasons: list[str] = Field(default_factory=list, max_length=10)
+    captured_at: datetime | None = None
+
+
+class WebcamBatch(BaseModel):
+    events: list[WebcamEvent] = Field(min_length=1, max_length=120)
+
+
+class AiZone(BaseModel):
+    id: uuid.UUID
+    name: str
+    zone_type: Literal["work_seat", "entry_exit", "restricted"]
+    polygon: list[list[float]]
+    has_employee: bool
+
+
+class AiCamera(BaseModel):
+    """What the AI service needs to run one camera."""
+
+    id: uuid.UUID
+    name: str
+    branch_id: uuid.UUID
+    source_type: Literal["rtsp", "simulated"]
+    stream_url: str | None  # the real address, with the password; only the service token can read it
+    simulated_source: str | None
+    frame_interval_seconds: int
+    zones: list[AiZone]
+
+
 class IngestResult(BaseModel):
     stored: int
     skipped_no_consent: int  # the employee has not accepted the monitoring notice (AUTH-11)

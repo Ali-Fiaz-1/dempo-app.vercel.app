@@ -66,6 +66,22 @@ class BackendSink:
             return 200, f"stored={result['stored']} no_consent={result['skipped_no_consent']} unknown={result['skipped_unknown']}"
         return response.status_code, response.text[:200]
 
+    def send_batch(self, events: list[PostureEvent]) -> tuple[int, str]:
+        """Several events in one request (up to 500)."""
+        if not events:
+            return 200, "nothing to send"
+        response = self.client.post(self.path, json={"events": [e.to_dict() for e in events]})
+        if response.status_code == 200:
+            result = response.json()
+            return 200, f"stored={result['stored']} no_consent={result['skipped_no_consent']} unknown={result['skipped_unknown']}"
+        return response.status_code, response.text[:200]
+
+    def cameras(self) -> list[dict]:
+        """The cameras to run, with their zones (needs the service token)."""
+        response = self.client.get("/ai/cameras")
+        response.raise_for_status()
+        return response.json()
+
     def heartbeat(self, camera_id: str, frames_analysed: int, period_seconds: float, error: str | None = None) -> tuple[int, str]:
         """CAMR-03: send every 30 to 60 seconds per camera: how many frames were analysed in that period.
 
