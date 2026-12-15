@@ -6,14 +6,16 @@ import 'package:intl/intl.dart';
 
 import '../../core/api_client.dart';
 import '../../core/models.dart';
-import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../branches/branches_api.dart';
+import '../../core/permissions.dart';
+import 'employee_form_dialog.dart';
+import 'employee_import_dialog.dart';
+import 'employee_profile_dialog.dart';
 import 'employees_api.dart';
 
-final employeesApiProvider = Provider<EmployeesApi>((ref) => EmployeesApi(ref.watch(apiClientProvider)));
 
 final _dateFormat = DateFormat('d MMM y');
 
@@ -118,8 +120,19 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     _debounce = Timer(const Duration(milliseconds: 350), _resetAndLoad);
   }
 
-  void _openDetail(Employee employee) {
-    showDialog<void>(context: context, builder: (_) => _EmployeeDetailDialog(employeeId: employee.id));
+  Future<void> _openDetail(Employee employee) async {
+    final changed = await showDialog<bool>(context: context, builder: (_) => EmployeeProfileDialog(employeeId: employee.id));
+    if (changed == true) _load();
+  }
+
+  Future<void> _add() async {
+    final saved = await showDialog<bool>(context: context, builder: (_) => const EmployeeFormDialog());
+    if (saved == true) _resetAndLoad();
+  }
+
+  Future<void> _import() async {
+    final done = await showDialog<bool>(context: context, builder: (_) => const EmployeeImportDialog());
+    if (done == true) _resetAndLoad();
   }
 
   @override
@@ -136,6 +149,12 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
           subtitle: total == null
               ? 'Loading…'
               : '$total ${total == 1 ? 'employee' : 'employees'}${me.role.scope == 'branch' ? ' in ${me.branch?.name}' : ''}',
+          actions: [
+            if (me.can(Perm.employeesManage)) ...[
+              OutlinedButton.icon(onPressed: _import, icon: const Icon(Icons.upload_file_outlined, size: 18), label: const Text('Import')),
+              FilledButton.icon(onPressed: _add, icon: const Icon(Icons.person_add_alt_1_outlined, size: 18), label: const Text('Add employee')),
+            ],
+          ],
         ),
         const SizedBox(height: 20),
         Wrap(
@@ -395,68 +414,4 @@ class _Pagination extends StatelessWidget {
       ),
     );
   }
-}
-
-class _EmployeeDetailDialog extends ConsumerWidget {
-  const _EmployeeDetailDialog({required this.employeeId});
-
-  final String employeeId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return AlertDialog(
-      content: SizedBox(
-        width: 520,
-        child: FutureBuilder<Employee>(
-          future: ref.read(employeesApiProvider).get(employeeId),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) return ErrorView(message: friendlyError(snapshot.error!));
-            if (!snapshot.hasData) {
-              return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
-            }
-            final e = snapshot.data!;
-            String? date(DateTime? d) => d == null ? null : _dateFormat.format(d);
-            return SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      AppAvatar(name: e.fullName, url: e.photoUrl, size: 64),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(e.fullName, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                            Text('${e.code} · ${e.position ?? '—'}', style: TextStyle(color: context.colors.textSecondary)),
-                            const SizedBox(height: 6),
-                            StatusChip(e.status),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  InfoRow(label: 'Email', value: e.email, icon: Icons.mail_outline),
-                  InfoRow(label: 'Phone', value: e.phone, icon: Icons.phone_outlined),
-                  InfoRow(label: 'Branch', value: e.branch.name, icon: Icons.apartment_outlined),
-                  InfoRow(label: 'Department', value: e.department?.name, icon: Icons.workspaces_outline),
-                  InfoRow(label: 'Joined', value: date(e.joiningDate), icon: Icons.event_outlined),
-                  InfoRow(label: 'Gender', value: _capitalise(e.gender), icon: Icons.wc_outlined),
-                  InfoRow(label: 'Date of birth', value: date(e.dateOfBirth), icon: Icons.cake_outlined),
-                  InfoRow(label: 'CNIC', value: e.cnic, icon: Icons.badge_outlined),
-                  InfoRow(label: 'Address', value: e.address, icon: Icons.place_outlined),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
-    );
-  }
-
-  static String? _capitalise(String? s) => s == null || s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 }

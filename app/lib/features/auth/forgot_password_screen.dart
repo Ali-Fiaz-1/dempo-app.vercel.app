@@ -1,20 +1,23 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../core/api_client.dart';
+import '../account/account_api.dart';
 
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import 'auth_layout.dart';
 
-/// Forgot-password screen. Sending the reset email (AUTH-05) is built in Phase 2;
-/// until then the screen says so instead of pretending an email was sent.
-class ForgotPasswordScreen extends StatefulWidget {
+/// Forgot-password screen (AUTH-05): emails a reset link that works for 30 minutes.
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
 
   @override
-  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+  ConsumerState<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
 
@@ -24,9 +27,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  bool _sending = false;
+  bool _sent = false;
+
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    showMessage(context, 'Password reset by email is enabled in Phase 2. Until then, ask your administrator.');
+    setState(() => _sending = true);
+    try {
+      await ref.read(accountApiProvider).forgotPassword(_email.text.trim());
+      if (mounted) setState(() => _sent = true);
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
 
   @override
@@ -60,7 +74,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               onFieldSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: 20),
-            FilledButton(onPressed: _submit, child: const Text('Send reset link')),
+            if (_sent)
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.accent.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
+                ),
+                child: const Text('If an account exists for this email, a reset link is on its way. It works for 30 minutes.'),
+              )
+            else
+              FilledButton(
+                onPressed: _sending ? null : _submit,
+                child: _sending
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : const Text('Send reset link'),
+              ),
             const SizedBox(height: 12),
             TextButton.icon(
               onPressed: () => context.go('/login'),

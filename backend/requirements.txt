@@ -12,3 +12,4 @@ PyJWT>=2.8
 cryptography>=42
 redis>=5.0
 tzdata>=2024.1
+openpyxl>=3.1

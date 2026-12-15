@@ -39,6 +39,7 @@ class Me {
     this.branch,
     this.employeeId,
     this.employeeCode,
+    this.monitoringAcceptedAt,
   });
 
   factory Me.fromJson(Map<String, dynamic> json) => Me(
@@ -51,6 +52,7 @@ class Me {
         branch: json['branch'] == null ? null : BranchRef.fromJson(json['branch'] as Map<String, dynamic>),
         employeeId: json['employee_id'] as String?,
         employeeCode: json['employee_code'] as String?,
+        monitoringAcceptedAt: DateTime.tryParse(json['monitoring_accepted_at'] as String? ?? ''),
       );
 
   final String id;
@@ -62,6 +64,24 @@ class Me {
   final BranchRef? branch;
   final String? employeeId;
   final String? employeeCode;
+
+  /// AUTH-11: null until the person has accepted the monitoring notice.
+  final DateTime? monitoringAcceptedAt;
+
+  bool get needsMonitoringNotice => monitoringAcceptedAt == null;
+
+  Me withNoticeAccepted() => Me(
+        id: id,
+        email: email,
+        fullName: fullName,
+        role: role,
+        phone: phone,
+        avatarUrl: avatarUrl,
+        branch: branch,
+        employeeId: employeeId,
+        employeeCode: employeeCode,
+        monitoringAcceptedAt: DateTime.now(),
+      );
 
   String get firstName => fullName.split(' ').first;
 
@@ -180,6 +200,7 @@ class Employee {
     this.dateOfBirth,
     this.cnic,
     this.address,
+    this.shift,
   });
 
   factory Employee.fromJson(Map<String, dynamic> json) => Employee(
@@ -198,6 +219,7 @@ class Employee {
         dateOfBirth: DateTime.tryParse(json['date_of_birth'] as String? ?? ''),
         cnic: json['cnic'] as String?,
         address: json['address'] as String?,
+        shift: NamedRef.maybe(json['shift']),
       );
 
   final String id;
@@ -215,6 +237,7 @@ class Employee {
   final DateTime? dateOfBirth;
   final String? cnic;
   final String? address;
+  final NamedRef? shift;
 }
 
 class PageResult<T> {

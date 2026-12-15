@@ -88,6 +88,25 @@ class ApiClient {
 
   Future<dynamic> delete(String path) => _send(() => _dio.delete(path));
 
+  /// Upload one file as multipart form data (documents, imports).
+  Future<dynamic> upload(String path, {required String fileName, required List<int> bytes, Map<String, dynamic>? fields, Map<String, dynamic>? query}) {
+    final form = FormData.fromMap({
+      ...?fields,
+      'file': MultipartFile.fromBytes(bytes, filename: fileName),
+    });
+    return _send(() => _dio.post(path, data: form, queryParameters: _clean(query), options: Options(contentType: 'multipart/form-data')));
+  }
+
+  /// Download a file (documents, templates) as bytes.
+  Future<List<int>> download(String path) async {
+    try {
+      final response = await _dio.get<List<int>>(path, options: Options(responseType: ResponseType.bytes));
+      return response.data ?? const [];
+    } on DioException catch (error) {
+      throw _toApiException(error);
+    }
+  }
+
   static Map<String, dynamic>? _clean(Map<String, dynamic>? query) {
     if (query == null) return null;
     return Map.fromEntries(query.entries.where((e) => e.value != null && e.value.toString().isNotEmpty));

@@ -1,6 +1,6 @@
 # Phase 2 – Workforce core and product shell (15 – 26 Dec 2026)
 
-**Status:** in progress · backend (Parts 2.1 – 2.4) and the design system (Part 2.5) are live on staging · **Completed:** – (filled in when the `phase-2-complete` tag is created)
+**Status:** in progress · backend (Parts 2.1 – 2.4), the design system (Part 2.5) and the people screens (Part 2.6) are live on staging · **Completed:** – (filled in when the `phase-2-complete` tag is created)
 
 The plan changed on 15 Dec 2026: DEMPO is now delivered as a complete product, with everything built by 15 Jan and the
 final test on 18 Jan 2027. The whole plan, Phases 1 to 5, is in [ROADMAP.md](ROADMAP.md). From 15 Dec the remaining work
@@ -14,7 +14,7 @@ Requirement IDs (AUTH-01, ATND-03 …) are from the *Requirements & Delivery Pla
 |---|---|---|---|
 | **2.1 – 2.4** | done 14 – 15 Dec | Backend: accounts and permissions, shifts, holidays, attendance, leave, documents, tasks, announcements, notifications, live status, camera health, automatic attendance, headcount | **Done** (217 backend tests) |
 | **2.5** | done 15 Dec | Design system and app shell: light and dark theme, grouped sidebar, breadcrumb top bar, Ctrl+K search, notification bell, toasts, loading placeholders, empty states, phone/tablet/desktop layouts | **Done** (16 app tests) |
-| **2.6** | 18 – 19 Dec | People: company setup wizard, employee list and profile with documents, Excel/CSV import, invite by email, users and roles editor, monitoring notice, settings centre | Next |
+| **2.6** | 18 – 19 Dec | People: company setup wizard, employee list and profile with documents, Excel/CSV import, invite by email, users and roles editor, monitoring notice, settings centre | Done 15 Dec |
 | **2.7** | 20 – 22 Dec | Time: check-in/out with the office-network rule, attendance calendar and daily summary, timesheets and overtime, leave requests and approvals, shifts and holidays | Planned |
 | **2.8** | 23 – 24 Dec | Work: task board and detail, announcements, notification centre, employee and HR dashboards, audit log | Planned |
 | **2.9** | 25 – 26 Dec | Full Phase 2 test, fixes, demo, tag `phase-2-complete`, Phase 2 zip | Planned |
@@ -118,7 +118,7 @@ On staging, live IP-camera video is not possible (no relay server on Vercel), so
 
 - [x] **Parts 2.1 – 2.4 backend** · completed 15 Dec 2026 (217 automated tests, live on staging)
 - [x] **Part 2.5** design system and app shell · completed 15 Dec 2026 (commit `83621a3`, live on staging)
-- [ ] **Part 2.6** people screens (due 19 Dec)
+- [x] **Part 2.6** people screens · completed 15 Dec 2026 (commit `112549e`)
 - [ ] **Part 2.7** time screens (due 22 Dec)
 - [ ] **Part 2.8** work screens (due 24 Dec)
 - [ ] **Part 2.9** test, demo and tag `phase-2-complete` (due 26 Dec)

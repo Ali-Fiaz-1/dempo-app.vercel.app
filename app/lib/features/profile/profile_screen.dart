@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api_client.dart';
+import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
+import '../account/account_api.dart';
 import '../auth/auth_controller.dart';
 
-/// The signed-in user's profile. Editing name, phone, photo and password (AUTH-06) comes in Phase 2.
+/// The signed-in user's profile: edit name and phone, change password, see role and access (AUTH-06).
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -18,7 +21,7 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(currentUserProvider);
-    final text = Theme.of(context).textTheme;
+    final c = context.colors;
 
     return ListView(
       padding: const EdgeInsets.all(24),
@@ -37,16 +40,32 @@ class ProfileScreen extends ConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(me.fullName, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(me.fullName, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
-                    Text(me.email, style: TextStyle(color: context.colors.textSecondary)),
+                    Text(me.email, style: TextStyle(color: c.textSecondary)),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       children: [
-                        Chip(label: Text(me.role.name), backgroundColor: AppColors.primary.withValues(alpha: 0.16)),
-                        if (me.employeeCode != null) Chip(label: Text(me.employeeCode!)),
+                        AppBadge(me.role.name, color: AppColors.primary, dot: false),
+                        if (me.employeeCode != null) AppBadge(me.employeeCode!, color: AppColors.info, dot: false),
                       ],
+                    ),
+                  ],
+                ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () => showDialog<void>(context: context, builder: (_) => _EditProfileDialog(me: me)),
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('Edit details'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => showDialog<void>(context: context, builder: (_) => const _ChangePasswordDialog()),
+                      icon: const Icon(Icons.lock_reset_outlined, size: 18),
+                      label: const Text('Change password'),
                     ),
                   ],
                 ),
@@ -63,12 +82,18 @@ class ProfileScreen extends ConsumerWidget {
               InfoRow(label: 'Access', value: _scopeLabels[me.role.scope], icon: Icons.lock_outline),
               InfoRow(label: 'Branch', value: me.branch?.name, icon: Icons.apartment_outlined),
               InfoRow(label: 'Phone', value: me.phone, icon: Icons.phone_outlined),
+              InfoRow(
+                label: 'Monitoring notice',
+                value: me.monitoringAcceptedAt == null ? 'Not accepted yet' : 'Accepted',
+                icon: Icons.shield_outlined,
+              ),
             ],
           ),
         ),
         const SizedBox(height: 16),
         SectionCard(
-          title: 'Permissions',
+          title: 'What you can do',
+          subtitle: '${me.role.permissions.length} permissions from your role',
           child: Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -76,8 +101,8 @@ class ProfileScreen extends ConsumerWidget {
               for (final permission in me.role.permissions.toList()..sort())
                 Chip(
                   label: Text(permission, style: const TextStyle(fontSize: 12)),
-                  backgroundColor: context.colors.surfaceHigh,
-                  side: BorderSide(color: context.colors.border),
+                  backgroundColor: c.surfaceHigh,
+                  visualDensity: VisualDensity.compact,
                 ),
             ],
           ),
@@ -92,6 +117,205 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _EditProfileDialog extends ConsumerStatefulWidget {
+  const _EditProfileDialog({required this.me});
+
+  final Me me;
+
+  @override
+  ConsumerState<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends ConsumerState<_EditProfileDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.me.fullName);
+  late final _phone = TextEditingController(text: widget.me.phone);
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final json = await ref.read(accountApiProvider).updateProfile(fullName: _name.text.trim(), phone: _phone.text.trim());
+      final current = ref.read(currentUserProvider);
+      ref.read(authControllerProvider.notifier).profileChanged(Me(
+            id: current.id,
+            email: current.email,
+            fullName: json['full_name'] as String,
+            phone: json['phone'] as String?,
+            avatarUrl: current.avatarUrl,
+            role: current.role,
+            branch: current.branch,
+            employeeId: current.employeeId,
+            employeeCode: current.employeeCode,
+            monitoringAcceptedAt: current.monitoringAcceptedAt,
+          ));
+      if (mounted) {
+        Navigator.of(context).pop();
+        AppToast.show(context, 'Your details are saved.', kind: ToastKind.success);
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit your details'),
+      content: SizedBox(
+        width: 420,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_error != null) _ErrorBanner(_error!),
+              TextFormField(
+                controller: _name,
+                decoration: const InputDecoration(labelText: 'Full name'),
+                validator: (v) => (v ?? '').trim().length < 2 ? 'Enter your name.' : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Phone', hintText: '+92 300 1234567'),
+              ),
+              const SizedBox(height: 10),
+              Text('Your email, role and branch are changed by your administrator.', style: TextStyle(color: context.colors.textMuted, fontSize: 12)),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        FilledButton(onPressed: _saving ? null : _save, child: const Text('Save')),
+      ],
+    );
+  }
+}
+
+class _ChangePasswordDialog extends ConsumerStatefulWidget {
+  const _ChangePasswordDialog();
+
+  @override
+  ConsumerState<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  final _repeat = TextEditingController();
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    _repeat.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await ref.read(accountApiProvider).changePassword(_current.text, _next.text);
+      if (mounted) {
+        Navigator.of(context).pop();
+        AppToast.show(context, 'Password changed. Other devices were signed out.', kind: ToastKind.success);
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Change password'),
+      content: SizedBox(
+        width: 420,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_error != null) _ErrorBanner(_error!),
+              TextFormField(
+                controller: _current,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Current password'),
+                validator: (v) => (v ?? '').isEmpty ? 'Enter your current password.' : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _next,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'New password', helperText: '8+ characters with upper case, lower case and a number'),
+                validator: (v) => passwordProblem(v ?? ''),
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _repeat,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'Repeat the new password'),
+                validator: (v) => v == _next.text ? null : 'The two passwords are not the same.',
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        FilledButton(onPressed: _saving ? null : _save, child: const Text('Change password')),
+      ],
+    );
+  }
+}
+
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.danger.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.danger.withValues(alpha: 0.4)),
+      ),
+      child: Text(message, style: const TextStyle(color: AppColors.danger)),
     );
   }
 }

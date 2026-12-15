@@ -9,11 +9,13 @@ from app.models.employee import Employee
 from app.models.notification import Announcement, Notification
 from app.models.organization import Branch, Department
 from app.models.posture import PostureEvent
+from app.models.settings import CompanySettings
 from app.models.task import Task, TaskAttachment, TaskComment
 from app.models.user import RefreshToken, Role, User
 
 __all__ = [
-    "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraStatusChange", "CameraViewLog", "Department", "Document", "Employee", "Holiday",
+    "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraStatusChange", "CameraViewLog",
+    "CompanySettings", "Department", "Document", "Employee", "Holiday",
     "LeavePolicy", "LeaveRequest", "Notification", "PasswordToken", "PostureEvent", "RefreshToken", "Role", "Shift",
     "Task", "TaskAttachment", "TaskComment", "User", "Zone", "ZoneCount",
 ]

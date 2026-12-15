@@ -13,6 +13,7 @@ from app.api.routes import (
     cameras,
     departments,
     documents,
+    employee_import,
     employees,
     holidays,
     leave,
@@ -25,6 +26,7 @@ from app.api.routes import (
     tasks,
     users,
 )
+from app.api.routes import settings as settings_routes
 from app.core.config import settings
 from app.core.database import SessionLocal
 
@@ -47,7 +49,7 @@ app.add_middleware(
 )
 
 for router in (
-    auth.router, users.router, roles.router, branches.router, departments.router, employees.router,
+    auth.router, users.router, roles.router, settings_routes.router, branches.router, departments.router, employee_import.router, employees.router,
     shifts.router, holidays.router, camera_live.router, cameras.router, attendance.router, leave.router, documents.router, posture.router,
     tasks.router, announcements.router, notifications.router, live.router, misc.router,
 ):

@@ -78,6 +78,16 @@ class AuthController extends Notifier<AuthState> {
     state = const Unauthenticated();
   }
 
+  /// After the monitoring notice was accepted (AUTH-11) the gate opens without another sign-in.
+  void noticeAccepted() {
+    final current = state;
+    if (current is Authenticated) state = Authenticated(current.me.withNoticeAccepted());
+  }
+
+  void profileChanged(Me me) {
+    if (state is Authenticated) state = Authenticated(me);
+  }
+
   void sessionExpired() {
     if (state is! Authenticated) return;
     ref.read(tokenStorageProvider).clear();

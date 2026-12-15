@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Request, status
 
 from app.api.deps import CurrentUser, DbSession
-from app.core.config import settings
 from app.core.timeutil import utcnow
 from app.models import User
 from app.schemas.auth import LoginRequest, LoginResponse, MeOut, RefreshRequest, RoleOut, TokenPair
@@ -13,7 +12,7 @@ from app.schemas.users import (
     ProfileUpdate,
     ResetPasswordRequest,
 )
-from app.services import account_service, audit, auth_service
+from app.services import account_service, audit, auth_service, company_settings
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -91,8 +90,8 @@ def reset_password(body: ResetPasswordRequest, request: Request, db: DbSession) 
 
 
 @router.get("/monitoring-notice", response_model=MonitoringNotice, summary="The monitoring notice and whether I accepted it (AUTH-11)")
-def monitoring_notice(user: CurrentUser) -> MonitoringNotice:
-    return MonitoringNotice(text=settings.monitoring_notice_text, accepted_at=user.monitoring_accepted_at)
+def monitoring_notice(user: CurrentUser, db: DbSession) -> MonitoringNotice:
+    return MonitoringNotice(text=company_settings.notice_text(db), accepted_at=user.monitoring_accepted_at)
 
 
 @router.post("/accept-monitoring-notice", response_model=MonitoringNotice, summary="Accept the monitoring notice (AUTH-11)")
@@ -102,4 +101,4 @@ def accept_monitoring_notice(user: CurrentUser, request: Request, db: DbSession)
         user.monitoring_accepted_at = utcnow()
         audit.record(db, "monitoring_notice_accepted", user=user, request=request)
         db.commit()
-    return MonitoringNotice(text=settings.monitoring_notice_text, accepted_at=user.monitoring_accepted_at)
+    return MonitoringNotice(text=company_settings.notice_text(db), accepted_at=user.monitoring_accepted_at)

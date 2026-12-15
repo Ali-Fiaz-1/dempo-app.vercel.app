@@ -116,8 +116,6 @@ const navSections = [
       selectedIcon: Icons.admin_panel_settings_rounded,
       permissions: Perm.anyUsers,
       keywords: ['accounts', 'permissions', 'invite', 'access'],
-      comingIn: 'Part 2.6',
-      description: 'Create accounts, invite by email, and choose what each role can do.',
     ),
   ]),
   NavSection('Time', [
@@ -215,9 +213,7 @@ const navSections = [
       icon: Icons.tune_outlined,
       selectedIcon: Icons.tune_rounded,
       permissions: [Perm.settingsManage],
-      keywords: ['company', 'branding', 'weights', 'retention', 'preferences'],
-      comingIn: 'Part 2.6',
-      description: 'Company profile, branding, leave types, score weights and data retention.',
+      keywords: ['company', 'branding', 'weights', 'retention', 'preferences', 'setup'],
     ),
     NavItem(
       label: 'Audit log',
