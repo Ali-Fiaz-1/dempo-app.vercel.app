@@ -29,7 +29,7 @@ Each phase ends with a demo, a Git tag and a clean zip without passwords or keys
 | 3.1 | 27 – 29 Dec | Face backend: enrolment, 128-number face code (encrypted, no photo kept), one face per account, liveness, matching, mismatch alerts **(done 15 Dec)** |
 | 3.2 | 30 – 31 Dec | Face screens: enrolment, face check-in/out, branch rule (face / face or button / button), kiosk mode, HR face reset **(done 15 Dec; live-webcam test pending)** |
 | 3.3 | 27 Dec – 2 Jan | AI service: per-minute posture and activity, thresholds, simulated cameras, browser webcam mode, heartbeats and entry/exit counts **(done 15 Dec; tested on sample clips, real-clip tuning in 3.5)** |
-| 3.4 | 1 – 3 Jan | Live monitoring: cameras and seat zones, live status board, live screen and webcam viewing (WebRTC), "you are being viewed" banner |
+| 3.4 | 1 – 3 Jan | Live monitoring: cameras and seat zones, live status board, live screen and webcam viewing (WebRTC), "you are being viewed" banner **(done 15 Dec; real two-computer test pending)** |
 | 3.5 | 4 – 5 Jan | AI measurement round 1, full Phase 3 test; demo 6 Jan, tag `phase-3-complete` |
 
 ## Phase 4 – Intelligence, reports and production (6 – 12 Jan)

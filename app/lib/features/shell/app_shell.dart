@@ -8,6 +8,7 @@ import '../../core/preferences.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
+import '../monitoring/view_banner.dart';
 import '../notifications/notification_bell.dart';
 import 'command_palette.dart';
 import 'navigation.dart';
@@ -39,6 +40,7 @@ class AppShell extends ConsumerWidget {
           final content = Column(
             children: [
               _TopBar(me: me, current: current, phone: phone),
+              const ViewBanner(),
               Expanded(
                 child: AnimatedSwitcher(
                   duration: AppMotion.normal,

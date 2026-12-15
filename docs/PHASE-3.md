@@ -6,8 +6,8 @@ Part-by-part notes and the API the app screens use. Plan and dates: [ROADMAP.md]
 |---|---|---|
 | 3.1 | Face backend | Done 15 Dec |
 | 3.2 | Face screens | Done 15 Dec (camera step tested with a stand-in; see below) |
-| 3.3 | AI service | Planned |
-| 3.4 | Live monitoring | Planned |
+| 3.3 | AI service | Done 15 Dec |
+| 3.4 | Live monitoring | Done 15 Dec (live screen and webcam tested with stand-in video; see below) |
 | 3.5 | Measurement round 1, Phase 3 test, tag | Planned |
 
 ## Part 3.1 – Face backend
@@ -91,3 +91,40 @@ Migration `0008` adds `face_profiles`, `face_challenges` and `branches.face_mode
 - **Tested:** AI end to end on the sample clip with a local backend (seat result Working/good, camera Online, fps 1.0); a bug
   found there (posture limits passed in the wrong order) is fixed and covered. **Not tested:** the webcam screen with a real camera
   (the test browser has none), IP cameras, and door counting on a real door clip.
+
+## Part 3.4: Live monitoring
+
+- **Live board** (*Overview → Live board*, `monitoring.view`: Super Admin, Branch Manager): every employee's state now
+  (Working, Idle, Inactive, Checked in, Absent, Not started, On leave, Checked out, Day off), for how long, bad posture,
+  check-in/out and breaks. Filter by state, branch and name. Refreshes itself every 10 s (`GET /live/status`). The door
+  count per branch (`GET /headcount`) shows when Entry/Exit zones have counted people today. HR keeps no monitoring rights,
+  as before (the board needs `monitoring.view`).
+- **Cameras** (*Monitoring → Cameras*, `cameras.view` / `cameras.manage`): health (Online, Degraded, Offline, last frames,
+  fps), add and edit (IP camera or simulated), connection test, switch off, delete. The system-made *Browser webcams* camera is
+  shown but cannot be edited.
+  - **Zones:** draw a zone by clicking its corners on the picture (or on a grid), drag corners to change the shape, set the type
+    (seat, entry/exit, restricted) and the seat's employee. *Show camera picture* opens the live view (logged) behind the zones.
+  - **Live view** of an office camera: `POST /cameras/{id}/live-view` (logged, CAMR-07). Simulated cameras play their video
+    when `SIMULATED_VIDEO_BASE_URL` is set; IP cameras need the video relay (Part 4.4).
+- **Live screen and webcam viewing (WebRTC):** on the Live board, the eye button on a row → *View screen* or *View webcam*.
+  1. The viewer asks (`POST /view-sessions {employee_id, kind}`). The employee gets a notification and an orange bar on every
+     page: *Accept* or *Decline*. A request expires after 60 s. One open request per employee.
+  2. *Accept* first opens the browser's own prompt (choose a screen or window, or allow the camera). If the person says no
+     there, the server is not told yes and nothing is shared.
+  3. The picture goes straight from browser to browser. The server only passes the set-up messages
+     (`POST /view-sessions/{id}/signal`, read with `GET /view-sessions/{id}?after=n`); nothing is recorded.
+  4. While it is live the employee sees a red bar on every page, *"You are being viewed: … can see your screen now"*, with
+     *Stop*. Either side can stop (`POST /view-sessions/{id}/end`); stopping in the browser's own sharing bar also ends it.
+     A view with no sign of life from either side for 45 s is closed.
+  - Audit: `view_requested`, `view_accepted`, `view_declined`, `view_ended`. `GET /view-sessions/mine`: who asked to view me.
+  - Settings: `STUN_URLS` (default Google's public STUN), `TURN_URLS`, `TURN_USERNAME`, `TURN_CREDENTIAL` (TURN server comes
+    with Part 4.4; without it some strict office or mobile networks cannot connect), `VIEW_REQUEST_SECONDS` (60),
+    `VIEW_LOST_SECONDS` (45). Migration `0009` adds `view_sessions`.
+  - Screen sharing works in Chrome, Edge and Firefox on a computer. Phones can share the webcam, not the screen.
+- **Tested:** 12 backend tests (permissions, scope, accept, signals in order, decline, expiry, lost connection, audit,
+  history, audit times in UTC) and 11 app unit tests (zone geometry, signal order, the employee's controller: nothing shared before Accept, a refused
+  browser prompt does not accept, Stop, the browser's own Stop, the viewer stopping). In the browser: the screens and the whole
+  request → accept → live video → stop flow between two signed-in tabs, with a made-up video standing in for the screen and
+  camera (the test browser has neither); the zone editor (draw, assign, drag a corner, save, camera picture behind);
+  camera live view of a simulated camera; the audit log screen (its times were shown in UTC; fixed). **Not tested:** a real screen and a real camera on two different computers and networks.
+

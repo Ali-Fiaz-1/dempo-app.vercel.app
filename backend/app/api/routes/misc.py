@@ -1,7 +1,6 @@
 """Audit log and the dashboard summary."""
 
 import uuid
-from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -11,7 +10,7 @@ from sqlalchemy import func, select
 from app.api.deps import CurrentUser, DbSession, allowed_branch_ids, require, user_scope
 from app.core.permissions import P, Scope
 from app.models import AuditLog, Branch, Department, Employee
-from app.schemas.common import ORMModel, Page
+from app.schemas.common import ORMModel, Page, UtcDatetime
 
 router = APIRouter(tags=["System"])
 
@@ -25,7 +24,7 @@ class AuditOut(ORMModel):
     entity_id: str | None
     details: dict | None
     ip_address: str | None
-    created_at: datetime
+    created_at: UtcDatetime  # with a Z, so the app shows local time
 
 
 @router.get("/audit-logs", response_model=Page[AuditOut], dependencies=[Depends(require(P.AUDIT_VIEW))], summary="Audit log (AUTH-07)")
