@@ -71,8 +71,8 @@ Future<void> showCommandPalette(BuildContext context) {
     barrierLabel: 'Close search',
     barrierColor: Colors.black.withValues(alpha: 0.45),
     transitionDuration: AppMotion.fast,
-    pageBuilder: (_, __, ___) => const _CommandPalette(),
-    transitionBuilder: (_, animation, __, child) {
+    pageBuilder: (_, _, _) => const _CommandPalette(),
+    transitionBuilder: (_, animation, _, child) {
       final curved = CurvedAnimation(parent: animation, curve: AppMotion.curve);
       return FadeTransition(
         opacity: curved,

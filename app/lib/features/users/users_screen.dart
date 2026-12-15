@@ -246,7 +246,7 @@ class _AccountsTabState extends ConsumerState<_AccountsTab> {
                             Expanded(
                               child: ListView.separated(
                                 itemCount: result.items.length,
-                                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                                separatorBuilder: (_, _) => const SizedBox(height: 8),
                                 itemBuilder: (_, i) => _row(result.items[i], me.id),
                               ),
                             ),

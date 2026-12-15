@@ -389,7 +389,7 @@ class _WeightsTabState extends State<_WeightsTab> {
                         ),
                       ),
                       Expanded(child: Slider(value: _w[e.key]!, min: 0, max: 100, divisions: 100, onChanged: (v) => setState(() => _w[e.key] = v))),
-                      SizedBox(width: 48, child: Text('${_w[e.key]!.round()}%', textAlign: TextAlign.end, style: TextStyle(fontFeatures: tabularFigures))),
+                      SizedBox(width: 48, child: Text('${_w[e.key]!.round()}%', textAlign: TextAlign.end, style: const TextStyle(fontFeatures: tabularFigures))),
                     ],
                   ),
                 ),
@@ -467,7 +467,7 @@ class _PrivacyTabState extends State<_PrivacyTab> {
               Row(
                 children: [
                   Expanded(child: Slider(value: _days, min: 30, max: 1095, divisions: 71, label: '${_days.round()} days', onChanged: (v) => setState(() => _days = v))),
-                  SizedBox(width: 90, child: Text('${_days.round()} days', textAlign: TextAlign.end, style: TextStyle(fontFeatures: tabularFigures))),
+                  SizedBox(width: 90, child: Text('${_days.round()} days', textAlign: TextAlign.end, style: const TextStyle(fontFeatures: tabularFigures))),
                 ],
               ),
               FilledButton(onPressed: () => widget.onSave({'data_retention_days': _days.round()}, 'Retention saved.'), child: const Text('Save retention')),

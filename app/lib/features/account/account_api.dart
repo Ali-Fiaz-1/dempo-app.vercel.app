@@ -21,7 +21,7 @@ class AccountApi {
 
   Future<Map<String, dynamic>> updateProfile({String? fullName, String? phone, String? avatarUrl}) async {
     final body = {
-      if (fullName != null) 'full_name': fullName,
+      'full_name': ?fullName,
       if (phone != null) 'phone': phone.isEmpty ? null : phone,
       if (avatarUrl != null) 'avatar_url': avatarUrl.isEmpty ? null : avatarUrl,
     };

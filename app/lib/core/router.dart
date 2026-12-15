@@ -52,9 +52,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/splash', pageBuilder: (_, __) => page(const SplashScreen())),
-      GoRoute(path: '/login', pageBuilder: (_, __) => page(const LoginScreen())),
-      GoRoute(path: '/forgot-password', pageBuilder: (_, __) => page(const ForgotPasswordScreen())),
+      GoRoute(path: '/splash', pageBuilder: (_, _) => page(const SplashScreen())),
+      GoRoute(path: '/login', pageBuilder: (_, _) => page(const LoginScreen())),
+      GoRoute(path: '/forgot-password', pageBuilder: (_, _) => page(const ForgotPasswordScreen())),
       GoRoute(
         path: '/set-password',
         pageBuilder: (_, state) => page(SetPasswordScreen(token: state.uri.queryParameters['token'], isNewAccount: true)),
@@ -63,22 +63,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/reset-password',
         pageBuilder: (_, state) => page(SetPasswordScreen(token: state.uri.queryParameters['token'], isNewAccount: false)),
       ),
-      GoRoute(path: '/monitoring-notice', pageBuilder: (_, __) => page(const MonitoringNoticeScreen())),
+      GoRoute(path: '/monitoring-notice', pageBuilder: (_, _) => page(const MonitoringNoticeScreen())),
       ShellRoute(
         builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
         routes: [
-          GoRoute(path: '/dashboard', pageBuilder: (_, __) => page(const DashboardScreen())),
-          GoRoute(path: '/branches', pageBuilder: (_, __) => page(const BranchesScreen())),
-          GoRoute(path: '/users', pageBuilder: (_, __) => page(const UsersScreen())),
-          GoRoute(path: '/settings', pageBuilder: (_, __) => page(const SettingsScreen())),
+          GoRoute(path: '/dashboard', pageBuilder: (_, _) => page(const DashboardScreen())),
+          GoRoute(path: '/branches', pageBuilder: (_, _) => page(const BranchesScreen())),
+          GoRoute(path: '/users', pageBuilder: (_, _) => page(const UsersScreen())),
+          GoRoute(path: '/settings', pageBuilder: (_, _) => page(const SettingsScreen())),
           GoRoute(
             path: '/employees',
             pageBuilder: (_, state) => page(EmployeesScreen(initialSearch: state.uri.queryParameters['q'])),
           ),
-          GoRoute(path: '/profile', pageBuilder: (_, __) => page(const ProfileScreen())),
+          GoRoute(path: '/profile', pageBuilder: (_, _) => page(const ProfileScreen())),
           // Pages that later parts build. Each shows what it will do and which part builds it.
           for (final item in allNavItems.where((i) => !i.ready))
-            GoRoute(path: item.path, pageBuilder: (_, __) => page(ComingSoonScreen(item: item))),
+            GoRoute(path: item.path, pageBuilder: (_, _) => page(ComingSoonScreen(item: item))),
         ],
       ),
     ],

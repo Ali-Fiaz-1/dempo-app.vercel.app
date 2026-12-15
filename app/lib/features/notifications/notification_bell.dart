@@ -157,7 +157,7 @@ class _NotificationPanelState extends ConsumerState<_NotificationPanel> {
                             shrinkWrap: true,
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             itemCount: items.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 2),
+                            separatorBuilder: (_, _) => const SizedBox(height: 2),
                             itemBuilder: (_, i) => _NotificationTile(item: items[i], onTap: () => _open(items[i])),
                           ),
           ),
