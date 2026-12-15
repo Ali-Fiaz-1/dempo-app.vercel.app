@@ -78,7 +78,9 @@ class TodayInfo {
         canCheckIn = j['can_check_in'] as bool,
         canCheckOut = j['can_check_out'] as bool,
         networkRule = j['network_rule'] as bool? ?? false,
-        onOfficeNetwork = j['on_office_network'] as bool?;
+        onOfficeNetwork = j['on_office_network'] as bool?,
+        faceMode = j['face_mode'] as String? ?? 'button',
+        faceEnrolled = j['face_enrolled'] as bool? ?? false;
 
   final String dayType; // working | holiday | off | leave
   final String? note;
@@ -89,6 +91,8 @@ class TodayInfo {
   final bool canCheckOut;
   final bool networkRule;
   final bool? onOfficeNetwork;
+  final String faceMode; // button | face_or_button | face
+  final bool faceEnrolled;
 }
 
 class DailyRow {
@@ -156,9 +160,9 @@ class AttendanceApi {
 
   Future<TodayInfo> today() async => TodayInfo.fromJson(await _api.get('/attendance/today') as Map<String, dynamic>);
 
-  Future<void> checkIn() => _api.post('/attendance/check-in', data: {'presence_confirmed': false});
+  Future<void> checkIn({String? faceToken}) => _api.post('/attendance/check-in', data: {'presence_confirmed': faceToken != null, 'face_token': faceToken});
 
-  Future<void> checkOut() => _api.post('/attendance/check-out');
+  Future<void> checkOut({String? faceToken}) => _api.post('/attendance/check-out', data: {'face_token': faceToken});
 
   Future<CalendarMonth> calendar(String month, {String? employeeId}) async =>
       CalendarMonth.fromJson(await _api.get('/attendance/calendar', query: {'month': month, 'employee_id': employeeId}) as Map<String, dynamic>);

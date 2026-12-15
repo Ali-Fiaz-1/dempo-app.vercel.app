@@ -109,6 +109,15 @@ const navSections = [
       keywords: ['offices', 'departments', 'locations'],
     ),
     NavItem(
+      label: 'Face enrolment',
+      path: '/faces',
+      icon: Icons.face_outlined,
+      selectedIcon: Icons.face_rounded,
+      permissions: Perm.anyEmployees,
+      keywords: ['face', 'biometric', 'enrol', 'reset'],
+      description: 'Who has enrolled their face for check-in, and the HR reset.',
+    ),
+    NavItem(
       label: 'Users & roles',
       path: '/users',
       icon: Icons.admin_panel_settings_outlined,
@@ -125,6 +134,15 @@ const navSections = [
       selectedIcon: Icons.fact_check_rounded,
       permissions: Perm.anyAttendance,
       keywords: ['check in', 'check out', 'timesheet', 'overtime', 'late'],
+    ),
+    NavItem(
+      label: 'Kiosk',
+      path: '/kiosk',
+      icon: Icons.tablet_android_outlined,
+      selectedIcon: Icons.tablet_android_rounded,
+      permissions: [Perm.attendanceManage],
+      keywords: ['face', 'door', 'tablet', 'check in'],
+      description: 'Face check-in screen for the door.',
     ),
     NavItem(
       label: 'Leave',

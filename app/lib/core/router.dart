@@ -18,6 +18,8 @@ import '../features/dashboard/dashboard_screen.dart';
 import '../features/employees/employees_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/announcements/announcements_screen.dart';
+import '../features/face/face_enrolment_screen.dart';
+import '../features/face/kiosk_screen.dart';
 import '../features/audit/audit_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/tasks/tasks_screen.dart';
@@ -81,6 +83,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/announcements', pageBuilder: (_, _) => page(const AnnouncementsScreen())),
           GoRoute(path: '/notifications', pageBuilder: (_, _) => page(const NotificationsScreen())),
           GoRoute(path: '/audit', pageBuilder: (_, _) => page(const AuditScreen())),
+          GoRoute(path: '/faces', pageBuilder: (_, _) => page(const FaceEnrolmentScreen())),
+          GoRoute(path: '/kiosk', pageBuilder: (_, _) => page(const KioskScreen())),
           GoRoute(path: '/leave', pageBuilder: (_, _) => page(const LeaveScreen())),
           GoRoute(path: '/shifts', pageBuilder: (_, _) => page(const ShiftsScreen())),
           GoRoute(path: '/users', pageBuilder: (_, _) => page(const UsersScreen())),

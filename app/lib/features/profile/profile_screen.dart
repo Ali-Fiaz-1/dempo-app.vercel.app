@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/permissions.dart';
+import '../face/face_card.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
@@ -90,6 +92,7 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
         ),
+        if (me.can(Perm.attendanceSelf)) ...[const SizedBox(height: 16), const FaceCard()],
         const SizedBox(height: 16),
         SectionCard(
           title: 'What you can do',

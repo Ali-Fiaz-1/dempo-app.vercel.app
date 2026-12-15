@@ -23,6 +23,7 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
   late final _city = TextEditingController(text: widget.branch?.city);
   late final _address = TextEditingController(text: widget.branch?.address);
   late final _phone = TextEditingController(text: widget.branch?.phone);
+  late String _faceMode = widget.branch?.faceMode ?? 'button';
   late final _networks = TextEditingController(text: widget.branch?.officeNetworks.join(', '));
   late TimeOfDay _start = _parse(widget.branch?.workStart ?? '09:00');
   late TimeOfDay _end = _parse(widget.branch?.workEnd ?? '18:00');
@@ -72,6 +73,7 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
       'work_end': '${_format(_end)}:00',
       'working_days': _days.toList()..sort(),
       'office_networks': _networks.text.split(RegExp(r'[,\s]+')).where((e) => e.isNotEmpty).toList(),
+      'face_mode': _faceMode,
     };
     try {
       final api = ref.read(branchesApiProvider);
@@ -139,6 +141,17 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
                     helperText: 'If set, employees can check in and out only from these IP addresses',
                     helperMaxLines: 2,
                   ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _faceMode,
+                  decoration: const InputDecoration(labelText: 'Check-in method', helperText: 'Face needs each employee to enrol their face first', helperMaxLines: 2),
+                  items: const [
+                    DropdownMenuItem(value: 'button', child: Text('Button only')),
+                    DropdownMenuItem(value: 'face_or_button', child: Text('Face or button')),
+                    DropdownMenuItem(value: 'face', child: Text('Face only')),
+                  ],
+                  onChanged: (v) => setState(() => _faceMode = v ?? 'button'),
                 ),
                 const SizedBox(height: 16),
                 Text('Working hours', style: TextStyle(color: context.colors.textSecondary)),

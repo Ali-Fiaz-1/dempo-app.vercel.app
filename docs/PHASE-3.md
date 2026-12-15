@@ -5,7 +5,7 @@ Part-by-part notes and the API the app screens use. Plan and dates: [ROADMAP.md]
 | Part | What | Status |
 |---|---|---|
 | 3.1 | Face backend | Done 15 Dec |
-| 3.2 | Face screens | Planned |
+| 3.2 | Face screens | Done 15 Dec (camera step tested with a stand-in; see below) |
 | 3.3 | AI service | Planned |
 | 3.4 | Live monitoring | Planned |
 | 3.5 | Measurement round 1, Phase 3 test, tag | Planned |
@@ -51,3 +51,23 @@ Entries made with a face show `check_in_source: "face"`.
 
 Audit actions: `face_enrolled`, `face_reset`, `face_mismatch`, `face_duplicate`, `face_not_recognised`, `face_check_in`, `face_check_out`.
 Migration `0008` adds `face_profiles`, `face_challenges` and `branches.face_mode`.
+
+## Part 3.2 – Face screens
+
+- **Face library:** [face-api.js](https://github.com/vladmandic/face-api) (MIT) is bundled in `app/web/face/` with three small models
+  (about 7 MB). It loads only when a face screen opens, so the rest of the app stays light. `app/web/face/dempo_face.js` is our helper:
+  camera, face finding, the liveness action (blink, turn, smile, nod, judged from the 68 face landmarks) and the face code.
+- **Screens:**
+  - *My profile → Face check-in:* enrol or enrol again.
+  - *Attendance → My day:* at `face` and `face_or_button` branches the card shows **Check in with face / Check out with face**
+    (the camera opens, the person does the action, the proof goes with the check-in). `face` hides the plain buttons.
+    If the person has not enrolled yet, the enrolment opens first.
+  - *Time → Kiosk* (`attendance.manage`): a tablet or PC at the door. It waits for a face, asks for a short action and
+    checks the person in, or out if already in. Sign in on the kiosk with a manager or HR account.
+  - *People → Face enrolment* (`employees.view`): who has enrolled, filter, and **Reset face** (`employees.manage`).
+  - *Branches → edit:* **Check-in method** (button only / face or button / face only).
+- **Needs https** (or localhost) and the camera permission; a blocked or missing camera shows a clear message.
+- **Tested:** the library on real video frames (models load in about 0.5 s, 128-number codes), the whole app-to-server flow
+  (enrol, face check-in at a face-only branch, kiosk recognition, HR list) with the camera step stood in by codes from a sample
+  video, and the no-camera message. **Not yet tested:** the live webcam liveness actions on a real person. Do this on a phone and a
+  laptop with the real staging site before relying on it; the thresholds in `dempo_face.js` (`done()` and `metrics()`) are the knobs.

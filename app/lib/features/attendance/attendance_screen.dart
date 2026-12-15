@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../face/face_dialog.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../core/permissions.dart';
@@ -98,11 +99,24 @@ class _MyDayTabState extends ConsumerState<_MyDayTab> {
     }
   }
 
-  Future<void> _act(bool checkIn) async {
+  /// [withFace]: prove the face first (opens the camera), then check in or out with the proof.
+  Future<void> _act(bool checkIn, {bool withFace = false}) async {
+    String? token;
+    if (withFace) {
+      if (!(_today?.faceEnrolled ?? false)) {
+        final enrolled = await showFaceDialog(context, FaceMode.enrol);
+        if (enrolled != true) return;
+        await _load();
+      }
+      if (!mounted) return;
+      final proof = await showFaceDialog(context, FaceMode.verify);
+      if (proof is! String) return;
+      token = proof;
+    }
     setState(() => _busy = true);
     try {
       final api = ref.read(attendanceApiProvider);
-      await (checkIn ? api.checkIn() : api.checkOut());
+      await (checkIn ? api.checkIn(faceToken: token) : api.checkOut(faceToken: token));
       if (mounted) AppToast.show(context, checkIn ? 'You are checked in. Have a good day!' : 'You are checked out. See you tomorrow.', kind: ToastKind.success);
       await _load();
     } on ApiException catch (e) {
@@ -154,16 +168,30 @@ class _MyDayTabState extends ConsumerState<_MyDayTab> {
                 spacing: 12,
                 runSpacing: 12,
                 children: [
-                  FilledButton.icon(
-                    onPressed: t.canCheckIn && t.dayType == 'working' && !blocked && !_busy ? () => _act(true) : null,
-                    icon: const Icon(Icons.login_rounded, size: 18),
-                    label: const Text('Check in'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: t.canCheckOut && !blocked && !_busy ? () => _act(false) : null,
-                    icon: const Icon(Icons.logout_rounded, size: 18),
-                    label: const Text('Check out'),
-                  ),
+                  if (t.faceMode != 'face')
+                    FilledButton.icon(
+                      onPressed: t.canCheckIn && t.dayType == 'working' && !blocked && !_busy ? () => _act(true) : null,
+                      icon: const Icon(Icons.login_rounded, size: 18),
+                      label: const Text('Check in'),
+                    ),
+                  if (t.faceMode != 'button')
+                    FilledButton.icon(
+                      onPressed: t.canCheckIn && t.dayType == 'working' && !blocked && !_busy ? () => _act(true, withFace: true) : null,
+                      icon: const Icon(Icons.face_retouching_natural, size: 18),
+                      label: const Text('Check in with face'),
+                    ),
+                  if (t.faceMode != 'face')
+                    OutlinedButton.icon(
+                      onPressed: t.canCheckOut && !blocked && !_busy ? () => _act(false) : null,
+                      icon: const Icon(Icons.logout_rounded, size: 18),
+                      label: const Text('Check out'),
+                    ),
+                  if (t.faceMode != 'button')
+                    OutlinedButton.icon(
+                      onPressed: t.canCheckOut && !blocked && !_busy ? () => _act(false, withFace: true) : null,
+                      icon: const Icon(Icons.face_outlined, size: 18),
+                      label: const Text('Check out with face'),
+                    ),
                 ],
               ),
               if (t.networkRule) ...[
