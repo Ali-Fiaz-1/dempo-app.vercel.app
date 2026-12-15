@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
+import 'dashboard_sections.dart';
 
 final dashboardSummaryProvider = FutureProvider.autoDispose<DashboardSummary>((ref) async {
   final data = await ref.watch(apiClientProvider).get('/dashboard/summary') as Map<String, dynamic>;
@@ -35,7 +36,12 @@ class DashboardScreen extends ConsumerWidget {
     final isEmployee = me.role.scope == 'self';
 
     return RefreshIndicator(
-      onRefresh: () => ref.refresh(dashboardSummaryProvider.future),
+      onRefresh: () async {
+        ref.invalidate(hrDashboardProvider);
+        ref.invalidate(myDashboardProvider);
+        ref.invalidate(dashboardSummaryProvider);
+        await ref.read(dashboardSummaryProvider.future);
+      },
       child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
@@ -80,6 +86,7 @@ class _ManagerDashboard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _ResponsiveGrid(minTileWidth: 240, children: cards),
+        if (me.can(Perm.attendanceManage)) ...[const SizedBox(height: 20), const TodaySection()],
         const SizedBox(height: 20),
         _ResponsiveGrid(
           minTileWidth: 360,
@@ -105,17 +112,6 @@ class _ManagerDashboard extends StatelessWidget {
                 ],
               ),
             ),
-            const SectionCard(
-              title: 'Coming in the next phases',
-              child: Column(
-                children: [
-                  _Upcoming(icon: Icons.event_available_outlined, label: 'Attendance overview and live status board', phase: 'Phase 2'),
-                  _Upcoming(icon: Icons.videocam_outlined, label: 'Camera posture and activity monitoring', phase: 'Phase 2'),
-                  _Upcoming(icon: Icons.speed_rounded, label: 'Efficiency trend, rankings and low performers', phase: 'Phase 3'),
-                  _Upcoming(icon: Icons.notifications_active_outlined, label: 'Real-time alerts and AI suggestions', phase: 'Phase 3'),
-                ],
-              ),
-            ),
           ],
         ),
       ],
@@ -129,69 +125,7 @@ class _EmployeeDashboard extends StatelessWidget {
   final Me me;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _ResponsiveGrid(
-          minTileWidth: 240,
-          children: [
-            StatCard(label: 'Employee ID', value: me.employeeCode ?? '—', icon: Icons.badge_outlined),
-            StatCard(label: 'Branch', value: me.branch?.name ?? '—', icon: Icons.apartment_rounded, color: AppColors.purple),
-            const StatCard(label: 'My efficiency', value: '—', icon: Icons.speed_rounded, color: AppColors.accent, caption: 'Starts in Phase 3'),
-            const StatCard(label: 'My tasks', value: '—', icon: Icons.task_alt_rounded, color: AppColors.warning, caption: 'Starts in Phase 2'),
-          ],
-        ),
-        const SizedBox(height: 20),
-        SectionCard(
-          title: 'My profile',
-          trailing: TextButton(onPressed: () => context.go('/profile'), child: const Text('Open')),
-          child: Row(
-            children: [
-              AppAvatar(name: me.fullName, url: me.avatarUrl, size: 56),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(me.fullName, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                    Text(me.email, style: TextStyle(color: context.colors.textSecondary)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Upcoming extends StatelessWidget {
-  const _Upcoming({required this.icon, required this.label, required this.phase});
-
-  final IconData icon;
-  final String label;
-  final String phase;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: context.colors.textSecondary),
-          const SizedBox(width: 12),
-          Expanded(child: Text(label)),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(color: context.colors.surfaceHigh, borderRadius: BorderRadius.circular(6)),
-            child: Text(phase, style: TextStyle(fontSize: 11, color: context.colors.textSecondary)),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const MyDaySection();
 }
 
 /// Lays children out in equal columns that wrap on narrow screens.

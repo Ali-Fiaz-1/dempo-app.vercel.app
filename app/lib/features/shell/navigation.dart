@@ -73,7 +73,6 @@ const notificationsItem = NavItem(
   icon: Icons.notifications_none_rounded,
   selectedIcon: Icons.notifications_rounded,
   keywords: ['alerts', 'reminders', 'inbox'],
-  comingIn: 'Part 2.8',
   description: 'Every alert, reminder and update in one place, with filters and mark as read.',
 );
 
@@ -152,7 +151,6 @@ const navSections = [
       selectedIcon: Icons.view_kanban_rounded,
       permissions: Perm.anyTasks,
       keywords: ['board', 'todo', 'kanban', 'assignments'],
-      comingIn: 'Part 2.8',
       description: 'Task board: To do, In progress, Review and Done.',
     ),
     NavItem(
@@ -162,7 +160,6 @@ const navSections = [
       selectedIcon: Icons.campaign_rounded,
       permissions: Perm.anyAnnouncements,
       keywords: ['news', 'notice', 'broadcast'],
-      comingIn: 'Part 2.8',
       description: 'Company and branch announcements.',
     ),
   ]),
@@ -216,7 +213,6 @@ const navSections = [
       selectedIcon: Icons.history_toggle_off_rounded,
       permissions: [Perm.auditView],
       keywords: ['history', 'security', 'activity log'],
-      comingIn: 'Part 2.8',
       description: 'Who did what and when, with filters.',
     ),
   ]),

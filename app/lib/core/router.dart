@@ -17,6 +17,10 @@ import '../features/users/users_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/employees/employees_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/announcements/announcements_screen.dart';
+import '../features/audit/audit_screen.dart';
+import '../features/notifications/notifications_screen.dart';
+import '../features/tasks/tasks_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/coming_soon_screen.dart';
 import '../features/shell/navigation.dart';
@@ -73,6 +77,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/dashboard', pageBuilder: (_, _) => page(const DashboardScreen())),
           GoRoute(path: '/branches', pageBuilder: (_, _) => page(const BranchesScreen())),
           GoRoute(path: '/attendance', pageBuilder: (_, _) => page(const AttendanceScreen())),
+          GoRoute(path: '/tasks', pageBuilder: (_, _) => page(const TasksScreen())),
+          GoRoute(path: '/announcements', pageBuilder: (_, _) => page(const AnnouncementsScreen())),
+          GoRoute(path: '/notifications', pageBuilder: (_, _) => page(const NotificationsScreen())),
+          GoRoute(path: '/audit', pageBuilder: (_, _) => page(const AuditScreen())),
           GoRoute(path: '/leave', pageBuilder: (_, _) => page(const LeaveScreen())),
           GoRoute(path: '/shifts', pageBuilder: (_, _) => page(const ShiftsScreen())),
           GoRoute(path: '/users', pageBuilder: (_, _) => page(const UsersScreen())),
