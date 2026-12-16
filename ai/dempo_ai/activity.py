@@ -1,15 +1,12 @@
-"""Activity states for one minute (Part 3.3): Working, Idle, Inactive or Absent.
+"""Activity state per minute (Annex B.2): Working, Idle, Inactive or Absent.
 
-Two things are measured over the frames of the minute:
-- presence: the share of frames in which the person is at the seat;
-- motion: how much the upper body (head, shoulders, elbows, wrists) moves between frames, in shoulder widths, so it does
-  not depend on how far the camera is.
-
-Absent   = present in fewer than `absent_present_ratio` of the frames.
-Working  = moving at least `working_motion` per frame (typing, reaching, turning).
-Idle     = small movement, at least `idle_motion` (sitting, reading, thinking).
-Inactive = present but frozen below `idle_motion` for the whole minute (for example asleep, or a still photo).
-The numbers are starting values; the measurement rounds on the client's own clips (Parts 3.5 and 4.4) tune them.
+- Present: the person is at the seat in at least `absent_present_ratio` (50 %) of the minute's frames; else Absent.
+- Movement: the average movement of the upper body (nose, shoulders, elbows, wrists) between frames, in shoulder widths,
+  so it does not depend on how far the camera is. A minute is "moving" when it is at least `working_motion` (the
+  movement limit, a profile setting).
+- Working: present and moving. Idle: present with no movement for `idle_after_minutes` (3) minutes in a row.
+  Inactive: no movement for `inactive_after_minutes` (15) minutes in a row. A still minute before those limits stays
+  Working. ("Absent beyond the break allowance" also counts as Inactive in Annex B; the backend's attendance rules handle it.)
 """
 
 import math
@@ -28,9 +25,10 @@ class Activity(StrEnum):
 
 @dataclass(frozen=True)
 class ActivityThresholds:
-    absent_present_ratio: float = 0.2
-    working_motion: float = 0.03  # shoulder widths per frame
-    idle_motion: float = 0.008
+    absent_present_ratio: float = 0.5
+    working_motion: float = 0.03  # the movement limit, shoulder widths per frame
+    idle_after_minutes: int = 3
+    inactive_after_minutes: int = 15
     min_keypoint_confidence: float = 0.4
 
 
@@ -55,13 +53,26 @@ def motion_score(previous: PersonPose | None, current: PersonPose, min_confidenc
     return sum(moves) / len(moves) if moves else None
 
 
-def classify_minute(present_ratio: float, mean_motion: float | None, thresholds: ActivityThresholds = ActivityThresholds()) -> Activity:
+def is_moving(mean_motion: float | None, thresholds: ActivityThresholds = ActivityThresholds()) -> bool | None:
+    """True or False for a minute's average movement; None when the body could not be measured."""
+    return None if mean_motion is None else mean_motion >= thresholds.working_motion
+
+
+def classify_minute(
+    present_ratio: float, mean_motion: float | None, still_before: int = 0, thresholds: ActivityThresholds = ActivityThresholds(),
+) -> tuple[Activity, int]:
+    """The minute's state and the number of still minutes in a row up to and including this one.
+
+    `still_before` is the count returned for the previous minute. Leaving the seat ends a still streak; a minute whose
+    movement cannot be measured neither breaks nor extends it."""
     if present_ratio < thresholds.absent_present_ratio:
-        return Activity.ABSENT
-    if mean_motion is None:  # at the seat but the body could not be measured: do not call it inactive
-        return Activity.IDLE
-    if mean_motion >= thresholds.working_motion:
-        return Activity.WORKING
-    if mean_motion >= thresholds.idle_motion:
-        return Activity.IDLE
-    return Activity.INACTIVE
+        return Activity.ABSENT, 0
+    moving = is_moving(mean_motion, thresholds)
+    if moving:
+        return Activity.WORKING, 0
+    still = still_before + (0 if moving is None else 1)
+    if still >= thresholds.inactive_after_minutes:
+        return Activity.INACTIVE, still
+    if still >= thresholds.idle_after_minutes:
+        return Activity.IDLE, still
+    return Activity.WORKING, still

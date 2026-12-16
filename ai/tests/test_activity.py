@@ -19,11 +19,21 @@ def test_motion_is_in_shoulder_widths_not_pixels():
     assert abs(motion_score(person(), shifted) - 0.1) < 1e-6
 
 
-def test_minute_states():
+def test_minute_states_follow_annex_b():
     t = ActivityThresholds()
-    assert classify_minute(0.1, 0.5, t) is Activity.ABSENT
-    assert classify_minute(1.0, 0.06, t) is Activity.WORKING
-    assert classify_minute(1.0, 0.015, t) is Activity.IDLE
-    assert classify_minute(1.0, 0.001, t) is Activity.INACTIVE
-    assert classify_minute(1.0, None, t) is Activity.IDLE  # not measurable is never "inactive"
-    assert classify_minute(0.2, 0.06, t) is Activity.WORKING  # exactly at the limit is present
+    assert classify_minute(0.4, 0.5, 0, t) == (Activity.ABSENT, 0)  # seen in under 50 % of the frames
+    assert classify_minute(0.5, 0.06, 0, t) == (Activity.WORKING, 0)  # exactly 50 % is present
+    assert classify_minute(1.0, 0.06, 7, t) == (Activity.WORKING, 0)  # moving ends a still streak
+    assert classify_minute(1.0, 0.001, 0, t) == (Activity.WORKING, 1)  # one still minute is not Idle yet
+    assert classify_minute(1.0, 0.001, 1, t) == (Activity.WORKING, 2)
+    assert classify_minute(1.0, 0.001, 2, t) == (Activity.IDLE, 3)  # 3 still minutes in a row
+    assert classify_minute(1.0, 0.001, 13, t) == (Activity.IDLE, 14)
+    assert classify_minute(1.0, 0.001, 14, t) == (Activity.INACTIVE, 15)  # 15 still minutes in a row
+    assert classify_minute(1.0, None, 5, t) == (Activity.IDLE, 5)  # not measurable: the streak neither grows nor breaks
+    assert classify_minute(0.0, None, 20, t) == (Activity.ABSENT, 0)  # leaving the seat ends the streak
+
+
+def test_limits_come_from_the_thresholds():
+    t = ActivityThresholds(working_motion=0.1, idle_after_minutes=1, inactive_after_minutes=2)
+    assert classify_minute(1.0, 0.05, 0, t) == (Activity.IDLE, 1)
+    assert classify_minute(1.0, 0.05, 1, t) == (Activity.INACTIVE, 2)

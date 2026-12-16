@@ -43,10 +43,39 @@ def test_empty_seat_is_an_absent_minute():
     assert minute.activity == "absent" and minute.posture == "uncertain" and minute.confidence == 0
 
 
-def test_a_frozen_person_is_inactive():
+def test_a_still_person_turns_idle_after_3_minutes_and_inactive_after_15():
     m = SeatMonitor("cam", "zone")
-    [minute] = minutes(feed(m, [person()] * 61))
-    assert minute.activity == "inactive" and minute.posture == "good"
+    states = [e.activity for e in minutes(feed(m, [person()] * (16 * 60 + 1)))]
+    assert states[:2] == ["working", "working"] and states[2] == "idle" and states[13] == "idle" and states[14] == "inactive"
+    assert m.last_mean_motion == 0
+
+
+def test_moving_again_ends_the_still_streak():
+    m = SeatMonitor("cam", "zone")
+    events = feed(m, [person()] * (4 * 60) + wiggle(UPRIGHT, 60) + [person()] * 61)
+    assert [e.activity for e in minutes(events)] == ["working", "working", "idle", "idle", "working", "working"]
+
+
+def test_change_event_reports_idle_only_after_the_streak():
+    m = SeatMonitor("cam", "zone")
+    changes = [e for e in feed(m, [person()] * 10) if e.kind == "change"]
+    assert changes[-1].activity == "working"
+
+
+def test_a_minute_is_bad_only_when_60_percent_of_clear_frames_are_bad():
+    half = SeatMonitor("cam", "z")
+    frames = [person(UPRIGHT if i % 2 else LEANING, at=(8 if i % 2 else 0, 0)) for i in range(61)]
+    assert minutes(feed(half, frames))[0].posture == "good"  # 50 % bad is below 60 %
+    most = SeatMonitor("cam", "z")
+    frames = [person(UPRIGHT if i % 3 == 0 else LEANING, at=(8 if i % 2 else 0, 0)) for i in range(61)]
+    assert minutes(feed(most, frames))[0].posture == "bad"  # two thirds bad
+
+
+def test_a_minute_is_uncertain_when_under_half_the_frames_are_confident():
+    m = SeatMonitor("cam", "z")
+    blurred = {k: v for k, v in UPRIGHT.items() if k not in ("left_hip", "right_hip", "left_ear", "right_ear")}
+    frames = [person(UPRIGHT if i < 25 else blurred, at=(8 if i % 2 else 0, 0)) for i in range(61)]
+    assert minutes(feed(m, frames))[0].posture == "uncertain"
 
 
 def test_leaving_for_most_of_the_minute_is_absent_and_small_gaps_are_not():

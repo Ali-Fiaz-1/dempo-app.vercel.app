@@ -91,4 +91,5 @@ def test_a_missing_video_reports_the_error_in_a_heartbeat(tmp_path):
 
 def test_default_thresholds_are_in_the_right_places():
     runner = CameraRunner(camera([]), Script([[]]), FakeSink(), source="x.mp4")
-    assert runner.posture.max_torso_lean_deg == 20 and runner.posture.max_neck_forward_ratio == 0.45
+    assert runner.posture.max_torso_lean_deg == 20 and runner.posture.max_neck_deg == 30
+    assert runner.minute_settings.bad_posture_ratio == 0.6 and runner.thresholds.absent_present_ratio == 0.5

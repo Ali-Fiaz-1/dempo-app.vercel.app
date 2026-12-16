@@ -19,7 +19,8 @@ from dempo_ai.posture import Posture, PostureResult
 
 @dataclass(frozen=True)
 class MinuteSettings:
-    bad_posture_ratio: float = 0.4  # a minute is "bad" when at least this share of its clear frames were bad
+    bad_posture_ratio: float = 0.6  # Annex B: a minute is "bad" when at least this share of its confident frames were bad
+    min_confident_ratio: float = 0.5  # Annex B: "uncertain" when fewer than this share of the present frames were confident
     min_frames: int = 10  # a shorter leftover minute is dropped
     change_debounce_frames: int = 3  # a new state must hold this many frames before a change event is sent
     minute_seconds: int = 60
@@ -56,6 +57,8 @@ class SeatMonitor:
         self._announced: str | None = None  # the state the last change event announced
         self._candidate: str | None = None
         self._candidate_frames = 0
+        self._still = 0  # still minutes in a row (Annex B: Idle after 3, Inactive after 15)
+        self.last_mean_motion: float | None = None  # of the last closed minute, for the measurement tool
 
     # ------------------------------------------------------------------ frames
 
@@ -105,12 +108,14 @@ class SeatMonitor:
         w, self._window = self._window, None
         if w is None or w.frames == 0 or w.last_time is None:
             return []
-        activity = classify_minute(w.present / w.frames, sum(w.motions) / len(w.motions) if w.motions else None, self.thresholds)
+        mean_motion = sum(w.motions) / len(w.motions) if w.motions else None
+        self.last_mean_motion = mean_motion
+        activity, self._still = classify_minute(w.present / w.frames, mean_motion, self._still, self.thresholds)
         if activity is Activity.ABSENT:
             posture, confidence, reasons = Posture.UNCERTAIN, 0.0, []
         else:
             clear = w.postures[Posture.GOOD.value] + w.postures[Posture.BAD.value]
-            if clear == 0:
+            if clear == 0 or clear / w.present < self.settings.min_confident_ratio:
                 posture, reasons = Posture.UNCERTAIN, []
             elif w.postures[Posture.BAD.value] / clear >= self.settings.bad_posture_ratio:
                 posture, reasons = Posture.BAD, [r for r, _ in w.reasons.most_common(3)]
@@ -136,7 +141,10 @@ class SeatMonitor:
             activity = Activity.ABSENT
         else:
             moving = self._last_motion is not None and self._last_motion >= self.thresholds.working_motion
-            activity = Activity.WORKING if moving else Activity.IDLE
+            if moving or self._still < self.thresholds.idle_after_minutes:
+                activity = Activity.WORKING
+            else:
+                activity = Activity.INACTIVE if self._still >= self.thresholds.inactive_after_minutes else Activity.IDLE
         return PostureEvent(
             camera_id=self.camera_id, zone_id=self.zone_id, person_index=1,
             posture=Posture.UNCERTAIN.value if person is None else (result.posture.value if result else Posture.UNCERTAIN.value),

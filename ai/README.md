@@ -56,20 +56,34 @@ python -m dempo_ai.run --camera Lahore       # only cameras whose name contains 
 ```
 
 Settings (`ai/.env` or environment): `BACKEND_URL`, `SERVICE_TOKEN` (= `AI_SERVICE_TOKEN` of the backend), and optional
-`WORKING_MOTION`, `IDLE_MOTION`, `ABSENT_PRESENT_RATIO`, `BAD_POSTURE_RATIO`, `HEARTBEAT_SECONDS`, `MIN_PERSON_CONFIDENCE`.
+`WORKING_MOTION`, `IDLE_AFTER_MINUTES`, `INACTIVE_AFTER_MINUTES`, `ABSENT_PRESENT_RATIO`, `BAD_POSTURE_RATIO`, `HEARTBEAT_SECONDS`,
+`MIN_PERSON_CONFIDENCE`.
 
 - It asks the backend for the cameras (`GET /ai/cameras`: address, video file, zones). Simulated cameras play a file from `samples/`
   in a loop; IP cameras use their RTSP address. A failing camera is retried every 10 s and never stops the others.
 - **Seat zones** (polygons as fractions of the frame): the person whose body centre is inside a seat zone is that seat's person.
   Each seat gets one `minute` result per minute (posture good/bad/uncertain with reasons, activity) and a quick `change` event
   when the state changes (debounced 3 frames). The backend finds the employee from the zone.
-- **Activity per minute:** *Absent* if seen in under 20 % of the frames; otherwise by upper-body movement in shoulder widths per
-  frame: *Working* ≥ 0.03, *Idle* ≥ 0.008, *Inactive* below. These are starting values, tuned on real clips in Part 3.5.
+- **Rules (Annex B.2):** *Absent* if seen in under 50 % of the minute's frames. A minute is *moving* when the upper body
+  moves at least 0.03 shoulder widths per frame. *Working* = moving; *Idle* after 3 still minutes in a row; *Inactive*
+  after 15. Posture per frame: bad when the neck leans forward over 30°, the torso over 20°, or the shoulders tilt over
+  10° (tilt only when the person faces the camera); a minute is *Bad* when at least 60 % of its confident frames are bad
+  and *Uncertain* when under 50 % are confident.
 - **Entry/Exit zones:** people are tracked frame to frame (no identity, no picture) and counted once as they cross the zone:
   toward the camera = in, away = out (`toward_camera_is_entry` flips this). Counts go out each minute (`/ai/zone-counts`).
 - **Heartbeats** every 30 s with frames analysed; an error such as a missing video is reported in the heartbeat, so the camera
   shows Offline in the web app.
 - Browser webcam mode needs no AI service: see `docs/PHASE-3.md`.
+
+## Accuracy measurement (Section 7.2)
+
+```
+python -m dempo_ai.measure                 # samples/labels.csv -> output/measurement.md
+python -m dempo_ai.measure --sweep         # also tries other limits
+```
+
+The labels file lists each clip's stretches with the human label (good/bad, working/idle). See the top of
+`dempo_ai/measure.py`. Round 1: `docs/AI-MEASUREMENT-ROUND-1.md`.
 
 ## Test clips
 

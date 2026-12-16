@@ -77,7 +77,8 @@ class CameraRunner:
         self.camera, self.detector, self.sink = camera, detector, sink
         self.clock = clock or Clock()
         self.thresholds = thresholds or ActivityThresholds(
-            absent_present_ratio=settings.absent_present_ratio, working_motion=settings.working_motion, idle_motion=settings.idle_motion,
+            absent_present_ratio=settings.absent_present_ratio, working_motion=settings.working_motion,
+            idle_after_minutes=settings.idle_after_minutes, inactive_after_minutes=settings.inactive_after_minutes,
         )
         self.minute_settings = minute_settings or MinuteSettings(bad_posture_ratio=settings.bad_posture_ratio)
         self.posture = posture or PostureThresholds(

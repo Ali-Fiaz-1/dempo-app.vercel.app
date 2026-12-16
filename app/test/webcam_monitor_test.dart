@@ -42,9 +42,27 @@ void main() {
     expect(out.first.posture, 'uncertain');
   });
 
-  test('a frozen head is inactive and a slightly moving one is idle', () {
-    expect(feed(WebcamMonitor(), 61, (_) => at(0.5)).first.activity, 'inactive');
-    expect(feed(WebcamMonitor(), 61, (i) => at(0.5 + (i.isEven ? 0.004 : 0))).first.activity, 'idle');
+  test('a still head turns idle after 3 minutes and inactive after 15 (Annex B)', () {
+    final states = feed(WebcamMonitor(), 16 * 60 + 1, (_) => at(0.5)).map((r) => r.activity).toList();
+    expect(states.sublist(0, 2), ['working', 'working']);
+    expect(states[2], 'idle');
+    expect(states[13], 'idle');
+    expect(states[14], 'inactive');
+  });
+
+  test('moving again ends the still streak', () {
+    final out = feed(WebcamMonitor(), 6 * 60 + 1, (i) => i < 4 * 60 ? at(0.5) : at(0.5 + (i.isEven ? 0.02 : 0)));
+    expect(out.map((r) => r.activity).toList(), ['working', 'working', 'idle', 'idle', 'working', 'working']);
+  });
+
+  test('present in under half of the minute is absent', () {
+    final out = feed(WebcamMonitor(), 61, (i) => i < 25 ? at(0.5 + (i.isEven ? 0.02 : 0)) : const WebcamSample(present: false));
+    expect(out.first.activity, 'absent');
+  });
+
+  test('bad posture needs at least 60 % of the minute', () {
+    final half = feed(WebcamMonitor(), 61, (i) => at(0.5 + (i.isEven ? 0.02 : 0), roll: i.isEven ? 25 : 2));
+    expect(half.first.posture, 'good');
   });
 
   test('stopping sends the partial minute only with enough samples', () {

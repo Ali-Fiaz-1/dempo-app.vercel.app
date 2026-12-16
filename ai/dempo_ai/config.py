@@ -20,11 +20,12 @@ class Settings(BaseSettings):
     # Backend API that receives posture events (endpoint added in Phase 2, POST-06).
     backend_url: str = "http://localhost:8000/api/v1"
     service_token: str | None = None
-    # Part 3.3: activity and minute settings (see activity.py and minute.py).
-    absent_present_ratio: float = 0.2
+    # Activity and minute settings, Annex B (see activity.py and minute.py). A zone's threshold profile overrides them.
+    absent_present_ratio: float = 0.5
     working_motion: float = 0.03
-    idle_motion: float = 0.008
-    bad_posture_ratio: float = 0.4
+    idle_after_minutes: int = 3
+    inactive_after_minutes: int = 15
+    bad_posture_ratio: float = 0.6
     heartbeat_seconds: float = 30.0
     samples_dir: Path = AI_ROOT / "samples"
     output_dir: Path = AI_ROOT / "output"

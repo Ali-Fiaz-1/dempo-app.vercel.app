@@ -39,25 +39,28 @@ class MinuteResult {
 }
 
 /// Turns webcam samples into one result per minute. A laptop camera sees the face, not the whole body, so posture
-/// here means "sitting too close" or "head tilted", and activity comes from how much the head moves. The numbers
-/// are starting values, tuned in the measurement rounds (Parts 3.5 and 4.4).
+/// here means "sitting too close" or "head tilted", and activity comes from how much the head moves. The minute rules
+/// follow Annex B: present in at least half of the samples, bad when at least 60 % of them are bad, Idle after 3 still
+/// minutes in a row and Inactive after 15 (a still minute before that stays Working).
 class WebcamMonitor {
   WebcamMonitor({
     this.minuteSeconds = 60,
     this.minSamples = 5,
-    this.absentRatio = 0.2,
+    this.absentRatio = 0.5,
     this.workingMotion = 0.03,
-    this.idleMotion = 0.008,
+    this.idleAfterMinutes = 3,
+    this.inactiveAfterMinutes = 15,
     this.tooCloseFaceWidth = 0.45,
     this.maxRoll = 15,
-    this.badRatio = 0.4,
+    this.badRatio = 0.6,
   });
 
   final int minuteSeconds;
   final int minSamples;
   final double absentRatio;
   final double workingMotion;
-  final double idleMotion;
+  final int idleAfterMinutes;
+  final int inactiveAfterMinutes;
   final double tooCloseFaceWidth;
   final double maxRoll;
   final double badRatio;
@@ -68,6 +71,7 @@ class WebcamMonitor {
   int _samples = 0;
   int _present = 0;
   int _bad = 0;
+  int _still = 0; // still minutes in a row; kept across minutes
   final _motions = <double>[];
   final _confidences = <double>[];
   final _reasons = <String, int>{};
@@ -123,14 +127,17 @@ class WebcamMonitor {
     final String activity;
     if (present / samples < absentRatio) {
       activity = 'absent';
-    } else if (motion == null) {
-      activity = 'idle';
-    } else if (motion >= workingMotion) {
+      _still = 0;
+    } else if (motion != null && motion >= workingMotion) {
       activity = 'working';
-    } else if (motion >= idleMotion) {
-      activity = 'idle';
+      _still = 0;
     } else {
-      activity = 'inactive';
+      if (motion != null) _still++; // not measurable: the streak neither grows nor breaks
+      activity = _still >= inactiveAfterMinutes
+          ? 'inactive'
+          : _still >= idleAfterMinutes
+              ? 'idle'
+              : 'working';
     }
     if (activity == 'absent') {
       return MinuteResult(posture: 'uncertain', activity: activity, confidence: 0, reasons: const [], capturedAt: at);
