@@ -57,7 +57,9 @@ def _cloudflare() -> list[dict] | None:
     request = urllib.request.Request(
         CLOUDFLARE_URL.format(key=key),
         data=json.dumps({"ttl": TTL_SECONDS}).encode(),
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
+                 # Cloudflare's bot check refuses Python's default client name (error 1010, HTTP 403)
+                 "User-Agent": "dempo-backend/1.0"},
         method="POST",
     )
     try:

@@ -151,6 +151,7 @@ def test_cloudflare_turn_credentials_are_used_and_cached(monkeypatch, client, ad
 
     def fake_urlopen(request, timeout):
         calls.append((request.full_url, request.headers.get("Authorization")))
+        assert request.get_header("User-agent") == "dempo-backend/1.0"  # Cloudflare blocks Python's default client name
         body = {"iceServers": [{"urls": ["stun:stun.cloudflare.com:3478"]},
                                {"urls": ["turn:turn.cloudflare.com:3478?transport=udp"], "username": "u1", "credential": "c1"}]}
         return io.BytesIO(json.dumps(body).encode())
