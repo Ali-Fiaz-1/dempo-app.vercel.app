@@ -39,6 +39,9 @@ def _clean(value: str | None) -> str:
     for line in (value or "").splitlines():
         line = line.strip().strip('"').strip("'").strip()
         if line:
+            half = len(line) // 2
+            if len(line) % 2 == 0 and line[:half] == line[half:]:
+                return line[:half]  # the same value pasted twice in a row
             return line
     return ""
 

@@ -156,7 +156,7 @@ def test_cloudflare_turn_credentials_are_used_and_cached(monkeypatch, client, ad
         return io.BytesIO(json.dumps(body).encode())
 
     monkeypatch.setattr(settings, "cloudflare_turn_key_id", " key123\nkey123")  # pasted twice, with a space and a new line
-    monkeypatch.setattr(settings, "cloudflare_turn_key_token", '"secret456"\r\n')
+    monkeypatch.setattr(settings, "cloudflare_turn_key_token", '"secret456secret456"\r\n')  # pasted twice in a row
     monkeypatch.setattr(turn.urllib.request, "urlopen", fake_urlopen)
     monkeypatch.setitem(turn._cache, "servers", None)
     sid = ask(client, manager_lhr, target(client, admin)).json()["id"]
