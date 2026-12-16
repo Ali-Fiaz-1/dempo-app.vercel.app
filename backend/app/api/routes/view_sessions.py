@@ -54,9 +54,16 @@ def refresh(session: ViewSession, now: datetime) -> None:
             _close(session, "ended", "lost", now)
 
 
+def lock_query(session_id: uuid.UUID):
+    return select(ViewSession.id).where(ViewSession.id == session_id).with_for_update()
+
+
 def _load(db: DbSession, session_id: uuid.UUID, user: User, *, lock: bool = False) -> tuple[ViewSession, str]:
     # lock: both browsers post set-up messages at the same moment; the row lock keeps one from overwriting the other
-    session = db.get(ViewSession, session_id, with_for_update=lock) if lock else db.get(ViewSession, session_id)
+    if lock:
+        # lock the row on its own: Postgres refuses FOR UPDATE on the joined viewer/employee rows
+        db.execute(lock_query(session_id))
+    session = db.get(ViewSession, session_id, populate_existing=lock)
     if session is None or user.id not in (session.viewer_id, session.target_user_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "View not found.")
     refresh(session, att.utcnow())

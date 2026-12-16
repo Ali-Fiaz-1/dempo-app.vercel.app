@@ -201,3 +201,16 @@ def test_any_cloudflare_problem_falls_back_to_stun(monkeypatch):
     monkeypatch.setattr(turn.urllib.request, "urlopen", bad_url)
     monkeypatch.setitem(turn._cache, "servers", None)
     assert all(u.startswith("stun:") for s in turn.ice_servers() for u in s["urls"])
+
+
+def test_signal_lock_is_valid_on_postgres():
+    # Postgres refuses FOR UPDATE on outer-joined rows; the lock must touch only view_sessions (SQLite ignores locks)
+    import uuid
+
+    from sqlalchemy.dialects import postgresql
+
+    from app.api.routes.view_sessions import lock_query
+
+    sql = str(lock_query(uuid.uuid4()).compile(dialect=postgresql.dialect()))
+    assert "FOR UPDATE" in sql
+    assert "JOIN" not in sql.upper()
