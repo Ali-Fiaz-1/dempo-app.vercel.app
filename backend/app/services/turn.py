@@ -35,8 +35,12 @@ def _fixed_turn() -> list[dict]:
 
 
 def _clean(value: str | None) -> str:
-    """A value pasted into a dashboard can carry spaces, new lines or quotes; drop them."""
-    return (value or "").strip().strip('"').strip("'").strip()
+    """A value pasted into a dashboard can carry spaces, quotes or a second copy on a new line; keep the first line."""
+    for line in (value or "").splitlines():
+        line = line.strip().strip('"').strip("'").strip()
+        if line:
+            return line
+    return ""
 
 
 def _cloudflare() -> list[dict] | None:
@@ -59,7 +63,7 @@ def _cloudflare() -> list[dict] | None:
     except urllib.error.HTTPError as exc:  # 401/403: wrong key ID or token
         log.warning("Cloudflare TURN credentials refused: HTTP %s", exc.code)
         return None
-    except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as exc:
+    except Exception as exc:  # noqa: BLE001 - never let the relay break a view; STUN still works on easy networks
         log.warning("Cloudflare TURN credentials failed: %s", exc.__class__.__name__)
         return None
     servers = servers if isinstance(servers, list) else [servers]

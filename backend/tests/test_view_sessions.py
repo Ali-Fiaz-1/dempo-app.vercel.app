@@ -155,7 +155,7 @@ def test_cloudflare_turn_credentials_are_used_and_cached(monkeypatch, client, ad
                                {"urls": ["turn:turn.cloudflare.com:3478?transport=udp"], "username": "u1", "credential": "c1"}]}
         return io.BytesIO(json.dumps(body).encode())
 
-    monkeypatch.setattr(settings, "cloudflare_turn_key_id", " key123\n")  # pasted with a space and a new line
+    monkeypatch.setattr(settings, "cloudflare_turn_key_id", " key123\nkey123")  # pasted twice, with a space and a new line
     monkeypatch.setattr(settings, "cloudflare_turn_key_token", '"secret456"\r\n')
     monkeypatch.setattr(turn.urllib.request, "urlopen", fake_urlopen)
     monkeypatch.setitem(turn._cache, "servers", None)
@@ -184,3 +184,19 @@ def test_cloudflare_failure_falls_back_to_stun(monkeypatch):
     monkeypatch.setitem(turn._cache, "servers", None)
     servers = turn.ice_servers()
     assert servers and all(u.startswith("stun:") for s in servers for u in s["urls"])
+
+
+def test_any_cloudflare_problem_falls_back_to_stun(monkeypatch):
+    import http.client
+
+    from app.core.config import settings
+    from app.services import turn
+
+    def bad_url(request, timeout):
+        raise http.client.InvalidURL("control characters")
+
+    monkeypatch.setattr(settings, "cloudflare_turn_key_id", "key123")
+    monkeypatch.setattr(settings, "cloudflare_turn_key_token", "secret456")
+    monkeypatch.setattr(turn.urllib.request, "urlopen", bad_url)
+    monkeypatch.setitem(turn._cache, "servers", None)
+    assert all(u.startswith("stun:") for s in turn.ice_servers() for u in s["urls"])
