@@ -61,7 +61,9 @@ def _cloudflare() -> list[dict] | None:
         with urllib.request.urlopen(request, timeout=5) as response:  # noqa: S310 - fixed https address
             servers = json.loads(response.read())["iceServers"]
     except urllib.error.HTTPError as exc:  # 401/403: wrong key ID or token
-        log.warning("Cloudflare TURN credentials refused: HTTP %s", exc.code)
+        # Safe hint for fixing the dashboard values: never the token, only the key ID's start and both lengths
+        log.warning("Cloudflare TURN credentials refused: HTTP %s (key id %s..., %d chars; token %d chars)",
+                    exc.code, key[:4], len(key), len(token))
         return None
     except Exception as exc:  # noqa: BLE001 - never let the relay break a view; STUN still works on easy networks
         log.warning("Cloudflare TURN credentials failed: %s", exc.__class__.__name__)
