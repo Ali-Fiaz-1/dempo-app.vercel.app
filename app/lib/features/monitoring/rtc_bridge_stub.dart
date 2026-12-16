@@ -9,7 +9,7 @@ class _NoRtc implements RtcBridge {
   bool get supported => false;
 
   @override
-  Future<String?> capture(String id, String kind) async => _msg;
+  Future<CaptureError?> capture(String id, String kind) async => const CaptureError('not_supported', _msg);
 
   @override
   Future<String?> share(String id, String iceJson,

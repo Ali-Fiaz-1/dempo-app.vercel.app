@@ -127,4 +127,11 @@ Migration `0008` adds `face_profiles`, `face_challenges` and `branches.face_mode
   request → accept → live video → stop flow between two signed-in tabs, with a made-up video standing in for the screen and
   camera (the test browser has neither); the zone editor (draw, assign, drag a corner, save, camera picture behind);
   camera live view of a simulated camera; the audit log screen (its times were shown in UTC; fixed). **Not tested:** a real screen and a real camera on two different computers and networks.
+- **First real test (16 Dec):** phone ↔ laptop and laptop ↔ laptop all reached "Accepted", then failed to connect. Both
+  sides sent their offer/answer and candidates correctly, but with STUN only there is no route between the two
+  networks (and one test was on the same network whose router does not allow it). Fix: a TURN relay. The server now gets
+  short-lived credentials from **Cloudflare TURN** (`CLOUDFLARE_TURN_KEY_ID`, `CLOUDFLARE_TURN_KEY_TOKEN`; the token never
+  reaches a browser; credentials only while a view is live; reused for an hour; falls back to STUN if Cloudflare fails).
+  Also: a phone asked for its screen now answers "cannot share its screen" at once (decline reason `not_supported`,
+  `permission_denied` for a refused browser prompt), and a failed connection says whether a relay is missing.
 

@@ -181,6 +181,7 @@ class ViewSession {
         employeeName = j['employee_name'] as String,
         endedReason = j['ended_reason'] as String?,
         expiresIn = (j['expires_in'] as num?)?.toInt(),
+        relay = j['relay'] as bool? ?? false,
         youAre = j['you_are'] as String,
         iceServers = [for (final s in j['ice_servers'] as List? ?? const []) Map<String, dynamic>.from(s as Map)],
         signals = [for (final s in j['signals'] as List? ?? const []) RtcSignal.fromJson(s as Map<String, dynamic>)];
@@ -193,6 +194,7 @@ class ViewSession {
   final String employeeName;
   final String? endedReason;
   final int? expiresIn;
+  final bool relay; // the server has a TURN relay for strict networks
   final String youAre;
   final List<Map<String, dynamic>> iceServers;
   final List<RtcSignal> signals;
@@ -269,7 +271,9 @@ class LiveApi {
 
   Future<ViewSession> accept(String id) async => ViewSession.fromJson(await _api.post('/view-sessions/$id/accept') as Map<String, dynamic>);
 
-  Future<ViewSession> decline(String id) async => ViewSession.fromJson(await _api.post('/view-sessions/$id/decline') as Map<String, dynamic>);
+  /// [reason]: declined (said no), not_supported (the device cannot share), permission_denied (the browser prompt was refused).
+  Future<ViewSession> decline(String id, {String reason = 'declined'}) async =>
+      ViewSession.fromJson(await _api.post('/view-sessions/$id/decline', data: {'reason': reason}) as Map<String, dynamic>);
 
   Future<void> end(String id) => _api.post('/view-sessions/$id/end');
 

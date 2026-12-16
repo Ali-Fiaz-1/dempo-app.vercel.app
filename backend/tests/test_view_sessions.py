@@ -123,3 +123,64 @@ def test_history_shows_who_asked(client, admin, manager_lhr, employee):
 def test_audit_times_are_sent_as_utc(client, admin):
     item = client.get(f"{API}/audit-logs?page_size=1", headers=admin).json()["items"][0]
     assert item["created_at"].endswith("Z")
+
+
+def test_device_that_cannot_share_answers_at_once(client, admin, manager_lhr, employee):
+    sid = ask(client, manager_lhr, target(client, admin)).json()["id"]
+    r = client.post(f"{V}/{sid}/decline", json={"reason": "not_supported"}, headers=employee)
+    assert r.json()["status"] == "declined" and r.json()["ended_reason"] == "not_supported"
+    titles = [n["title"] for n in client.get(f"{API}/notifications", headers=manager_lhr).json()["items"] if n["kind"] == "view_declined"]
+    assert titles and "cannot share" in titles[0]
+
+
+def test_ice_servers_only_while_live(client, admin, manager_lhr, employee):
+    sid = ask(client, manager_lhr, target(client, admin)).json()["id"]
+    assert client.get(f"{V}/{sid}", headers=manager_lhr).json()["ice_servers"] == []
+    live = client.post(f"{V}/{sid}/accept", headers=employee).json()
+    assert live["ice_servers"][0]["urls"] and live["relay"] is False
+
+
+def test_cloudflare_turn_credentials_are_used_and_cached(monkeypatch, client, admin, manager_lhr, employee):
+    import io
+    import json
+
+    from app.core.config import settings
+    from app.services import turn
+
+    calls = []
+
+    def fake_urlopen(request, timeout):
+        calls.append((request.full_url, request.headers.get("Authorization")))
+        body = {"iceServers": [{"urls": ["stun:stun.cloudflare.com:3478"]},
+                               {"urls": ["turn:turn.cloudflare.com:3478?transport=udp"], "username": "u1", "credential": "c1"}]}
+        return io.BytesIO(json.dumps(body).encode())
+
+    monkeypatch.setattr(settings, "cloudflare_turn_key_id", " key123\n")  # pasted with a space and a new line
+    monkeypatch.setattr(settings, "cloudflare_turn_key_token", '"secret456"\r\n')
+    monkeypatch.setattr(turn.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setitem(turn._cache, "servers", None)
+    sid = ask(client, manager_lhr, target(client, admin)).json()["id"]
+    live = client.post(f"{V}/{sid}/accept", headers=employee).json()
+    assert live["relay"] is True
+    relay = live["ice_servers"][1]
+    assert relay["username"] == "u1" and relay["credential"] == "c1" and relay["urls"][0].startswith("turn:")
+    client.get(f"{V}/{sid}", headers=manager_lhr)
+    assert len(calls) == 1  # cached, not asked again on every poll
+    assert calls[0] == ("https://rtc.live.cloudflare.com/v1/turn/keys/key123/credentials/generate-ice-servers", "Bearer secret456")
+
+
+def test_cloudflare_failure_falls_back_to_stun(monkeypatch):
+    import urllib.error
+
+    from app.core.config import settings
+    from app.services import turn
+
+    def broken(request, timeout):
+        raise urllib.error.URLError("down")
+
+    monkeypatch.setattr(settings, "cloudflare_turn_key_id", "key123")
+    monkeypatch.setattr(settings, "cloudflare_turn_key_token", "secret456")
+    monkeypatch.setattr(turn.urllib.request, "urlopen", broken)
+    monkeypatch.setitem(turn._cache, "servers", None)
+    servers = turn.ice_servers()
+    assert servers and all(u.startswith("stun:") for s in servers for u in s["urls"])

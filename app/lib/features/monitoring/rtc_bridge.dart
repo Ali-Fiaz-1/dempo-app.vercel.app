@@ -1,5 +1,13 @@
 import 'rtc_bridge_stub.dart' if (dart.library.js_interop) 'rtc_bridge_web.dart';
 
+/// Why the browser could not give the screen or camera.
+class CaptureError {
+  const CaptureError(this.code, this.message);
+
+  final String code; // not_supported | permission_denied | other
+  final String message;
+}
+
 /// The browser's WebRTC, behind a small interface so the view logic can be tested without a browser.
 /// Each method that can fail returns an error message, or null when it worked.
 abstract class RtcBridge {
@@ -8,7 +16,7 @@ abstract class RtcBridge {
   bool get supported;
 
   /// Employee: ask the browser for the screen or the camera. Call it straight from the Accept click.
-  Future<String?> capture(String id, String kind);
+  Future<CaptureError?> capture(String id, String kind);
 
   /// Employee: connect and make the offer. [onEnded] runs when the person stops sharing in the browser's own bar.
   Future<String?> share(

@@ -25,6 +25,7 @@ external void _close(JSString id);
 extension type _Result._(JSObject _) implements JSObject {
   external bool get ok;
   external String? get error;
+  external String? get code;
 }
 
 RtcBridge createRtcBridge() => _WebRtc();
@@ -44,7 +45,10 @@ class _WebRtc implements RtcBridge {
   }
 
   @override
-  Future<String?> capture(String id, String kind) async => _err(await _capture(id.toJS, kind.toJS).toDart);
+  Future<CaptureError?> capture(String id, String kind) async {
+    final r = await _capture(id.toJS, kind.toJS).toDart;
+    return r.ok ? null : CaptureError(r.code ?? 'other', r.error ?? 'The screen or camera could not be opened.');
+  }
 
   @override
   Future<String?> share(String id, String iceJson,

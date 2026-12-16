@@ -5,8 +5,18 @@
 (function () {
   const peers = {};
 
+  // not_supported: this device or browser cannot do it (phones cannot share the screen);
+  // permission_denied: the person said no in the browser's own prompt; other: anything else (camera busy, ...)
+  function code(e) {
+    const name = e && e.name;
+    if (name === 'NotAllowedError' || name === 'SecurityError') return 'permission_denied';
+    if (name === 'NotSupportedError' || name === 'TypeError' || (e && e.unsupported)) return 'not_supported';
+    return 'other';
+  }
+
   function err(e) {
     const name = e && e.name;
+    if (e && e.unsupported) return e.message;
     if (name === 'NotAllowedError') return 'Permission was not given. Nothing is shared.';
     if (name === 'NotFoundError') return 'No camera was found on this device.';
     if (name === 'NotReadableError') return 'The camera is being used by another app.';
@@ -21,7 +31,9 @@
   async function media(kind) {
     if (window.DempoLive.fakeMedia) return window.DempoLive.fakeMedia(kind);
     if (kind === 'screen') {
-      if (!navigator.mediaDevices.getDisplayMedia) throw new Error('This browser cannot share the screen (use Chrome, Edge or Firefox on a computer).');
+      if (!navigator.mediaDevices.getDisplayMedia) {
+        throw Object.assign(new Error('This device cannot share its screen. Phones and tablets cannot; use Chrome, Edge or Firefox on a computer.'), { unsupported: true });
+      }
       return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 10 }, audio: false });
     }
     return navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
@@ -39,12 +51,12 @@
   // Employee, step 1: ask the browser for the screen or the camera. Call this straight from the Accept click.
   async function capture(id, kind) {
     try {
-      if (!supported()) return { ok: false, error: 'This browser does not support live viewing.' };
+      if (!supported()) return { ok: false, code: 'not_supported', error: 'This browser does not support live viewing.' };
       const stream = await media(kind);
       peers[id] = { stream, pending: [] };
       return { ok: true, error: null };
     } catch (e) {
-      return { ok: false, error: err(e) };
+      return { ok: false, code: code(e), error: err(e) };
     }
   }
 

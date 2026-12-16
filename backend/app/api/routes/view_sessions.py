@@ -17,9 +17,9 @@ from app.api.scope import employee_in_scope
 from app.core.config import settings
 from app.core.permissions import P
 from app.models import Employee, User, ViewSession
-from app.schemas.view_session import IceServer, Signal, SignalIn, ViewHistoryRow, ViewRequest, ViewSessionOut
+from app.schemas.view_session import DeclineIn, IceServer, Signal, SignalIn, ViewHistoryRow, ViewRequest, ViewSessionOut
 from app.services import attendance_service as att
-from app.services import audit
+from app.services import audit, turn
 from app.services import notifications as notes
 
 router = APIRouter(prefix="/view-sessions", tags=["Live screen and webcam viewing"])
@@ -32,11 +32,8 @@ LABEL = {"screen": "screen", "webcam": "webcam"}
 
 
 def ice_servers() -> list[IceServer]:
-    out = [IceServer(urls=[u.strip() for u in settings.stun_urls.split(",") if u.strip()])] if settings.stun_urls else []
-    if settings.turn_urls:
-        out.append(IceServer(urls=[u.strip() for u in settings.turn_urls.split(",") if u.strip()],
-                             username=settings.turn_username, credential=settings.turn_credential))
-    return out
+    return [IceServer(urls=s["urls"] if isinstance(s["urls"], list) else [s["urls"]], username=s.get("username"),
+                      credential=s.get("credential")) for s in turn.ice_servers()]
 
 
 def _seconds(a: datetime, b: datetime) -> float:
@@ -57,8 +54,9 @@ def refresh(session: ViewSession, now: datetime) -> None:
             _close(session, "ended", "lost", now)
 
 
-def _load(db: DbSession, session_id: uuid.UUID, user: User) -> tuple[ViewSession, str]:
-    session = db.get(ViewSession, session_id)
+def _load(db: DbSession, session_id: uuid.UUID, user: User, *, lock: bool = False) -> tuple[ViewSession, str]:
+    # lock: both browsers post set-up messages at the same moment; the row lock keeps one from overwriting the other
+    session = db.get(ViewSession, session_id, with_for_update=lock) if lock else db.get(ViewSession, session_id)
     if session is None or user.id not in (session.viewer_id, session.target_user_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "View not found.")
     refresh(session, att.utcnow())
@@ -73,7 +71,7 @@ def _out(session: ViewSession, you: str, now: datetime, after: int = 0) -> ViewS
         viewer_name=session.viewer.full_name if session.viewer else None, employee_id=session.employee_id,
         employee_name=session.employee.full_name, employee_code=session.employee.employee_code, created_at=session.created_at,
         accepted_at=session.accepted_at, ended_at=session.ended_at, ended_reason=session.ended_reason, expires_in=left, you_are=you,
-        ice_servers=ice_servers() if open_ else [],
+        ice_servers=ice_servers() if session.status == "accepted" else [], relay=turn.relay_available(),
         signals=[Signal(**s) for s in (session.signals or []) if s["n"] > after] if open_ else [],
     )
 
@@ -161,26 +159,29 @@ def accept(session_id: uuid.UUID, user: CurrentUser, request: Request, db: DbSes
     return _out(session, you, now)
 
 
-@router.post("/{session_id}/decline", response_model=ViewSessionOut, summary="The employee says no")
-def decline(session_id: uuid.UUID, user: CurrentUser, request: Request, db: DbSession) -> ViewSessionOut:
+@router.post("/{session_id}/decline", response_model=ViewSessionOut,
+             summary="The employee says no, or their device cannot share (reason: not_supported, permission_denied)")
+def decline(session_id: uuid.UUID, user: CurrentUser, request: Request, db: DbSession, body: DeclineIn | None = None) -> ViewSessionOut:
     session, you = _load(db, session_id, user)
     if you != "employee":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Only the person being viewed can decline.")
     if session.status != "requested":
         raise HTTPException(status.HTTP_409_CONFLICT, "This request is no longer open.")
     now = att.utcnow()
-    _close(session, "declined", "declined", now)
+    reason = body.reason if body else "declined"
+    _close(session, "declined", reason, now)
     audit.record(db, "view_declined", user=user, entity="employee", entity_id=session.employee_id,
-                 details={"kind": session.kind, "session": str(session.id)}, request=request)
-    notes.notify(db, session.viewer_id, kind="view_declined", category="info",
-                 title=f"{session.employee.full_name} declined your {LABEL[session.kind]} view request", entity="view_session", entity_id=session.id)
+                 details={"kind": session.kind, "reason": reason, "session": str(session.id)}, request=request)
+    title = (f"{session.employee.full_name}'s device cannot share the {LABEL[session.kind]}" if reason == "not_supported"
+             else f"{session.employee.full_name} declined your {LABEL[session.kind]} view request")
+    notes.notify(db, session.viewer_id, kind="view_declined", category="info", title=title, entity="view_session", entity_id=session.id)
     db.commit()
     return _out(session, you, now)
 
 
 @router.post("/{session_id}/signal", status_code=status.HTTP_204_NO_CONTENT, summary="Pass a WebRTC set-up message to the other side")
 def signal(session_id: uuid.UUID, body: SignalIn, user: CurrentUser, db: DbSession) -> None:
-    session, you = _load(db, session_id, user)
+    session, you = _load(db, session_id, user, lock=True)
     if session.status != "accepted":
         raise HTTPException(status.HTTP_409_CONFLICT, "This view is not live.")
     if (body.type == "offer" and you != "employee") or (body.type == "answer" and you != "viewer"):

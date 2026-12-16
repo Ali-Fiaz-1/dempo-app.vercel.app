@@ -26,6 +26,12 @@ class SignalIn(BaseModel):
     data: Any = Field(description="The WebRTC description or ICE candidate, as the browser made it")
 
 
+class DeclineIn(BaseModel):
+    # declined: the person said no; not_supported: the device cannot share (a phone has no screen sharing);
+    # permission_denied: the browser's own prompt was refused
+    reason: Literal["declined", "not_supported", "permission_denied"] = "declined"
+
+
 class IceServer(BaseModel):
     urls: list[str]
     username: str | None = None
@@ -47,7 +53,8 @@ class ViewSessionOut(BaseModel):
     ended_reason: str | None
     expires_in: int | None = None  # seconds left to answer a request
     you_are: Literal["viewer", "employee"]
-    ice_servers: list[IceServer] = []
+    ice_servers: list[IceServer] = []  # only while the view is live (TURN passwords are short-lived)
+    relay: bool = False  # a TURN relay is set up on the server
     signals: list[Signal] = []
 
 

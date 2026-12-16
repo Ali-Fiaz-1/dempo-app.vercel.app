@@ -73,12 +73,15 @@ class Settings(BaseSettings):
     auto_checkout_absent_minutes: int = 30  # ATND-02: absent this long ends the day's presence
     break_min_minutes: int = 5  # ATND-05: an absence of at least this long counts as a break
 
-    # Live screen and webcam viewing (Part 3.4). STUN finds the way between two browsers; add a TURN server (Part 4.4) for
-    # strict networks. TURN_URL may hold several comma-separated addresses.
+    # Live screen and webcam viewing (Part 3.4). STUN finds the way between two browsers; most real networks also need a
+    # TURN relay: set CLOUDFLARE_TURN_* below, or a fixed TURN server (TURN_URLS may hold several comma-separated addresses).
     stun_urls: str = "stun:stun.l.google.com:19302"
     turn_urls: str | None = None
     turn_username: str | None = None
     turn_credential: str | None = None
+    # Cloudflare TURN (Realtime > TURN Server > create a key): the key ID and its secret. The secret stays on the server.
+    cloudflare_turn_key_id: str | None = None
+    cloudflare_turn_key_token: str | None = None
     view_request_seconds: int = 60  # an unanswered request expires after this long
     view_lost_seconds: int = 45  # a live view with no sign of life from either side for this long is closed
 

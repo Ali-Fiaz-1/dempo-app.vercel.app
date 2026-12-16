@@ -39,6 +39,7 @@ class FakeApi implements LiveApi {
   final sent = <(String, Object?)>[];
   final fromViewer = <Map<String, dynamic>>[];
   int accepted = 0, declined = 0, ended = 0;
+  String? declineReason;
 
   @override
   Future<List<ViewSession>> incoming() async => state == 'requested' || state == 'accepted' ? [ViewSession.fromJson(session(state))] : [];
@@ -55,8 +56,9 @@ class FakeApi implements LiveApi {
   }
 
   @override
-  Future<ViewSession> decline(String id) async {
+  Future<ViewSession> decline(String id, {String reason = 'declined'}) async {
     declined++;
+    declineReason = reason;
     state = 'declined';
     return ViewSession.fromJson(session(state));
   }
@@ -79,7 +81,7 @@ class FakeApi implements LiveApi {
 
 /// The browser, pretend: records what it was asked to do.
 class FakeBridge implements RtcBridge {
-  String? captureError;
+  CaptureError? captureError;
   final received = <String>[];
   final closed = <String>[];
   void Function()? endedByBrowser;
@@ -88,7 +90,7 @@ class FakeBridge implements RtcBridge {
   bool get supported => true;
 
   @override
-  Future<String?> capture(String id, String kind) async => captureError;
+  Future<CaptureError?> capture(String id, String kind) async => captureError;
 
   @override
   Future<String?> share(String id, String iceJson,
@@ -217,12 +219,30 @@ void main() {
     });
 
     test('if the browser permission is refused the server is not told yes', () async {
-      bridge.captureError = 'Permission was not given. Nothing is shared.';
+      bridge.captureError = const CaptureError('permission_denied', 'Permission was not given. Nothing is shared.');
       await ctl().tick();
       await ctl().accept(state().requests.single);
       expect(api.accepted, 0);
       expect(state().active, isNull);
       expect(state().error, contains('Nothing is shared'));
+      expect(api.declineReason, 'permission_denied'); // the viewer is told at once, not left waiting
+      expect(state().requests, isEmpty);
+    });
+
+    test('a phone that cannot share the screen tells the viewer at once', () async {
+      bridge.captureError = const CaptureError('not_supported', 'This device cannot share its screen.');
+      await ctl().tick();
+      await ctl().accept(state().requests.single);
+      expect(api.accepted, 0);
+      expect(api.declineReason, 'not_supported');
+    });
+
+    test('another capture problem keeps the request so Accept can be tried again', () async {
+      bridge.captureError = const CaptureError('other', 'The camera is used by another app.');
+      await ctl().tick();
+      await ctl().accept(state().requests.single);
+      expect(api.declined, 0);
+      expect(state().requests, hasLength(1));
     });
 
     test('Stop ends the view on the server and closes the connection', () async {

@@ -100,7 +100,21 @@ class ViewShareController extends Notifier<ShareState> {
     state = state.copy(busy: true, clearError: true);
     final captureError = await _bridge.capture(request.id, request.kind);
     if (captureError != null) {
-      state = state.copy(busy: false, error: captureError);
+      // A device that cannot share, or a "no" in the browser's own prompt, answers the viewer at once.
+      // Anything else (camera busy, ...) keeps the request open so the person can fix it and press Accept again.
+      final answer = captureError.code == 'other' ? null : captureError.code;
+      state = state.copy(
+        busy: false,
+        error: captureError.message,
+        requests: answer == null ? null : [for (final r in state.requests) if (r.id != request.id) r],
+      );
+      if (answer != null) {
+        try {
+          await _api.decline(request.id, reason: answer);
+        } catch (_) {
+          // the request expires by itself
+        }
+      }
       return;
     }
     try {

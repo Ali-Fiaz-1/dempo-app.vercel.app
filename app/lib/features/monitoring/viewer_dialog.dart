@@ -130,10 +130,22 @@ class _ViewerDialogState extends ConsumerState<ViewerDialog> {
     if (s == null) return _error == null ? 'Sending the request…' : 'The request could not be sent.';
     return switch (s.status) {
       'requested' => 'Waiting for ${widget.name} to accept${s.expiresIn == null ? '' : ' (${s.expiresIn} s left)'}…',
-      'accepted' => _connection == 'connected'
-          ? 'Live: ${widget.name}\'s $_what. ${widget.name} sees a "you are being viewed" bar.'
-          : 'Accepted. Connecting${_connection == null ? '' : ' ($_connection)'}…',
-      'declined' => '${widget.name} declined.',
+      'accepted' => switch (_connection) {
+          'connected' => 'Live: ${widget.name}\'s $_what. ${widget.name} sees a "you are being viewed" bar.',
+          'failed' => s.relay
+              ? 'Could not connect to ${widget.name}\'s device, even through the relay. Check both internet connections and try again.'
+              : 'Could not connect: the two networks do not allow a direct connection. A relay (TURN) server is needed. '
+                  'Ask the administrator to set it up (Cloudflare TURN key).',
+          'disconnected' => 'Connection lost, trying again…',
+          _ => 'Accepted. Connecting…',
+        },
+      'declined' => switch (s.endedReason) {
+          'not_supported' => widget.kind == 'screen'
+              ? '${widget.name}\'s device cannot share its screen (phones and tablets cannot). Try View webcam.'
+              : '${widget.name}\'s device cannot share its camera.',
+          'permission_denied' => '${widget.name} did not allow it in the browser.',
+          _ => '${widget.name} declined.',
+        },
       'expired' => 'No answer. The request has expired.',
       _ => switch (s.endedReason) {
           'employee' => '${widget.name} stopped sharing.',
@@ -182,7 +194,7 @@ class _ViewerDialogState extends ConsumerState<ViewerDialog> {
                       VideoView(onCreated: (v) => _video = v),
                       if (_connection != 'connected')
                         Center(
-                          child: s != null && s.isOpen
+                          child: s != null && s.isOpen && _connection != 'failed'
                               ? const SizedBox(width: 30, height: 30, child: CircularProgressIndicator(strokeWidth: 2.5))
                               : const Icon(Icons.videocam_off_outlined, color: Colors.white54, size: 40),
                         ),
