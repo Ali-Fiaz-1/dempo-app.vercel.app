@@ -7,8 +7,8 @@ Part-by-part notes and the API the app screens use. Plan and dates: [ROADMAP.md]
 | 3.1 | Face backend | Done 15 Dec |
 | 3.2 | Face screens | Done 15 Dec (camera step tested with a stand-in; see below) |
 | 3.3 | AI service | Done 15 Dec |
-| 3.4 | Live monitoring | Done 15 Dec (live screen and webcam tested with stand-in video; see below) |
-| 3.5 | Measurement round 1, Phase 3 test, tag | Planned |
+| 3.4 | Live monitoring | Done 15 Dec; tested on two real laptops 16 Dec |
+| 3.5 | Annex B rules, measurement round 1, threshold profiles, Phase 3 test | Done 16 Dec |
 
 ## Part 3.1 – Face backend
 
@@ -134,4 +134,36 @@ Migration `0008` adds `face_profiles`, `face_challenges` and `branches.face_mode
   reaches a browser; credentials only while a view is live; reused for an hour; falls back to STUN if Cloudflare fails).
   Also: a phone asked for its screen now answers "cannot share its screen" at once (decline reason `not_supported`,
   `permission_denied` for a refused browser prompt), and a failed connection says whether a relay is missing.
+- **Second real test (16 Dec):** after the relay, the viewer still stayed on "Connecting". Every set-up message was refused
+  with a server error: the signal lock (`FOR UPDATE`) took in the joined viewer and employee rows, which Postgres does
+  not allow (the SQLite tests ignore locks). The lock now takes only the view row; a test checks the SQL for Postgres.
+  The owner then tested screen and webcam between two laptops: both work.
+
+## Part 3.5: Annex B rules, measurement round 1, threshold profiles, Phase 3 test
+
+- **AI rules now follow Annex B.2** exactly (they had drifted in 3.3), in the AI service and in browser webcam mode:
+  present in ≥ 50 % of frames; *Working* = moving above the movement limit, *Idle* after 3 still minutes in a row,
+  *Inactive* after 15; a minute is *Bad* when ≥ 60 % of its confident frames are bad, *Uncertain* when under 50 % are
+  confident; per frame: forward neck inclination 30° (an angle now, measured from one side when an ear is hidden),
+  torso lean 20°, shoulder tilt 10° (judged only when the person faces the camera).
+- **Measurement tool** `python -m dempo_ai.measure` (Section 7.2): a labels file in, an agreement report out (person found,
+  posture, activity, against the 95 % and 80 % targets), with a sweep of other limits. Round 1 on the five stock clips:
+  detection 98 %, posture 3 of 3, activity 4 of 5, all targets met with the Annex B values unchanged. Report and notes:
+  [AI-MEASUREMENT-ROUND-1.md](AI-MEASUREMENT-ROUND-1.md). Round 2 uses the Client's 20 clips (due 20 Dec) with
+  `--labels samples/office.csv --round 2`.
+- **AI threshold profiles (POST-04)**, *Settings → AI profiles* (Super Admin): Desk (the Annex B values, default),
+  Call centre and Standing / Field as starting profiles; edit the limits, add, delete, make default; assign to departments
+  and positions. For an employee the position's profile wins, then the department's, then the default.
+  `GET /threshold-profiles`, `GET /threshold-profiles/options`, `POST`, `PATCH /{id}` (`department_ids` replaces the list),
+  `DELETE /{id}` (not the default); audit `threshold_profile_created/updated/deleted` (the update lists old and new limits).
+  `GET /ai/cameras` sends each seat's profile; the AI service applies it per seat and re-reads it every 5 minutes
+  (`PROFILE_REFRESH_SECONDS`) without losing a seat's still-minute count. Migration `0010`. Browser webcam mode keeps its
+  own face-based limits (a laptop camera sees no shoulders or hips).
+- **Phase 3 test on staging (16 Dec):** 35 of 35 checks pass: face status, enrolment list and permissions, liveness
+  challenge, enrol, a still photo refused, verify, HR reset; branch face rule; AI camera list closed to user tokens; webcam
+  results only with `monitoring.self`; live board (manager yes, HR no, employee only their own row); headcount; cameras,
+  zones, camera live view; view request, decline, accept with relay servers, set-up messages both ways, stop, "who viewed
+  me", employees cannot ask; audit; threshold profiles (starting values, permissions, options, edit). The AI profiles
+  screen was checked in the browser (edit, assign two departments: 4 people move from Desk to Call centre).
+  **Still to do on real devices:** face enrolment and face check-in with a real person (liveness actions).
 

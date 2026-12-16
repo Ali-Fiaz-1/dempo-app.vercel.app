@@ -56,7 +56,7 @@ python -m dempo_ai.run --camera Lahore       # only cameras whose name contains 
 ```
 
 Settings (`ai/.env` or environment): `BACKEND_URL`, `SERVICE_TOKEN` (= `AI_SERVICE_TOKEN` of the backend), and optional
-`WORKING_MOTION`, `IDLE_AFTER_MINUTES`, `INACTIVE_AFTER_MINUTES`, `ABSENT_PRESENT_RATIO`, `BAD_POSTURE_RATIO`, `HEARTBEAT_SECONDS`,
+`WORKING_MOTION`, `IDLE_AFTER_MINUTES`, `INACTIVE_AFTER_MINUTES`, `ABSENT_PRESENT_RATIO`, `BAD_POSTURE_RATIO`, `HEARTBEAT_SECONDS`, `PROFILE_REFRESH_SECONDS`,
 `MIN_PERSON_CONFIDENCE`.
 
 - It asks the backend for the cameras (`GET /ai/cameras`: address, video file, zones). Simulated cameras play a file from `samples/`

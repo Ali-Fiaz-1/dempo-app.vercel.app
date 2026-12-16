@@ -289,6 +289,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
         child: Form(
           key: _form,
           child: SingleChildScrollView(
+            padding: const EdgeInsets.only(top: 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -297,18 +298,21 @@ class _ProfileDialogState extends State<ProfileDialog> {
                   decoration: const InputDecoration(labelText: 'Name'),
                   validator: (v) => (v ?? '').trim().length < 2 ? 'At least 2 letters' : null,
                 ),
+                const SizedBox(height: 12),
                 TextFormField(controller: _description, decoration: const InputDecoration(labelText: 'Description (optional)')),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 Text('Posture: a frame is bad when one of these is over its limit', style: context.text.titleSmall),
-                Wrap(spacing: 12, children: [
+                const SizedBox(height: 14),
+                Wrap(spacing: 12, runSpacing: 12, children: [
                   _field(_neck, 'Neck forward (°)', 'Annex B: 30', _range(5, 80)),
                   _field(_torso, 'Torso lean (°)', 'Annex B: 20', _range(5, 80)),
                   _field(_tilt, 'Shoulder tilt (°)', 'Annex B: 10', _range(2, 45)),
                 ]),
                 const SizedBox(height: 16),
                 Text('Activity', style: context.text.titleSmall),
-                Wrap(spacing: 12, children: [
-                  _field(_movement, 'Movement limit', 'Shoulder widths per second', _range(0.001, 0.5)),
+                const SizedBox(height: 14),
+                Wrap(spacing: 12, runSpacing: 12, children: [
+                  _field(_movement, 'Movement limit', 'Annex B: 0.03', _range(0.001, 0.5)),
                   _field(_idle, 'Idle after (min)', 'Still minutes in a row', _range(1, 60, whole: true)),
                   _field(_inactive, 'Inactive after (min)', 'Still minutes in a row', _range(2, 240, whole: true)),
                 ]),
