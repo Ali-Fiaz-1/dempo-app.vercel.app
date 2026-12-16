@@ -43,5 +43,7 @@ class Department(UUIDPk, Timestamps, Base):
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     head_name: Mapped[str | None] = mapped_column(String(150))
     description: Mapped[str | None] = mapped_column(Text)
+    # POST-04: the AI threshold profile of this department; empty = the default profile
+    threshold_profile_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("threshold_profiles.id", ondelete="SET NULL"))
 
     branch: Mapped[Branch] = relationship(back_populates="departments")

@@ -3,7 +3,7 @@
 import logging
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Protocol
@@ -67,6 +67,20 @@ def source_of(camera: dict) -> str:
     return str(path if path.is_absolute() else settings.samples_dir / name)
 
 
+def limits_for(
+    profile: dict | None, activity: ActivityThresholds, posture: PostureThresholds,
+) -> tuple[ActivityThresholds, PostureThresholds]:
+    """A seat's limits: the service defaults, overridden by the seat employee's threshold profile when there is one."""
+    if not profile:
+        return activity, posture
+    return (
+        replace(activity, working_motion=profile["movement_limit"], idle_after_minutes=profile["idle_after_minutes"],
+                inactive_after_minutes=profile["inactive_after_minutes"]),
+        replace(posture, max_neck_deg=profile["max_neck_deg"], max_torso_lean_deg=profile["max_torso_lean_deg"],
+                max_shoulder_tilt_deg=profile["max_shoulder_tilt_deg"]),
+    )
+
+
 class CameraRunner:
     def __init__(
         self, camera: dict, detector: Detector, sink: Sink, *, clock: Clock | None = None,
@@ -90,13 +104,31 @@ class CameraRunner:
         self.stats = RunStats()
         zones = [Zone.from_api(z) for z in camera["zones"]]
         min_kp = settings.min_keypoint_confidence
-        self.seats = {
-            z.id: (z, SeatMonitor(camera["id"], z.id, thresholds=self.thresholds, settings=self.minute_settings,
-                                  min_keypoint_confidence=min_kp))
-            for z in zones if z.zone_type == "work_seat" and z.has_employee
-        }
+        self.seats: dict[str, tuple[Zone, SeatMonitor]] = {}
+        self.seat_posture: dict[str, PostureThresholds] = {}
+        for z in zones:
+            if z.zone_type == "work_seat" and z.has_employee:
+                activity, self.seat_posture[z.id] = limits_for(z.profile, self.thresholds, self.posture)
+                self.seats[z.id] = (z, SeatMonitor(camera["id"], z.id, thresholds=activity, settings=self.minute_settings,
+                                                   min_keypoint_confidence=min_kp))
         self.doors = [EntryExitCounter(z) for z in zones if z.zone_type == "entry_exit"]
         self.tracker = SimpleTracker()
+
+    def apply_profiles(self, camera: dict) -> int:
+        """New limits from the backend (POST-04) for the seats already running; their minute and still-streak state
+        is kept. Returns how many seats changed. New or removed zones need a restart of the camera."""
+        changed = 0
+        for data in camera.get("zones", []):
+            if data["id"] not in self.seats:
+                continue
+            zone, monitor = self.seats[data["id"]]
+            profile = data.get("profile")
+            if profile == zone.profile:
+                continue
+            self.seats[zone.id] = (replace(zone, profile=profile), monitor)
+            monitor.thresholds, self.seat_posture[zone.id] = limits_for(profile, self.thresholds, self.posture)
+            changed += 1
+        return changed
 
     # ------------------------------------------------------------------ one pass over the frames
 
@@ -134,7 +166,8 @@ class CameraRunner:
         events: list[PostureEvent] = []
         for zone, monitor in self.seats.values():
             person = best_in_zone(people, zone, width, height)
-            events.extend(monitor.observe(now, person, classify(person, self.posture) if person is not None else None))
+            posture = self.seat_posture[zone.id]
+            events.extend(monitor.observe(now, person, classify(person, posture) if person is not None else None))
         if self.doors:
             tracks = self.tracker.update(people, width)
             for door in self.doors:

@@ -93,3 +93,59 @@ def test_default_thresholds_are_in_the_right_places():
     runner = CameraRunner(camera([]), Script([[]]), FakeSink(), source="x.mp4")
     assert runner.posture.max_torso_lean_deg == 20 and runner.posture.max_neck_deg == 30
     assert runner.minute_settings.bad_posture_ratio == 0.6 and runner.thresholds.absent_present_ratio == 0.5
+
+
+FORWARD = {  # head about 34 degrees forward: bad under the Desk limit (30), good under 40
+    "nose": (140, 60), "left_ear": (130, 60), "right_ear": (150, 60),
+    "left_shoulder": (70, 120), "right_shoulder": (130, 120), "left_elbow": (60, 180), "right_elbow": (140, 180),
+    "left_wrist": (80, 220), "right_wrist": (120, 220), "left_hip": (75, 260), "right_hip": (125, 260),
+}
+
+
+def profile(**kw):
+    return {"name": "Test", "max_neck_deg": 30, "max_torso_lean_deg": 20, "max_shoulder_tilt_deg": 10, "movement_limit": 0.03,
+            "idle_after_minutes": 3, "inactive_after_minutes": 15, **kw}
+
+
+def seat_minutes(tmp_path, seat_profile):
+    frames = [[person(FORWARD, at=(8 if i % 2 else 0, 0), box=(60, 20, 140, 80))] for i in range(70)]
+    _, sink = run(tmp_path, camera([{**seat(), "profile": seat_profile}]), frames, 70)
+    return [e for e in sink.events if e.kind == "minute"]
+
+
+def test_changing_the_profile_changes_the_result_on_the_same_clip(tmp_path):
+    """POST-04 acceptance test."""
+    assert seat_minutes(tmp_path, None)[0].posture == "bad"  # no profile: the service defaults (Annex B)
+    assert seat_minutes(tmp_path, profile())[0].posture == "bad"
+    assert seat_minutes(tmp_path, profile(max_neck_deg=40))[0].posture == "good"
+    assert seat_minutes(tmp_path, profile(movement_limit=0.5))[0].activity == "working"  # one still minute is not Idle yet
+    assert seat_minutes(tmp_path, profile(movement_limit=0.5, idle_after_minutes=1, inactive_after_minutes=2))[0].activity == "idle"
+
+
+def test_new_profiles_apply_to_running_seats_and_keep_their_state():
+    runner = CameraRunner(camera([{**seat(), "profile": profile()}]), Script([[]]), FakeSink(), source="x.mp4")
+    zone, monitor = runner.seats["seat1"]
+    monitor._still = 7
+    assert runner.apply_profiles(camera([{**seat(), "profile": profile()}])) == 0  # nothing changed
+    assert runner.apply_profiles(camera([{**seat(), "profile": profile(max_neck_deg=45, movement_limit=0.08)}])) == 1
+    assert runner.seat_posture["seat1"].max_neck_deg == 45 and monitor.thresholds.working_motion == 0.08
+    assert runner.seats["seat1"][1] is monitor and monitor._still == 7
+
+
+def test_the_service_refreshes_profiles_from_the_backend():
+    from dempo_ai.run import refresh_profiles
+
+    runner = CameraRunner(camera([{**seat(), "profile": profile()}]), Script([[]]), FakeSink(), source="x.mp4")
+
+    class Backend:
+        def __init__(self, answer):
+            self.answer = answer
+
+        def cameras(self):
+            if isinstance(self.answer, Exception):
+                raise self.answer
+            return self.answer
+
+    assert refresh_profiles(Backend([camera([{**seat(), "profile": profile(max_torso_lean_deg=30)}])]), {"cam1": runner}) == 1
+    assert runner.seat_posture["seat1"].max_torso_lean_deg == 30
+    assert refresh_profiles(Backend(ConnectionError("backend away")), {"cam1": runner}) == 0  # never crashes the service

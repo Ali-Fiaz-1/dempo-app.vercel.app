@@ -9,9 +9,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
+import 'profiles_tab.dart';
 import 'settings_api.dart';
 
-/// Settings centre (Part 2.6): setup checklist, company profile, branding, score weights (D5) and data & privacy (NFR-05, AUTH-11).
+/// Settings centre (Part 2.6): setup checklist, company profile, branding, score weights (D5), AI threshold profiles
+/// (POST-04, Part 3.5) and data & privacy (NFR-05, AUTH-11).
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -61,7 +63,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final s = _settings;
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -72,7 +74,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
-              tabs: [Tab(text: 'Setup'), Tab(text: 'Company'), Tab(text: 'Branding'), Tab(text: 'Score weights'), Tab(text: 'Data & privacy')],
+              tabs: [Tab(text: 'Setup'), Tab(text: 'Company'), Tab(text: 'Branding'), Tab(text: 'Score weights'), Tab(text: 'AI profiles'), Tab(text: 'Data & privacy')],
             ),
             const SizedBox(height: 16),
             Expanded(
@@ -86,6 +88,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             _CompanyTab(settings: s, onSave: _save),
                             _BrandingTab(settings: s, onSave: _save),
                             _WeightsTab(settings: s, onSave: _save),
+                            const ProfilesTab(),
                             _PrivacyTab(settings: s, onSave: _save),
                           ],
                         ),

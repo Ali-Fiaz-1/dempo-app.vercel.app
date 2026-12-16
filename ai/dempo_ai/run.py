@@ -32,11 +32,14 @@ class LockedDetector:
             return self._detector.detect(image)
 
 
-def run_camera(camera: dict, detector, sink: BackendSink, args, stop: threading.Event) -> None:
+def run_camera(camera: dict, detector, sink: BackendSink, args, stop: threading.Event, runners: dict | None = None) -> None:
     clock = Clock(fast=args.fast, minutes=args.minutes)
     max_frames = int(args.minutes * 60 / camera["frame_interval_seconds"]) if args.fast else None
+    runners = runners if runners is not None else {}
     while not stop.is_set():
-        runner = CameraRunner(camera, detector, sink, clock=clock, stop=stop.is_set)
+        latest = runners.get(camera["id"])
+        runner = CameraRunner(latest.camera if latest else camera, detector, sink, clock=clock, stop=stop.is_set)
+        runners[camera["id"]] = runner
         try:
             stats = runner.run(max_frames=max_frames)
             log.info("%s: %s frames, %s events, %s door counts", camera["name"], stats.frames, stats.events, stats.counts)
@@ -47,6 +50,23 @@ def run_camera(camera: dict, detector, sink: BackendSink, args, stop: threading.
         if args.fast:
             return
         # a simulated video file loops, so reaching here means we were stopped
+
+
+def refresh_profiles(sink: BackendSink, runners: dict) -> int:
+    """Gives the running cameras their seats' latest threshold profiles (POST-04). Returns the number of seats changed."""
+    try:
+        cameras = {c["id"]: c for c in sink.cameras()}
+    except Exception as error:  # the backend may be briefly away; try again next time
+        log.warning("Could not refresh threshold profiles: %s", error)
+        return 0
+    changed = 0
+    for camera_id, runner in list(runners.items()):
+        if camera_id in cameras:
+            runner.camera = cameras[camera_id]
+            changed += runner.apply_profiles(cameras[camera_id])
+    if changed:
+        log.info("Threshold profiles changed for %s seat(s)", changed)
+    return changed
 
 
 def main() -> None:
@@ -67,13 +87,21 @@ def main() -> None:
 
     detector = LockedDetector(PoseEstimator(args.model))
     stop = threading.Event()
-    threads = [threading.Thread(target=run_camera, args=(c, detector, sink, args, stop), name=c["name"], daemon=True) for c in cameras]
+    runners: dict = {}
+    threads = [
+        threading.Thread(target=run_camera, args=(c, detector, sink, args, stop, runners), name=c["name"], daemon=True)
+        for c in cameras
+    ]
     for thread in threads:
         thread.start()
     log.info("Running %s camera(s): %s", len(cameras), ", ".join(c["name"] for c in cameras))
+    next_refresh = time.monotonic() + settings.profile_refresh_seconds
     try:
         while any(t.is_alive() for t in threads):
             time.sleep(1)
+            if time.monotonic() >= next_refresh:
+                refresh_profiles(sink, runners)
+                next_refresh = time.monotonic() + settings.profile_refresh_seconds
     except KeyboardInterrupt:
         log.info("Stopping...")
         stop.set()

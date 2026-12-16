@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     inactive_after_minutes: int = 15
     bad_posture_ratio: float = 0.6
     heartbeat_seconds: float = 30.0
+    # How often the running service asks the backend for changed threshold profiles (POST-04).
+    profile_refresh_seconds: float = 300.0
     samples_dir: Path = AI_ROOT / "samples"
     output_dir: Path = AI_ROOT / "output"
 

@@ -46,12 +46,25 @@ class WebcamBatch(BaseModel):
     events: list[WebcamEvent] = Field(min_length=1, max_length=120)
 
 
+class AiProfile(BaseModel):
+    """The seat employee's AI threshold profile (POST-04)."""
+
+    name: str
+    max_neck_deg: float
+    max_torso_lean_deg: float
+    max_shoulder_tilt_deg: float
+    movement_limit: float
+    idle_after_minutes: int
+    inactive_after_minutes: int
+
+
 class AiZone(BaseModel):
     id: uuid.UUID
     name: str
     zone_type: Literal["work_seat", "entry_exit", "restricted"]
     polygon: list[list[float]]
     has_employee: bool
+    profile: AiProfile | None = None  # seats with an employee only
 
 
 class AiCamera(BaseModel):

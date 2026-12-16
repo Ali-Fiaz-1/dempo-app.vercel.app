@@ -17,12 +17,14 @@ class Zone:
     zone_type: str  # work_seat | entry_exit | restricted
     polygon: list[tuple[float, float]]
     has_employee: bool = False
+    profile: dict | None = None  # the seat employee's threshold profile (POST-04), from the backend
 
     @classmethod
     def from_api(cls, data: dict) -> "Zone":
         return cls(
             id=data["id"], name=data["name"], zone_type=data["zone_type"],
             polygon=[(float(x), float(y)) for x, y in data["polygon"]], has_employee=bool(data.get("has_employee")),
+            profile=data.get("profile"),
         )
 
 
