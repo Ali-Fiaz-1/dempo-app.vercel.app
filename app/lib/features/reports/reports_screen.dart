@@ -1,0 +1,169 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api_client.dart';
+import '../../core/models.dart';
+import '../../core/permissions.dart';
+import '../../core/theme.dart';
+import '../../shared/save_file_stub.dart' if (dart.library.js_interop) '../../shared/save_file.dart';
+import '../../shared/widgets.dart';
+import '../auth/auth_controller.dart';
+import '../branches/branches_api.dart';
+import 'reports_api.dart';
+
+final _branchesProvider = FutureProvider.autoDispose<List<Branch>>((ref) => ref.watch(branchesApiProvider).list());
+
+/// Part 4.3: the reports hub (REPT-01 to REPT-05). Each report has filters and exports to PDF, Excel and CSV.
+class ReportsScreen extends ConsumerStatefulWidget {
+  const ReportsScreen({super.key});
+
+  @override
+  ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
+}
+
+class _ReportsScreenState extends ConsumerState<ReportsScreen> {
+  static const _shownRows = 200;
+  String _key = 'performance';
+  late DateTimeRange _range = DateTimeRange(start: DateTime.now().subtract(const Duration(days: 29)), end: DateTime.now());
+  String? _branchId;
+  String? _exporting;
+  late Future<ReportData> _future = _load();
+
+  ReportFilter get _filter => ReportFilter(range: _range, branchId: _branchId);
+
+  Future<ReportData> _load() => ref.read(reportsApiProvider).load(_key, _filter);
+
+  void _reload() {
+    setState(() {
+      _future = _load();
+    });
+  }
+
+  Future<void> _pickRange() async {
+    final picked = await showDateRangePicker(context: context, firstDate: DateTime(2025), lastDate: DateTime.now(), initialDateRange: _range);
+    if (picked == null) return;
+    if (picked.duration.inDays > 92) {
+      if (mounted) showMessage(context, 'Choose a range of at most 3 months.', error: true);
+      return;
+    }
+    _range = picked;
+    _reload();
+  }
+
+  Future<void> _export(String format) async {
+    setState(() => _exporting = format);
+    try {
+      final bytes = await ref.read(reportsApiProvider).export(_key, _filter, format);
+      final ext = format;
+      final mime = switch (format) {
+        'pdf' => 'application/pdf',
+        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        _ => 'text/csv',
+      };
+      saveFile('dempo-${_key.replaceAll('_', '-')}-${DateFormat('yyyy-MM-dd').format(DateTime.now())}.$ext', bytes, mime: mime);
+    } catch (e) {
+      if (mounted) showMessage(context, friendlyError(e), error: true);
+    } finally {
+      if (mounted) setState(() => _exporting = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final me = ref.watch(currentUserProvider);
+    final colors = context.colors;
+    final branches = me.can(Perm.reportsView) ? (ref.watch(_branchesProvider).value ?? const <Branch>[]) : const <Branch>[];
+    final fmt = DateFormat('d MMM yyyy');
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        const PageHeader(title: 'Reports', subtitle: 'Performance, employees, attendance, tasks and posture, as PDF, Excel or CSV'),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final e in reportKinds.entries)
+            ChoiceChip(
+              label: Text(e.value),
+              selected: _key == e.key,
+              onSelected: (_) {
+                _key = e.key;
+                _reload();
+              },
+            ),
+        ]),
+        const SizedBox(height: 6),
+        Text(reportBlurbs[_key]!, style: TextStyle(color: colors.textMuted, fontSize: 12)),
+        const SizedBox(height: 12),
+        Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.date_range_outlined, size: 16),
+            label: Text('${fmt.format(_range.start)} – ${fmt.format(_range.end)}'),
+            onPressed: _pickRange,
+          ),
+          if (branches.length > 1)
+            SizedBox(
+              width: 200,
+              child: DropdownButtonFormField<String?>(
+                initialValue: _branchId,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Branch', isDense: true),
+                items: [
+                  const DropdownMenuItem<String?>(value: null, child: Text('All branches')),
+                  for (final b in branches) DropdownMenuItem<String?>(value: b.id, child: Text(b.name)),
+                ],
+                onChanged: (v) {
+                  _branchId = v;
+                  _reload();
+                },
+              ),
+            ),
+          const SizedBox(width: 8),
+          for (final f in const [('pdf', 'PDF', Icons.picture_as_pdf_outlined), ('xlsx', 'Excel', Icons.table_chart_outlined), ('csv', 'CSV', Icons.description_outlined)])
+            FilledButton.tonalIcon(
+              icon: _exporting == f.$1 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(f.$3, size: 16),
+              label: Text(f.$2),
+              onPressed: _exporting == null ? () => _export(f.$1) : null,
+            ),
+        ]),
+        const SizedBox(height: 16),
+        FutureBuilder<ReportData>(
+          future: _future,
+          builder: (context, snap) {
+            if (snap.hasError) return ErrorView(message: friendlyError(snap.error!), onRetry: _reload);
+            if (!snap.hasData) return const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()));
+            final r = snap.data!;
+            final shown = r.rows.take(_shownRows).toList();
+            return SectionCard(
+              title: r.title,
+              subtitle: r.subtitle,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (r.summary.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(r.summary)),
+                if (r.rows.isEmpty)
+                  const EmptyView(message: 'No data for these filters.', icon: Icons.table_rows_outlined)
+                else
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: DataTable(
+                      columnSpacing: 22,
+                      headingRowHeight: 40,
+                      dataRowMinHeight: 36,
+                      dataRowMaxHeight: 44,
+                      columns: [for (final c in r.columns) DataColumn(label: Text(c, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)))],
+                      rows: [
+                        for (final row in shown) DataRow(cells: [for (final c in row) DataCell(Text(c, style: const TextStyle(fontSize: 12)))]),
+                      ],
+                    ),
+                  ),
+                if (r.rows.length > _shownRows)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Text('Showing the first $_shownRows of ${r.rows.length} rows. The exported file has all of them.', style: TextStyle(color: colors.textMuted, fontSize: 12)),
+                  ),
+              ]),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}

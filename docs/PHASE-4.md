@@ -85,3 +85,47 @@ the actual sending of e-mail (needs SMTP details). Critical e-mails are written 
 
 Code: `backend/app/services/alerts.py`, `backend/app/api/routes/alerts.py`, `backend/app/models/alert.py` (migration 0012),
 `app/lib/features/alerts/`, tests `backend/tests/test_alerts.py`, `app/test/alerts_test.dart`, `ai/tests/test_runner.py`.
+
+## Part 4.3 – Reports, AI suggestions and webhooks (done 17 Dec 2026)
+
+Requirements: REPT-01 to REPT-05, AGNT-01 to AGNT-03 and AGNT-05; AGNT-04 only as the template summary (see below).
+
+**Reports hub** (`/reports`, nav "Reports"). Seven reports, each with a date range (up to 3 months) and a branch filter, shown as a
+table and exported to PDF, Excel or CSV from the same data, so the exported totals match the screen. Branch managers see their
+branch, HR and Super Admin everyone, an employee only themselves. Every export is audit-logged.
+
+| Report | Rows |
+|---|---|
+| Performance | one per employee: days scored, average, band, the 4 parts, lowest and highest day, 7-day trend and expected score |
+| Employee | one per employee: days present, late and absent days, average score, tasks due and done |
+| Attendance | every attendance record (times, status, late, early exit, present and break minutes, source) |
+| Tasks | tasks due in the period with status, on time and overdue |
+| Posture | per employee: minutes seen, good / bad / uncertain share, working, idle and absent minutes |
+| Posture log (REPT-05) | the event log, newest 5000, with camera and reasons |
+| Branches (REPT-02) | branch comparison: employees, average, top and lowest employee |
+
+Rankings (REPT-03) and trends (REPT-01) stay on the Scores screen from 4.1.
+
+**AI suggestions** (`/suggestions`). The 11 rules of Annex B.4 run on demand ("Check now") and by `POST /suggestions/run` (the
+nightly run comes with the scheduler in 4.4). Each suggestion has a priority, the evidence (numbers and dates) and the recommended
+action. One suggestion per rule, subject and ISO week. A manager can mark it Accepted, Dismissed or Done with a note; every change is
+kept in its history and in the audit log. Managers see their branch only.
+
+**Prediction (AGNT-03).** Linear trend of the last 14 scored days (at least 7). Expected score 7 working days after the last day;
+Improving when the trend gains 2 points or more over 7 days, Declining when it loses 2 or more, otherwise Stable. An employee sees
+their own on the dashboard; the Performance report shows it for everyone.
+
+**Summary (AGNT-04).** The Performance and Branch reports show a summary of at most 150 words written from a template from the
+aggregated numbers. Calling a language-model API is not built: no key exists yet. The template is the fallback the requirement asks
+for, so the key can be added later without changing the screens.
+
+**Webhooks** (Settings > Webhooks, Super Admin). When an alert or an AI suggestion is created, DEMPO sends a JSON call to each
+active webhook that listens to it. The call is signed (`X-DEMPO-Signature: sha256=<HMAC of the body>`, secret shown once when the
+webhook is added). Only https addresses that point to public servers are accepted (checked again on every call), a failing receiver
+never blocks an alert, and the last result is shown. A test call can be sent from the screen.
+
+Not measured yet: REPT-02's "500 employees, one month, within 30 seconds". It will be measured on the final server (4.4) with
+generated data.
+
+Code: `backend/app/services/reports.py`, `export.py`, `agent.py`, `webhooks.py`; routes `reports.py` and `suggestions.py`; migration
+0013; `app/lib/features/reports/`, `app/lib/features/suggestions/`; tests `backend/tests/test_reports.py`, `app/test/reports_test.dart`.

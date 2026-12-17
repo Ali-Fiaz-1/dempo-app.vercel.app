@@ -36,6 +36,7 @@ from app.services import attendance_service as att
 from app.services import company_settings as company
 from app.services import email as mail
 from app.services import notifications as notes
+from app.services import webhooks
 
 KINDS = {
     "inactivity": "Inactivity",
@@ -128,6 +129,11 @@ def raise_alert(
     if severity == "critical" and company.get(db).alert_email_critical:
         for user in people.values():
             mail.send_email(user.email, f"[DEMPO critical] {title}", f"{title}\n\n{body or ''}\n\nOpen DEMPO > Alerts to acknowledge it.")
+    webhooks.emit(db, "alert", {
+        "id": str(alert.id), "kind": kind, "severity": severity, "title": title, "body": body,
+        "employee": employee.full_name if employee else None, "branch_id": str(alert.branch_id) if alert.branch_id else None,
+        "triggered_at": now.isoformat() + "Z",
+    })
     return alert
 
 

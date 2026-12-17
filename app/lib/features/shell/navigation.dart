@@ -211,6 +211,15 @@ const navSections = [
       description: 'Alert history with filters and acknowledgement.',
     ),
     NavItem(
+      label: 'AI suggestions',
+      path: '/suggestions',
+      icon: Icons.auto_awesome_outlined,
+      selectedIcon: Icons.auto_awesome_rounded,
+      permissions: [Perm.aiView],
+      keywords: ['advice', 'prediction', 'recommendation', 'agent', 'rules'],
+      description: 'Rule-based suggestions with evidence; accept, dismiss or finish them.',
+    ),
+    NavItem(
       label: 'Scores',
       path: '/scores',
       icon: Icons.leaderboard_outlined,
@@ -226,8 +235,7 @@ const navSections = [
       selectedIcon: Icons.insert_chart_rounded,
       permissions: Perm.anyReports,
       keywords: ['export', 'pdf', 'excel', 'csv'],
-      comingIn: 'Part 4.3',
-      description: 'The five reports, as PDF, Excel and CSV.',
+      description: 'Performance, employee, attendance, task and posture reports, as PDF, Excel and CSV.',
     ),
   ]),
   NavSection('Admin', [

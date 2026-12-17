@@ -11,6 +11,7 @@ import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../alerts/alerts_screen.dart';
+import '../suggestions/suggestions_screen.dart';
 import '../scores/scores_widgets.dart';
 import 'dashboard_sections.dart';
 
@@ -135,6 +136,7 @@ class _EmployeeDashboard extends StatelessWidget {
           const MyDaySection(),
           if (me.can(Perm.scoresSelf)) ...[const SizedBox(height: 20), MyScoreCard(onOpen: () => context.go('/scores'))],
           if (me.can(Perm.alertsSelf)) ...[const SizedBox(height: 20), OpenAlertsCard(onOpen: () => context.go('/alerts'))],
+          if (me.can(Perm.aiSelf)) ...[const SizedBox(height: 20), const PredictionCard()],
         ],
       );
 }

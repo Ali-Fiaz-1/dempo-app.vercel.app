@@ -24,6 +24,8 @@ class Perm {
   static const scoresSelf = 'scores.self';
   static const reportsView = 'reports.view';
   static const reportsSelf = 'reports.self';
+  static const aiView = 'ai.view';
+  static const aiSelf = 'ai.self';
   static const alertsView = 'alerts.view';
   static const alertsSelf = 'alerts.self';
   static const announcementsManage = 'announcements.manage';

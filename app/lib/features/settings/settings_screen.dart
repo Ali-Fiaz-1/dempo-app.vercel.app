@@ -10,6 +10,7 @@ import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../alerts/alert_settings_tab.dart';
+import '../suggestions/webhooks_tab.dart';
 import '../scores/score_rules_tab.dart';
 import 'profiles_tab.dart';
 import 'settings_api.dart';
@@ -65,7 +66,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final s = _settings;
     return DefaultTabController(
-      length: 7,
+      length: 8,
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -76,7 +77,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
-              tabs: [Tab(text: 'Setup'), Tab(text: 'Company'), Tab(text: 'Branding'), Tab(text: 'Scoring'), Tab(text: 'AI profiles'), Tab(text: 'Alerts'), Tab(text: 'Data & privacy')],
+              tabs: [Tab(text: 'Setup'), Tab(text: 'Company'), Tab(text: 'Branding'), Tab(text: 'Scoring'), Tab(text: 'AI profiles'), Tab(text: 'Alerts'), Tab(text: 'Webhooks'), Tab(text: 'Data & privacy')],
             ),
             const SizedBox(height: 16),
             Expanded(
@@ -92,6 +93,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             const ScoreRulesTab(),
                             const ProfilesTab(),
                             AlertSettingsTab(settings: s, onSave: _save),
+                            const WebhooksTab(),
                             _PrivacyTab(settings: s, onSave: _save),
                           ],
                         ),

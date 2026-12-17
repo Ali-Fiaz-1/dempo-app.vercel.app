@@ -13,6 +13,7 @@ from app.models.organization import Branch, Department
 from app.models.posture import PostureEvent
 from app.models.score import DailyScore, ScoreRule
 from app.models.settings import CompanySettings
+from app.models.suggestion import Suggestion, Webhook
 from app.models.task import Task, TaskAttachment, TaskComment
 from app.models.threshold_profile import ThresholdProfile
 from app.models.user import RefreshToken, Role, User
@@ -23,5 +24,5 @@ __all__ = [
     "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraStatusChange", "CameraViewLog",
     "CompanySettings", "DailyScore", "Department", "Document", "Employee", "FaceChallenge", "FaceProfile", "Holiday",
     "LeavePolicy", "LeaveRequest", "Notification", "PasswordToken", "PostureEvent", "RefreshToken", "Role", "ScoreRule", "Shift",
-    "Task", "TaskAttachment", "TaskComment", "ThresholdProfile", "User", "ViewSession", "Zone", "ZoneCount",
+    "Suggestion", "Task", "TaskAttachment", "TaskComment", "ThresholdProfile", "User", "ViewSession", "Webhook", "Zone", "ZoneCount",
 ]
