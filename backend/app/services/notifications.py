@@ -17,9 +17,9 @@ from app.api.deps import has_permission
 from app.core.config import settings
 from app.core.permissions import P
 from app.models import Announcement, Employee, Notification, Task, User
+from app.services import alerts, camera_health
 from app.services import announcements as annc
 from app.services import attendance_service as att
-from app.services import camera_health
 
 
 def notify(
@@ -130,6 +130,7 @@ def sync_for_user(db: Session, user: User) -> None:
         _task_due_reminders(db, [user.employee.id])
     _sync_announcements(db, user)
     camera_health.refresh_for_user(db, user)  # camera-offline alerts reach managers while their app is open
+    alerts.evaluate_for_user(db, user)  # score drop, late and overwork alerts (ALRT-04)
     db.flush()
 
 

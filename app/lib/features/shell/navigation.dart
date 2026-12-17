@@ -202,6 +202,15 @@ const navSections = [
   ]),
   NavSection('Insights', [
     NavItem(
+      label: 'Alerts',
+      path: '/alerts',
+      icon: Icons.notification_important_outlined,
+      selectedIcon: Icons.notification_important_rounded,
+      permissions: Perm.anyAlerts,
+      keywords: ['inactivity', 'posture', 'score drop', 'restricted', 'acknowledge', 'history'],
+      description: 'Alert history with filters and acknowledgement.',
+    ),
+    NavItem(
       label: 'Scores',
       path: '/scores',
       icon: Icons.leaderboard_outlined,

@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
+import '../alerts/alerts_screen.dart';
 import '../scores/scores_widgets.dart';
 import 'dashboard_sections.dart';
 
@@ -89,6 +90,7 @@ class _ManagerDashboard extends StatelessWidget {
         _ResponsiveGrid(minTileWidth: 240, children: cards),
         if (me.can(Perm.attendanceManage)) ...[const SizedBox(height: 20), const TodaySection()],
         if (me.can(Perm.scoresView)) ...[const SizedBox(height: 20), TeamScoreCard(onOpen: () => context.go('/scores'))],
+        if (me.can(Perm.alertsView)) ...[const SizedBox(height: 20), OpenAlertsCard(onOpen: () => context.go('/alerts'))],
         const SizedBox(height: 20),
         _ResponsiveGrid(
           minTileWidth: 360,
@@ -132,6 +134,7 @@ class _EmployeeDashboard extends StatelessWidget {
         children: [
           const MyDaySection(),
           if (me.can(Perm.scoresSelf)) ...[const SizedBox(height: 20), MyScoreCard(onOpen: () => context.go('/scores'))],
+          if (me.can(Perm.alertsSelf)) ...[const SizedBox(height: 20), OpenAlertsCard(onOpen: () => context.go('/alerts'))],
         ],
       );
 }

@@ -38,5 +38,6 @@ class Perm {
   static const anyAnnouncements = [announcementsView, announcementsManage];
   static const anyCameras = [camerasView, camerasManage];
   static const anyScores = [scoresView, scoresSelf];
+  static const anyAlerts = [alertsView, alertsSelf];
   static const anyReports = [reportsView, reportsSelf];
 }

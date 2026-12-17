@@ -27,6 +27,7 @@ import '../features/audit/audit_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/tasks/tasks_screen.dart';
 import '../features/shell/app_shell.dart';
+import '../features/alerts/alerts_screen.dart';
 import '../features/scores/scores_screen.dart';
 import '../features/shell/coming_soon_screen.dart';
 import '../features/shell/navigation.dart';
@@ -97,6 +98,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/users', pageBuilder: (_, _) => page(const UsersScreen())),
           GoRoute(path: '/settings', pageBuilder: (_, _) => page(const SettingsScreen())),
           GoRoute(path: '/scores', pageBuilder: (_, _) => page(const ScoresScreen())),
+          GoRoute(path: '/alerts', pageBuilder: (_, _) => page(const AlertsScreen())),
           GoRoute(
             path: '/employees',
             pageBuilder: (_, state) => page(EmployeesScreen(initialSearch: state.uri.queryParameters['q'])),

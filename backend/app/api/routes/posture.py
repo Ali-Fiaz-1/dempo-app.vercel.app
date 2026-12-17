@@ -22,8 +22,8 @@ from app.core.timeutil import utcnow
 from app.models import Camera, Employee, PostureEvent, ThresholdProfile, User, Zone
 from app.schemas.common import Page
 from app.schemas.posture import AiCamera, AiProfile, AiZone, IngestResult, PostureEventBatch, PostureEventOut, WebcamBatch
+from app.services import alerts, camera_health
 from app.services import attendance_service as att
-from app.services import camera_health
 from app.services import threshold_profiles as tp
 
 router = APIRouter(tags=["Posture events"])
@@ -43,6 +43,7 @@ def ingest(body: PostureEventBatch, db: DbSession) -> IngestResult:
     stored = no_consent = unknown = 0
     now = utcnow()
     detections: list[tuple] = []  # (time, employee, present) for automatic attendance
+    latest: dict[uuid.UUID, datetime] = {}  # newest per-minute result per employee, for the alert rules
     for event in body.events:
         if event.camera_id not in cameras:
             cameras[event.camera_id] = db.get(Camera, event.camera_id)
@@ -70,10 +71,13 @@ def ingest(body: PostureEventBatch, db: DbSession) -> IngestResult:
         camera_health.frames_seen(camera, captured)  # the camera just proved it is working
         if employee is not None:
             detections.append((captured, employee, event.activity != "absent"))
+            if event.kind == "minute" and captured > latest.get(employee.id, datetime.min):
+                latest[employee.id] = captured
     cache: dict = {}
     for captured, employee, present in sorted(detections, key=lambda d: d[0]):
         att.register_detection(db, employee, captured, present, cache)
     camera_health.refresh_all(db, [c for c in cameras.values() if c is not None])
+    alerts.check_posture(db, latest)
     db.commit()
     first = next(iter(cameras.values()), None)
     return IngestResult(stored=stored, skipped_no_consent=no_consent, skipped_unknown=unknown, camera_status=first.status if first else "unknown")

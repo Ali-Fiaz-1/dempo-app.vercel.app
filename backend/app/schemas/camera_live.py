@@ -53,6 +53,17 @@ class ZoneCountResult(BaseModel):
     skipped: int  # unknown camera, or the zone is not an Entry/Exit zone of that camera
 
 
+class ZoneAlertIn(BaseModel):
+    camera_id: uuid.UUID
+    zone_id: uuid.UUID  # a Restricted zone of this camera
+    people: int = Field(ge=1, le=1000)
+    captured_at: datetime | None = None
+
+
+class ZoneAlertResult(BaseModel):
+    raised: bool  # false when it was a repeat inside the repeat limit (ALRT-10) or the zone is not a restricted zone
+
+
 class ZoneHeadcount(BaseModel):
     zone_id: uuid.UUID
     zone_name: str

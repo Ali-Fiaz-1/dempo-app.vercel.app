@@ -46,7 +46,13 @@ class NotificationsApi {
 
   final ApiClient _api;
 
-  Future<int> unreadCount() async => ((await _api.get('/notifications/unread-count')) as Map<String, dynamic>)['total'] as int;
+  /// Unread totals for the bell: everything, and the alerts among them.
+  Future<({int total, int alerts})> unread() async {
+    final data = await _api.get('/notifications/unread-count') as Map<String, dynamic>;
+    return (total: data['total'] as int, alerts: data['alerts'] as int);
+  }
+
+  Future<int> unreadCount() async => (await unread()).total;
 
   Future<List<AppNotification>> latest({int pageSize = 8, String tab = 'all'}) async {
     final data = await _api.get('/notifications', query: {'page_size': pageSize, 'tab': tab}) as Map<String, dynamic>;

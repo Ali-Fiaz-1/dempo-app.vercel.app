@@ -55,6 +55,30 @@ def best_in_zone(people: list[PersonPose], zone: Zone, width: int, height: int) 
     return max(inside, key=lambda p: p.confidence) if inside else None
 
 
+class RestrictedZoneWatcher:
+    """ALRT-06: tells when somebody stays inside a Restricted zone for a few frames in a row.
+
+    One short walk past the edge of the zone is not an alert; `frames` frames in a row are. After an alert the zone is quiet
+    for `cooldown` seconds of video time.
+    """
+
+    def __init__(self, zone: Zone, frames: int = 3, cooldown: float = 60.0):
+        self.zone, self.frames, self.cooldown = zone, frames, cooldown
+        self._streak = 0
+        self._last_alert: float | None = None
+
+    def update(self, people: list[PersonPose], width: int, height: int, at: float) -> int:
+        """Returns how many people are inside when an alert is due, otherwise 0."""
+        inside = len(people_in_zone(people, self.zone, width, height))
+        self._streak = self._streak + 1 if inside else 0
+        if self._streak < self.frames:
+            return 0
+        if self._last_alert is not None and at - self._last_alert < self.cooldown:
+            return 0
+        self._last_alert = at
+        return inside
+
+
 @dataclass
 class _Pass:
     start_y: float

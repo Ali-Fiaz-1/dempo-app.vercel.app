@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
+import '../alerts/browser_alert_stub.dart' if (dart.library.js_interop) '../alerts/browser_alert_web.dart';
 import 'notifications_api.dart';
 
 /// Bell in the top bar. Polls the unread counter every 10 s (ALRT-09: in-app alerts within 10 s)
@@ -22,6 +23,7 @@ class NotificationBell extends ConsumerStatefulWidget {
 class _NotificationBellState extends ConsumerState<NotificationBell> {
   Timer? _timer;
   int _unread = 0;
+  int? _unreadAlerts;
   final _menu = MenuController();
 
   @override
@@ -39,8 +41,19 @@ class _NotificationBellState extends ConsumerState<NotificationBell> {
 
   Future<void> _poll() async {
     try {
-      final count = await ref.read(notificationsApiProvider).unreadCount();
-      if (mounted && count != _unread) setState(() => _unread = count);
+      final api = ref.read(notificationsApiProvider);
+      final counts = await api.unread();
+      if (!mounted) return;
+      if (counts.total != _unread) setState(() => _unread = counts.total);
+      // ALRT-08: a pop-up for a new alert while the app is open (only for people who allowed browser notifications).
+      final previous = _unreadAlerts;
+      _unreadAlerts = counts.alerts;
+      if (previous != null && counts.alerts > previous && browserAlertPermission() == 'granted') {
+        final fresh = await api.latest(pageSize: counts.alerts - previous, tab: 'alerts');
+        for (final n in fresh.where((n) => n.unread)) {
+          showBrowserAlert(n.title, n.body ?? 'Open DEMPO to see it.');
+        }
+      }
     } catch (_) {
       // A missed poll is fine; the next one tries again.
     }

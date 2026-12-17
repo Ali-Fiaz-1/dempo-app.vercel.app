@@ -24,8 +24,8 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.security import decrypt_value, encrypt_value
 from app.core.timeutil import utcnow
-from app.models import Employee, FaceChallenge, FaceProfile, Role, User
-from app.services import audit, notifications
+from app.models import Employee, FaceChallenge, FaceProfile, User
+from app.services import audit
 
 DIMENSIONS = 128
 MIN_FRAMES, MAX_FRAMES = 3, 10
@@ -147,16 +147,13 @@ def reset(db: Session, employee: Employee, actor: User, request=None) -> None:
 
 
 def _alert(db: Session, employee: Employee, *, kind: str, title: str, body: str | None = None) -> None:
-    """Tell the branch manager and everyone with the Super Admin or HR role."""
-    recipients: set[uuid.UUID] = set()
-    if employee.branch and employee.branch.manager_id:
-        recipients.add(employee.branch.manager_id)
-    staff = select(User.id).join(Role, Role.id == User.role_id).where(Role.key.in_(["super_admin", "hr_manager"]), User.is_active.is_(True))
-    recipients.update(db.scalars(staff))
-    bucket = utcnow().strftime("%Y%m%d%H%M")
-    for user_id in recipients:
-        notifications.notify(db, user_id, kind=kind, title=title, body=body, category="alert", severity="warning", link="/employees",
-                             entity="employee", entity_id=employee.id, dedupe_key=f"{kind}:{employee.id}:{bucket}")
+    """Tell the branch manager, the Super Admin and HR."""
+    from app.services import alerts
+
+    alerts.raise_alert(
+        db, kind=kind, severity="high", employee=employee, title=title, body=body, link="/employees",
+        recipients=alerts.branch_managers(db, employee.branch_id) + alerts.admins(db) + alerts.hr_staff(db),
+    )
 
 
 def verify(

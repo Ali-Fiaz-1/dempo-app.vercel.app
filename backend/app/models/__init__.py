@@ -1,5 +1,6 @@
 """Import every model here so Alembic and create_all can see them."""
 
+from app.models.alert import Alert
 from app.models.attendance import Attendance, Holiday, LeavePolicy, LeaveRequest, Shift
 from app.models.audit import AuditLog
 from app.models.auth_token import PasswordToken
@@ -18,6 +19,7 @@ from app.models.user import RefreshToken, Role, User
 from app.models.view_session import ViewSession
 
 __all__ = [
+    "Alert",
     "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraStatusChange", "CameraViewLog",
     "CompanySettings", "DailyScore", "Department", "Document", "Employee", "FaceChallenge", "FaceProfile", "Holiday",
     "LeavePolicy", "LeaveRequest", "Notification", "PasswordToken", "PostureEvent", "RefreshToken", "Role", "ScoreRule", "Shift",

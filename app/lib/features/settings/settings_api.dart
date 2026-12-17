@@ -17,6 +17,12 @@ class CompanySettings {
         wActive = j['weight_active'] as int,
         wPosture = j['weight_posture'] as int,
         wTasks = j['weight_tasks'] as int,
+        alertInactivityMinutes = j['alert_inactivity_minutes'] as int,
+        alertBadPostureMinutes = j['alert_bad_posture_minutes'] as int,
+        alertScoreDropPoints = j['alert_score_drop_points'] as int,
+        alertRepeatMinutes = j['alert_repeat_minutes'] as int,
+        alertOverworkMinutes = j['alert_overwork_minutes'] as int,
+        alertEmailCritical = j['alert_email_critical'] as bool,
         retentionDays = j['data_retention_days'] as int,
         noticeText = j['monitoring_notice_text'] as String?,
         defaultNotice = j['default_monitoring_notice'] as String? ?? '',
@@ -34,6 +40,12 @@ class CompanySettings {
   final int wActive;
   final int wPosture;
   final int wTasks;
+  final int alertInactivityMinutes;
+  final int alertBadPostureMinutes;
+  final int alertScoreDropPoints;
+  final int alertRepeatMinutes;
+  final int alertOverworkMinutes;
+  final bool alertEmailCritical;
   final int retentionDays;
   final String? noticeText;
   final String defaultNotice;

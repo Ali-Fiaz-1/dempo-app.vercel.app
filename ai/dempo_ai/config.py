@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     inactive_after_minutes: int = 15
     bad_posture_ratio: float = 0.6
     heartbeat_seconds: float = 30.0
+    restricted_frames: int = 3  # a person must be inside a restricted zone for this many frames in a row (ALRT-06)
+    restricted_cooldown_seconds: float = 60.0  # at most one alert per zone this often; the backend also limits repeats
     # How often the running service asks the backend for changed threshold profiles (POST-04).
     profile_refresh_seconds: float = 300.0
     samples_dir: Path = AI_ROOT / "samples"

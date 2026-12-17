@@ -51,3 +51,37 @@ Changing the weights in the old weights form also makes a rule from today.
 | `backend/tests/test_scores.py` | 12 tests, including the hand check of a breakdown |
 
 Scores are computed when someone asks for them and then stored, so no background job is needed on Vercel.
+
+## Part 4.2 – Alerts (done 17 Dec 2026)
+
+Requirements: ALRT-01 to ALRT-10 (ALRT-08 partly, see below).
+
+| Alert | Severity | Fires when | Told |
+|---|---|---|---|
+| Inactivity | Critical | state Inactive (no movement 15 min, setting) | the employee, the branch manager (also e-mailed) |
+| Bad posture | Medium | Bad posture 10 minutes in a row (setting) | the employee, with advice |
+| Score drop | High | live score 15 points or more below the 7-working-day average, at mid-shift and at shift end | the branch manager |
+| Camera offline | Medium | no frames for 2 minutes (3.4) | Super Admin, branch manager |
+| Restricted zone | High | a person stays 3 frames in a row inside a restricted zone (AI service) | branch manager, Super Admin |
+| Late arrival | Low | checked in after the grace period | branch manager |
+| Face mismatch | High | a face check-in did not match (3.1) | branch manager, Super Admin, HR |
+| Overwork | Medium | still at the seat 60 minutes after the shift ends | the employee, the branch manager |
+
+- **One alert per trigger (ALRT-10):** the same type for the same employee (or the same camera or zone) is not raised again
+  within the repeat limit (30 min). Score drop, late and overwork also use one alert per day and point.
+- **Delivery (ALRT-01):** every alert is saved first, then appears in each recipient's notification centre. The app polls
+  the counter every 10 s, so it reaches an open app within 10 s. A pop-up is shown by the browser when the user allowed
+  browser notifications (Alerts page, "Turn on").
+- **History (ALRT-07):** Alerts page, filters for type, severity, date, employee and open/acknowledged. Acknowledge stores who
+  and when and is audit-logged. A Branch Manager sees their branch, HR and the Super Admin everything, an employee only
+  their own inactivity, posture and overwork alerts.
+- **Settings:** Settings > Alerts (all limits and the critical e-mail switch).
+- **When rules run:** posture rules run when the AI sends results. Score drop, late and overwork run when a manager's app
+  asks for notifications (at most once a minute) and at `POST /alerts/run` (the scheduler on the final server, Part 4.4).
+- **AI service:** `RestrictedZoneWatcher` and `POST /ai/zone-alerts` (nobody is identified).
+
+Not done yet in 4.2: real Web Push to a closed browser or an installed phone app (needs VAPID keys and a service worker) and
+the actual sending of e-mail (needs SMTP details). Critical e-mails are written to the log until SMTP is set.
+
+Code: `backend/app/services/alerts.py`, `backend/app/api/routes/alerts.py`, `backend/app/models/alert.py` (migration 0012),
+`app/lib/features/alerts/`, tests `backend/tests/test_alerts.py`, `app/test/alerts_test.dart`, `ai/tests/test_runner.py`.

@@ -9,7 +9,7 @@ SEAT = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]  # the whole frame
 
 class FakeSink:
     def __init__(self):
-        self.events, self.beats, self.counts = [], [], []
+        self.events, self.beats, self.counts, self.alerts = [], [], [], []
 
     def send_batch(self, events):
         self.events += events
@@ -18,6 +18,10 @@ class FakeSink:
     def heartbeat(self, camera_id, frames, seconds, error=None):
         self.beats.append((camera_id, frames, seconds, error))
         return 200, "ok"
+
+    def zone_alert(self, camera_id, zone_id, people):
+        self.alerts.append((zone_id, people))
+        return 200, "raised"
 
     def zone_count(self, camera_id, zone_id, entered, exited):
         self.counts.append((zone_id, entered, exited))
@@ -149,3 +153,19 @@ def test_the_service_refreshes_profiles_from_the_backend():
     assert refresh_profiles(Backend([camera([{**seat(), "profile": profile(max_torso_lean_deg=30)}])]), {"cam1": runner}) == 1
     assert runner.seat_posture["seat1"].max_torso_lean_deg == 30
     assert refresh_profiles(Backend(ConnectionError("backend away")), {"cam1": runner}) == 0  # never crashes the service
+
+
+def restricted():
+    return {"id": "rz1", "name": "Server room", "zone_type": "restricted", "polygon": SEAT, "has_employee": False}
+
+
+def test_restricted_zone_alert_needs_three_frames_in_a_row_and_is_quiet_after(tmp_path):
+    visitor = [person(box=(60, 20, 140, 80))]
+    frames = [visitor, [], visitor, visitor] + [visitor] * 20  # a one-frame walk past, a gap, then someone stays
+    stats, sink = run(tmp_path, camera([restricted()]), frames, 24)
+    assert sink.alerts == [("rz1", 1)] and stats.zone_alerts == 1  # one alert; the 60 s cooldown covers the rest of the 24 s
+
+
+def test_nobody_in_the_restricted_zone_means_no_alert(tmp_path):
+    _, sink = run(tmp_path, camera([restricted()]), [[]], 20)
+    assert sink.alerts == []

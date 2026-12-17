@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -29,6 +29,15 @@ class CompanySettings(UUIDPk, Timestamps, Base):
     weight_active: Mapped[int] = mapped_column(Integer, nullable=False, default=35)
     weight_posture: Mapped[int] = mapped_column(Integer, nullable=False, default=15)
     weight_tasks: Mapped[int] = mapped_column(Integer, nullable=False, default=25)
+
+    # Part 4.2 alert limits (Annex B.1): 15 min no movement, 10 min bad posture, 15 points below the 7-day average,
+    # the same alert not repeated within 30 min, overwork = still at the seat this long after the shift ends.
+    alert_inactivity_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=15)
+    alert_bad_posture_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
+    alert_score_drop_points: Mapped[int] = mapped_column(Integer, nullable=False, default=15)
+    alert_repeat_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
+    alert_overwork_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
+    alert_email_critical: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     # NFR-05: how long per-minute AI results are kept before they are deleted.
     data_retention_days: Mapped[int] = mapped_column(Integer, nullable=False, default=365)

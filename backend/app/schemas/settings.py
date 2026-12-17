@@ -30,6 +30,12 @@ class SettingsOut(ORMModel):
     weight_active: int
     weight_posture: int
     weight_tasks: int
+    alert_inactivity_minutes: int
+    alert_bad_posture_minutes: int
+    alert_score_drop_points: int
+    alert_repeat_minutes: int
+    alert_overwork_minutes: int
+    alert_email_critical: bool
     data_retention_days: int
     monitoring_notice_text: str | None
     default_monitoring_notice: str = ""
@@ -50,6 +56,12 @@ class SettingsUpdate(BaseModel):
     weight_active: int | None = Field(default=None, ge=0, le=100)
     weight_posture: int | None = Field(default=None, ge=0, le=100)
     weight_tasks: int | None = Field(default=None, ge=0, le=100)
+    alert_inactivity_minutes: int | None = Field(default=None, ge=1, le=240)
+    alert_bad_posture_minutes: int | None = Field(default=None, ge=1, le=240)
+    alert_score_drop_points: int | None = Field(default=None, ge=1, le=100)
+    alert_repeat_minutes: int | None = Field(default=None, ge=1, le=1440)
+    alert_overwork_minutes: int | None = Field(default=None, ge=0, le=480)
+    alert_email_critical: bool | None = None
     data_retention_days: int | None = Field(default=None, ge=30, le=3650)
     monitoring_notice_text: str | None = Field(default=None, max_length=5000)
 

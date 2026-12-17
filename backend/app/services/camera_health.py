@@ -52,7 +52,7 @@ def _recipients(db: Session, camera: Camera) -> list[User]:
 
 def refresh(db: Session, camera: Camera, now: datetime | None = None) -> bool:
     """Re-evaluate one camera; store the change and alert on a working camera going Offline. True if it changed."""
-    from app.services import notifications as notes  # import here: notifications also refreshes cameras
+    from app.services import alerts  # import here: alerts use notifications, which refresh cameras
 
     now = now or att.utcnow()
     new = evaluate(camera, now)
@@ -64,13 +64,10 @@ def refresh(db: Session, camera: Camera, now: datetime | None = None) -> bool:
     db.add(change)
     db.flush()
     if new == "offline" and previous in ("online", "degraded") and camera.last_seen_at is not None:
-        for user in _recipients(db, camera):
-            notes.notify(
-                db, user.id, kind="camera_offline", category="alert", severity="medium",
-                title=f"Camera offline: {camera.name}",
-                body=f"No frames since {att.to_local(camera.last_seen_at).strftime('%H:%M')}.",
-                link=f"/cameras/{camera.id}", entity="camera", entity_id=camera.id, dedupe_key=f"camera_offline:{change.id}",
-            )
+        alerts.camera_offline(
+            db, camera, _recipients(db, camera), f"Camera offline: {camera.name}",
+            f"No frames since {att.to_local(camera.last_seen_at).strftime('%H:%M')}.",
+        )
     return True
 
 

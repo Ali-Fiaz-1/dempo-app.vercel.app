@@ -25,13 +25,15 @@ from app.schemas.camera_live import (
     HeartbeatResult,
     LiveViewOut,
     ViewLogOut,
+    ZoneAlertIn,
+    ZoneAlertResult,
     ZoneCountBatch,
     ZoneCountResult,
     ZoneHeadcount,
 )
 from app.schemas.common import Page
+from app.services import alerts, audit, camera_health
 from app.services import attendance_service as att
-from app.services import audit, camera_health
 
 router = APIRouter(tags=["Camera health, live view and headcount"])
 
@@ -89,6 +91,20 @@ def zone_counts(body: ZoneCountBatch, db: DbSession) -> ZoneCountResult:
     camera_health.refresh_all(db, touched.values())
     db.commit()
     return ZoneCountResult(stored=stored, skipped=skipped)
+
+
+@router.post("/ai/zone-alerts", response_model=ZoneAlertResult, dependencies=[Depends(service_token)],
+             summary="AI service: a person is inside a Restricted zone (ALRT-06)")
+def zone_alert(body: ZoneAlertIn, db: DbSession) -> ZoneAlertResult:
+    zone = db.get(Zone, body.zone_id)
+    if zone is None or zone.camera_id != body.camera_id or zone.zone_type != "restricted":
+        return ZoneAlertResult(raised=False)
+    at = _now_or(body.captured_at)
+    camera_health.frames_seen(zone.camera, at)
+    raised = alerts.restricted_zone(db, zone.camera, zone, body.people, at)
+    camera_health.refresh_all(db, [zone.camera])
+    db.commit()
+    return ZoneAlertResult(raised=raised)
 
 
 # ---------------------------------------------------------------- health for people

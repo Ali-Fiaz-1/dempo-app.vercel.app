@@ -104,5 +104,13 @@ class BackendSink:
             return 200, f"stored={result['stored']} skipped={result['skipped']}"
         return response.status_code, response.text[:200]
 
+    def zone_alert(self, camera_id: str, zone_id: str, people: int) -> tuple[int, str]:
+        """ALRT-06: a person is inside a Restricted zone (nobody is identified)."""
+        body = {"camera_id": camera_id, "zone_id": zone_id, "people": people}
+        response = self.client.post("/ai/zone-alerts", json=body)
+        if response.status_code == 200:
+            return 200, "raised" if response.json()["raised"] else "repeat"
+        return response.status_code, response.text[:200]
+
     def close(self) -> None:
         self.client.close()

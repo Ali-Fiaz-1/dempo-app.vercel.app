@@ -16,7 +16,7 @@ from dempo_ai.keypoints import PersonPose
 from dempo_ai.minute import MinuteSettings, SeatMonitor
 from dempo_ai.posture import PostureThresholds, classify
 from dempo_ai.tracker import SimpleTracker
-from dempo_ai.zones import EntryExitCounter, Zone, best_in_zone
+from dempo_ai.zones import EntryExitCounter, RestrictedZoneWatcher, Zone, best_in_zone
 
 log = logging.getLogger("dempo_ai")
 
@@ -29,6 +29,7 @@ class Sink(Protocol):
     def send_batch(self, events: list[PostureEvent]) -> tuple[int, str]: ...
     def heartbeat(self, camera_id: str, frames_analysed: int, period_seconds: float, error: str | None = None) -> tuple[int, str]: ...
     def zone_count(self, camera_id: str, zone_id: str, entered: int, exited: int) -> tuple[int, str]: ...
+    def zone_alert(self, camera_id: str, zone_id: str, people: int) -> tuple[int, str]: ...
 
 
 class Clock:
@@ -56,6 +57,7 @@ class RunStats:
     frames: int = 0
     events: int = 0
     counts: int = 0
+    zone_alerts: int = 0
     errors: int = 0
 
 
@@ -112,6 +114,8 @@ class CameraRunner:
                 self.seats[z.id] = (z, SeatMonitor(camera["id"], z.id, thresholds=activity, settings=self.minute_settings,
                                                    min_keypoint_confidence=min_kp))
         self.doors = [EntryExitCounter(z) for z in zones if z.zone_type == "entry_exit"]
+        self.restricted = [RestrictedZoneWatcher(z, settings.restricted_frames, settings.restricted_cooldown_seconds)
+                           for z in zones if z.zone_type == "restricted"]
         self.tracker = SimpleTracker()
 
     def apply_profiles(self, camera: dict) -> int:
@@ -142,7 +146,7 @@ class CameraRunner:
                     break
                 self.clock.pace(frame.timestamp)
                 now = self.clock.at(frame.timestamp)
-                self._analyse(frame.image, now)
+                self._analyse(frame.image, now, frame.timestamp)
                 self.stats.frames += 1
                 beat_frames += 1
                 last_frame_time = frame.timestamp
@@ -160,7 +164,7 @@ class CameraRunner:
             self._finish(beat_frames, max(1.0, last_frame_time - beat_start))
         return self.stats
 
-    def _analyse(self, image, now: datetime) -> None:
+    def _analyse(self, image, now: datetime, video_time: float = 0.0) -> None:
         height, width = image.shape[:2]
         people = self.detector.detect(image)
         events: list[PostureEvent] = []
@@ -172,6 +176,15 @@ class CameraRunner:
             tracks = self.tracker.update(people, width)
             for door in self.doors:
                 door.update(tracks, width, height)
+        for watcher in self.restricted:
+            people_inside = watcher.update(people, width, height, video_time)
+            if people_inside:
+                code, message = self.sink.zone_alert(self.camera["id"], watcher.zone.id, people_inside)
+                if code == 200:
+                    self.stats.zone_alerts += 1
+                else:
+                    self.stats.errors += 1
+                    log.warning("%s: zone alert answered %s: %s", self.camera["name"], code, message)
         self._send(events)
 
     # ------------------------------------------------------------------ sending
