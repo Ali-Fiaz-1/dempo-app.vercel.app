@@ -44,6 +44,7 @@ class MeOut(ORMModel):
     email: str
     full_name: str
     phone: str | None = None
+    nickname: str | None = None
     avatar_url: str | None = None
     role: RoleOut
     branch: BranchRef | None = None

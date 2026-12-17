@@ -46,7 +46,7 @@ void main() {
     test('sections with no visible page are hidden', () {
       final me = _me('employee', ['attendance.self'], scope: 'self');
       final titles = sectionsFor(me).map((s) => s.title).toList();
-      expect(titles, ['Overview', 'Time']);
+      expect(titles, ['Overview', 'Time', 'Work']); // Work holds Wallet, Team chat and Games for everyone
     });
 
     test('the current page is found for nested paths', () {

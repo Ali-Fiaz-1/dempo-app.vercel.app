@@ -24,13 +24,16 @@ unread notifications. The sun/moon icon switches dark and light.
 | **Dashboard** | Today at a glance: your attendance status, check-in time, tasks due, your score and the latest announcements. |
 | **Attendance** | **Check in** when you arrive and **Check out** when you leave. If your branch uses face check-in, press **Check in with face**, look at the camera and follow the instruction on the screen. You enrol your face once, in *My profile*. Your **break** minutes for the day are shown (counted when the camera sees you away from your seat for 5 minutes or more, next to the allowance of your shift). A late arrival shows the minutes late. Your month calendar shows Present, Late, Absent, Leave, Holiday. If you forgot to check in or out, open **Corrections** and press *Ask for a correction* (your own days of the last 14 days, one request per day). Your manager or HR approves or rejects it; you get a notification. **Roster** shows the shifts of your branch for the week. Press *Ask to swap a day* to swap a working day with a colleague: the colleague agrees first, then the manager approves. |
 | **Leave** | *Request leave*: type (Annual, Sick or Casual), dates and a reason. You see your balance and the status (Pending, Approved, Rejected). You can cancel a pending request. |
-| **Tasks** | Your task board: To do, In progress, Review, Done. Open a task to read it, comment or attach a file; use the move menu to send it to the next column. |
+| **Tasks** | Your task board: To do, In progress, Review, Done, with a month strip on top (pick a month to see how many tasks are due in each column and how many are overdue). Open a task to read it, comment or attach a file; use the move menu to send it to the next column. |
 | **Webcam mode** | Use this computer's camera for posture and activity. Choose the camera, press *Start*. Only a one-minute summary leaves your computer, never video. Press *Stop* any time. |
 | **Scores** | Your daily efficiency score with the parts that make it up (attendance, activity, posture, tasks), the reasons, a trend and your goal. A short forecast is on the Dashboard. |
 | **Alerts** | Alerts about you (for example long inactivity or bad posture). |
+| **My Wallet** | Pick a month: your monthly salary, working days, days present, late days, absent days, leave days and your tasks of the month (To do, In progress, In review, Done). The *estimated take-home* is the salary minus one day's pay for each absent day (approved leave and holidays are paid). It is an estimate, not a payslip; tax, bonus and advances are not included. If the salary shows "Not set yet", ask HR. |
+| **Team chat** | Talk with *Everyone*, *My branch*, or one colleague (*Direct message*). You can delete your own messages. HR and the Super Admin can delete public messages; nobody can read someone else's direct messages. Messages are kept on the company server. |
+| **Games** | Snake, 2048 and Memory match (arrow keys, W A S D, swipe or the on-screen arrows). Your best score is saved and a top-10 list is shown. |
 | **Reports** | Your own attendance, tasks, posture and performance, as PDF, Excel or CSV. |
 | **Notifications** | Everything sent to you. Mark as read one by one or all. |
-| **My profile** | Edit your name and phone, **add, change or remove your photo**, change your password, enrol your face, turn on **two-step sign-in**, and **Download my data** (a JSON file of everything DEMPO holds about you). Pictures are cropped to a square and made small automatically (PNG, JPG or WebP). Your email is changed by the administrator or HR. |
+| **My profile** | Edit your name and phone, **add, change or remove your photo**, change your password, set a **nickname** (shown in the chat and on the game lists), enrol your face, turn on **two-step sign-in**, and **Download my data** (a JSON file of everything DEMPO holds about you). Pictures are cropped to a square and made small automatically (PNG, JPG or WebP). Your email is changed by the administrator or HR. |
 
 **Push notifications.** On the Alerts page press *Turn on* and allow the browser question. Alerts then reach you even when the app is closed
 (Chrome on Windows and Android; on iPhone only after *Add to Home Screen*).
@@ -61,6 +64,7 @@ You see only your own branch. In addition to everything an employee has:
 All branches. HR has no live board (it is about people, not monitoring). HR can:
 
 - **Employees** — add, edit, deactivate; fields: photo (the camera icon on the profile), name, email, phone, gender, birth date, **CNIC** (13 digits, stored encrypted and visible only to HR and the Super Admin), address, branch, department, position, joining date, shift, status. **Import** many people from a CSV or Excel file (a template can be downloaded; every row is checked first and nothing is saved while a row has an error).
+- **Monthly salary** — a field in the employee form (Rs). Only the person, HR and the Super Admin can see it; branch managers cannot. It feeds the employee's *My Wallet*.
 - **Documents** on each employee (contract, ID copy and so on): upload and download (PDF, JPG or PNG, up to 10 MB each).
 - **Face enrolment** — see who has enrolled their face; reset one person's face if their look changed.
 - **Users & roles** — create **Employee** accounts, resend the set-password email, deactivate and reactivate users.

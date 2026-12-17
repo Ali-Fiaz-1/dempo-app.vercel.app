@@ -11,6 +11,7 @@ import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
 import '../employees/employees_api.dart';
+import 'task_month_strip.dart';
 import 'tasks_api.dart';
 
 Color _priorityColor(String p) => switch (p) {
@@ -103,6 +104,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             subtitle: tasks == null ? 'Loading…' : '${tasks.where((t) => t.status != 'done').length} open · ${tasks.where((t) => t.overdue).length} overdue',
             actions: [if (canCreate) FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add, size: 18), label: const Text('New task'))],
           ),
+          const SizedBox(height: 8),
+          const TaskMonthStrip(),
           const SizedBox(height: 14),
           Wrap(
             spacing: 12,

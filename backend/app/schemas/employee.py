@@ -1,6 +1,7 @@
 import re
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
@@ -46,6 +47,7 @@ class EmployeeBase(BaseModel):
     joining_date: date | None = None
     status: EmployeeStatus = "active"
     photo_url: str | None = Field(default=None, max_length=500)
+    monthly_salary: Decimal | None = Field(default=None, ge=0, le=100_000_000)
 
     _cnic = field_validator("cnic")(normalise_cnic)
     _phone = field_validator("phone")(_check_phone)
@@ -70,6 +72,7 @@ class EmployeeUpdate(BaseModel):
     joining_date: date | None = None
     status: EmployeeStatus | None = None
     photo_url: str | None = Field(default=None, max_length=500)
+    monthly_salary: Decimal | None = Field(default=None, ge=0, le=100_000_000)
 
     _cnic = field_validator("cnic")(normalise_cnic)
     _phone = field_validator("phone")(_check_phone)
@@ -100,6 +103,7 @@ class EmployeeOut(EmployeeListItem):
     date_of_birth: date | None
     cnic: str | None = None  # decrypted for users allowed to see it, masked otherwise
     address: str | None
+    monthly_salary: Decimal | None = None  # only HR and the Super Admin see it here; the person sees theirs in My Wallet
     user_id: uuid.UUID | None
     created_at: datetime
     updated_at: datetime

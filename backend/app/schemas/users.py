@@ -76,6 +76,7 @@ class PhotoUpload(BaseModel):
 class ProfileUpdate(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=150)
     phone: str | None = None
+    nickname: str | None = Field(default=None, max_length=30)
 
     _phone = field_validator("phone")(_check_phone)
 

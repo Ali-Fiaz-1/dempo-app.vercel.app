@@ -1,7 +1,8 @@
 import uuid
 from datetime import date
+from decimal import Decimal
 
-from sqlalchemy import Date, ForeignKey, String, Text, Uuid
+from sqlalchemy import Date, ForeignKey, Numeric, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -31,6 +32,7 @@ class Employee(UUIDPk, Timestamps, Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")  # active | inactive | on_leave
     shift_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("shifts.id", ondelete="SET NULL"), index=True)  # ATND-01
     photo_url: Mapped[str | None] = mapped_column(String(500))
+    monthly_salary: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))  # seen only by the person, HR and the Super Admin
 
     user: Mapped["User | None"] = relationship(back_populates="employee")  # noqa: F821
     branch: Mapped["Branch"] = relationship(lazy="joined")  # noqa: F821

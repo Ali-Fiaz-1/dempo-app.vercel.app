@@ -26,12 +26,14 @@ from app.models import (
     Alert,
     Attendance,
     AuditLog,
+    ChatMessage,
     CorrectionRequest,
     DailyScore,
     Document,
     Employee,
     FaceChallenge,
     FaceProfile,
+    GameScore,
     LeaveRequest,
     Notification,
     PostureEvent,
@@ -126,6 +128,8 @@ def export_employee(db: Session, employee: Employee) -> dict:
     }
     if user:
         data["notifications"] = rows(Notification, Notification.user_id == user.id, order=Notification.created_at)
+        data["chat_messages_sent"] = rows(ChatMessage, ChatMessage.sender_id == user.id, order=ChatMessage.created_at)
+        data["game_scores"] = rows(GameScore, GameScore.user_id == user.id)
         data["audit_entries"] = rows(AuditLog, AuditLog.user_id == user.id, order=AuditLog.created_at.desc(), limit=AUDIT_LIMIT)
     return data
 
@@ -158,6 +162,9 @@ def erase_employee(db: Session, employee: Employee, actor: User, request: Reques
     if user is not None:
         photos.discard(db, user.avatar_url)
         db.execute(delete(Notification).where(Notification.user_id == user.id))
+        db.execute(delete(ChatMessage).where(or_(ChatMessage.sender_id == user.id, ChatMessage.recipient_id == user.id)))
+        db.execute(delete(GameScore).where(GameScore.user_id == user.id))
+        user.nickname = None
         db.execute(delete(PushSubscription).where(PushSubscription.user_id == user.id))
         db.execute(delete(RefreshToken).where(RefreshToken.user_id == user.id))
         for entry in db.scalars(select(AuditLog).where(AuditLog.user_id == user.id)):

@@ -19,10 +19,11 @@ class AccountApi {
   Future<void> changePassword(String current, String next) =>
       _api.post('/auth/change-password', data: {'current_password': current, 'new_password': next});
 
-  Future<Map<String, dynamic>> updateProfile({String? fullName, String? phone}) async {
+  Future<Map<String, dynamic>> updateProfile({String? fullName, String? phone, String? nickname}) async {
     final body = {
       'full_name': ?fullName,
       if (phone != null) 'phone': phone.isEmpty ? null : phone,
+      if (nickname != null) 'nickname': nickname.isEmpty ? null : nickname,
     };
     return await _api.patch('/auth/me', data: body) as Map<String, dynamic>;
   }

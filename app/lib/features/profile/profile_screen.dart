@@ -181,6 +181,7 @@ class _EditProfileDialogState extends ConsumerState<_EditProfileDialog> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.me.fullName);
   late final _phone = TextEditingController(text: widget.me.phone);
+  late final _nick = TextEditingController(text: widget.me.nickname);
   bool _saving = false;
   String? _error;
 
@@ -188,6 +189,7 @@ class _EditProfileDialogState extends ConsumerState<_EditProfileDialog> {
   void dispose() {
     _name.dispose();
     _phone.dispose();
+    _nick.dispose();
     super.dispose();
   }
 
@@ -198,20 +200,11 @@ class _EditProfileDialogState extends ConsumerState<_EditProfileDialog> {
       _error = null;
     });
     try {
-      final json = await ref.read(accountApiProvider).updateProfile(fullName: _name.text.trim(), phone: _phone.text.trim());
+      final json = await ref.read(accountApiProvider).updateProfile(fullName: _name.text.trim(), phone: _phone.text.trim(), nickname: _nick.text.trim());
       final current = ref.read(currentUserProvider);
-      ref.read(authControllerProvider.notifier).profileChanged(Me(
-            id: current.id,
-            email: current.email,
-            fullName: json['full_name'] as String,
-            phone: json['phone'] as String?,
-            avatarUrl: current.avatarUrl,
-            role: current.role,
-            branch: current.branch,
-            employeeId: current.employeeId,
-            employeeCode: current.employeeCode,
-            monitoringAcceptedAt: current.monitoringAcceptedAt,
-          ));
+      ref.read(authControllerProvider.notifier).profileChanged(
+        current.withProfile(fullName: json['full_name'] as String, phone: json['phone'] as String?, nickname: json['nickname'] as String?),
+      );
       if (mounted) {
         Navigator.of(context).pop();
         AppToast.show(context, 'Your details are saved.', kind: ToastKind.success);
@@ -246,7 +239,13 @@ class _EditProfileDialogState extends ConsumerState<_EditProfileDialog> {
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(labelText: 'Phone', hintText: '+92 300 1234567'),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _nick,
+                maxLength: 30,
+                decoration: const InputDecoration(labelText: 'Nickname (optional)', helperText: 'Shown in the team chat and on game leaderboards.'),
+              ),
+              const SizedBox(height: 6),
               Text('Your email, role and branch are changed by your administrator.', style: TextStyle(color: context.colors.textMuted, fontSize: 12)),
             ],
           ),

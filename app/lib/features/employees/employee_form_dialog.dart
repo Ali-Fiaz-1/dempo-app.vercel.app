@@ -28,6 +28,7 @@ class _EmployeeFormDialogState extends ConsumerState<EmployeeFormDialog> {
   late final _position = TextEditingController(text: widget.employee?.position);
   late final _cnic = TextEditingController(text: (widget.employee?.cnic ?? '').contains('*') ? '' : widget.employee?.cnic);
   late final _address = TextEditingController(text: widget.employee?.address);
+  late final _salary = TextEditingController(text: widget.employee?.monthlySalary?.toString());
   late String? _branch = widget.employee?.branch.id;
   late String? _department = widget.employee?.department?.id;
   late String? _shift = widget.shiftId;
@@ -52,7 +53,7 @@ class _EmployeeFormDialogState extends ConsumerState<EmployeeFormDialog> {
 
   @override
   void dispose() {
-    for (final c in [_name, _email, _phone, _position, _cnic, _address]) {
+    for (final c in [_name, _email, _phone, _position, _cnic, _address, _salary]) {
       c.dispose();
     }
     super.dispose();
@@ -107,6 +108,7 @@ class _EmployeeFormDialogState extends ConsumerState<EmployeeFormDialog> {
       'position': blank(_position),
       'joining_date': _iso(_joined),
       'status': _status,
+      'monthly_salary': blank(_salary),
       if (blank(_cnic) != null) 'cnic': blank(_cnic),
     };
     try {
@@ -174,6 +176,13 @@ class _EmployeeFormDialogState extends ConsumerState<EmployeeFormDialog> {
                 two(
                   TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone', hintText: '+92 300 1234567')),
                   TextFormField(controller: _position, decoration: const InputDecoration(labelText: 'Position')),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _salary,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Monthly salary (Rs)', helperText: 'Seen only by this person, HR and the Super Admin. Used for My Wallet.'),
+                  validator: (v) => (v ?? '').trim().isEmpty || num.tryParse(v!.trim()) != null ? null : 'Enter a number.',
                 ),
                 const SizedBox(height: 14),
                 two(

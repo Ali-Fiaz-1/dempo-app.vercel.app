@@ -38,6 +38,7 @@ def to_me(user: User) -> MeOut:
         email=user.email,
         full_name=user.full_name,
         phone=user.phone,
+        nickname=user.nickname,
         avatar_url=user.avatar_url,
         role=RoleOut.model_validate(user.role),
         branch=user.branch,

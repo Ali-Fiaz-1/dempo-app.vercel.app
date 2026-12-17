@@ -26,6 +26,9 @@ import '../features/monitoring/webcam_screen.dart';
 import '../features/audit/audit_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/tasks/tasks_screen.dart';
+import '../features/wallet/wallet_screen.dart';
+import '../features/chat/chat_screen.dart';
+import '../features/games/games_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/alerts/alerts_screen.dart';
 import '../features/scores/scores_screen.dart';
@@ -89,6 +92,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/branches', pageBuilder: (_, _) => page(const BranchesScreen())),
           GoRoute(path: '/attendance', pageBuilder: (_, _) => page(const AttendanceScreen())),
           GoRoute(path: '/tasks', pageBuilder: (_, _) => page(const TasksScreen())),
+          GoRoute(path: '/wallet', pageBuilder: (_, _) => page(const WalletScreen())),
+          GoRoute(path: '/chat', pageBuilder: (_, _) => page(const ChatScreen())),
+          GoRoute(path: '/games', pageBuilder: (_, _) => page(const GamesScreen())),
           GoRoute(path: '/announcements', pageBuilder: (_, _) => page(const AnnouncementsScreen())),
           GoRoute(path: '/notifications', pageBuilder: (_, _) => page(const NotificationsScreen())),
           GoRoute(path: '/audit', pageBuilder: (_, _) => page(const AuditScreen())),

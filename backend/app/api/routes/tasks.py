@@ -111,6 +111,18 @@ def task_stats(
     return svc.stats(list(db.scalars(query).unique()))
 
 
+@router.get("/summary", dependencies=[AnyTasks], summary="How many tasks are due in a month, by board column")
+def task_summary(user: CurrentUser, db: DbSession, month: str | None = None) -> dict:
+    import re
+
+    from app.services import wallet
+
+    if month and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Month must look like 2026-12.")
+    start, end = wallet.month_range(month)
+    return {"month": start.strftime("%Y-%m"), **wallet.task_counts(db, svc.visible_tasks(user), start, end)}
+
+
 @router.post("", response_model=TaskDetail, status_code=status.HTTP_201_CREATED, summary="Create and assign a task (TASK-01)")
 def create_task(body: TaskCreate, actor: Manager, request: Request, db: DbSession) -> TaskDetail:
     employee = _assignee(db, actor, body.assignee_id)

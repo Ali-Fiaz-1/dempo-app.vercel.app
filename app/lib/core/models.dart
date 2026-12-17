@@ -36,6 +36,7 @@ class Me {
     required this.role,
     this.avatarUrl,
     this.phone,
+    this.nickname,
     this.branch,
     this.employeeId,
     this.employeeCode,
@@ -48,6 +49,7 @@ class Me {
         email: json['email'] as String,
         fullName: json['full_name'] as String,
         phone: json['phone'] as String?,
+        nickname: json['nickname'] as String?,
         avatarUrl: json['avatar_url'] as String?,
         role: RoleInfo.fromJson(json['role'] as Map<String, dynamic>),
         branch: json['branch'] == null ? null : BranchRef.fromJson(json['branch'] as Map<String, dynamic>),
@@ -61,6 +63,7 @@ class Me {
   final String email;
   final String fullName;
   final String? phone;
+  final String? nickname;
   final String? avatarUrl;
   final RoleInfo role;
   final BranchRef? branch;
@@ -82,6 +85,7 @@ class Me {
         fullName: fullName,
         role: role,
         phone: phone,
+        nickname: nickname,
         avatarUrl: url,
         branch: branch,
         employeeId: employeeId,
@@ -96,6 +100,7 @@ class Me {
         fullName: fullName,
         role: role,
         phone: phone,
+        nickname: nickname,
         avatarUrl: avatarUrl,
         branch: branch,
         employeeId: employeeId,
@@ -104,12 +109,29 @@ class Me {
         mfaEnabled: on,
       );
 
+  /// The same person after editing name, phone and nickname.
+  Me withProfile({required String fullName, String? phone, String? nickname}) => Me(
+        id: id,
+        email: email,
+        fullName: fullName,
+        role: role,
+        phone: phone,
+        nickname: nickname,
+        avatarUrl: avatarUrl,
+        branch: branch,
+        employeeId: employeeId,
+        employeeCode: employeeCode,
+        monitoringAcceptedAt: monitoringAcceptedAt,
+        mfaEnabled: mfaEnabled,
+      );
+
   Me withNoticeAccepted() => Me(
         id: id,
         email: email,
         fullName: fullName,
         role: role,
         phone: phone,
+        nickname: nickname,
         avatarUrl: avatarUrl,
         branch: branch,
         employeeId: employeeId,
@@ -242,6 +264,7 @@ class Employee {
     this.cnic,
     this.address,
     this.shift,
+    this.monthlySalary,
   });
 
   factory Employee.fromJson(Map<String, dynamic> json) => Employee(
@@ -261,6 +284,7 @@ class Employee {
         cnic: json['cnic'] as String?,
         address: json['address'] as String?,
         shift: NamedRef.maybe(json['shift']),
+        monthlySalary: json['monthly_salary'] == null ? null : num.tryParse('${json['monthly_salary']}'),
       );
 
   final String id;
@@ -279,6 +303,9 @@ class Employee {
   final String? cnic;
   final String? address;
   final NamedRef? shift;
+
+  /// Only HR and the Super Admin receive it.
+  final num? monthlySalary;
 }
 
 class PageResult<T> {

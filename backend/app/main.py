@@ -15,12 +15,14 @@ from app.api.routes import (
     branches,
     camera_live,
     cameras,
+    chat,
     corrections,
     departments,
     documents,
     employee_import,
     employees,
     face,
+    games,
     holidays,
     leave,
     live,
@@ -40,6 +42,7 @@ from app.api.routes import (
     threshold_profiles,
     users,
     view_sessions,
+    wallet,
 )
 from app.api.routes import settings as settings_routes
 from app.core import monitor, scheduler
@@ -99,7 +102,7 @@ app.add_middleware(
 for router in (
     auth.router, users.router, roles.router, settings_routes.router, branches.router, departments.router, employee_import.router, employees.router,
     face.router, shifts.router, holidays.router, camera_live.router, cameras.router, attendance.router, corrections.router, leave.router, documents.router,
-    posture.router, roster.router,
+    posture.router, roster.router, wallet.router, chat.router, games.router,
     tasks.router, announcements.router, notifications.router, live.router, view_sessions.router, threshold_profiles.router,
     scores.router, alerts.router, reports.router, suggestions.router, push.router, photos.router, system.router, misc.router,
 ):

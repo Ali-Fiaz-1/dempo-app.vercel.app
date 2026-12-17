@@ -45,6 +45,8 @@ def _to_out(employee: Employee, viewer: User) -> EmployeeOut:
     cnic = decrypt_value(employee.cnic_encrypted)
     can_see = has_permission(viewer, P.EMPLOYEES_MANAGE) or employee.user_id == viewer.id
     out.cnic = cnic if can_see else _mask_cnic(cnic)
+    if not has_permission(viewer, P.EMPLOYEES_MANAGE):
+        out.monthly_salary = None
     return out
 
 
