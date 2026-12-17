@@ -24,6 +24,7 @@ from app.api.routes import (
     live,
     misc,
     notifications,
+    photos,
     posture,
     push,
     reports,
@@ -87,7 +88,7 @@ for router in (
     auth.router, users.router, roles.router, settings_routes.router, branches.router, departments.router, employee_import.router, employees.router,
     face.router, shifts.router, holidays.router, camera_live.router, cameras.router, attendance.router, leave.router, documents.router, posture.router,
     tasks.router, announcements.router, notifications.router, live.router, view_sessions.router, threshold_profiles.router,
-    scores.router, alerts.router, reports.router, suggestions.router, push.router, system.router, misc.router,
+    scores.router, alerts.router, reports.router, suggestions.router, push.router, photos.router, system.router, misc.router,
 ):
     app.include_router(router, prefix=settings.api_prefix)
 

@@ -19,14 +19,17 @@ class AccountApi {
   Future<void> changePassword(String current, String next) =>
       _api.post('/auth/change-password', data: {'current_password': current, 'new_password': next});
 
-  Future<Map<String, dynamic>> updateProfile({String? fullName, String? phone, String? avatarUrl}) async {
+  Future<Map<String, dynamic>> updateProfile({String? fullName, String? phone}) async {
     final body = {
       'full_name': ?fullName,
       if (phone != null) 'phone': phone.isEmpty ? null : phone,
-      if (avatarUrl != null) 'avatar_url': avatarUrl.isEmpty ? null : avatarUrl,
     };
     return await _api.patch('/auth/me', data: body) as Map<String, dynamic>;
   }
+
+  Future<Map<String, dynamic>> setPhoto(String dataUrl) async => await _api.put('/auth/me/photo', data: {'image': dataUrl}) as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> removePhoto() async => await _api.delete('/auth/me/photo') as Map<String, dynamic>;
 
   Future<String> monitoringNotice() async => ((await _api.get('/auth/monitoring-notice')) as Map<String, dynamic>)['text'] as String;
 

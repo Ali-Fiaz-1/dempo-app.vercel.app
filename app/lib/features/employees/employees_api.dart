@@ -49,6 +49,11 @@ class EmployeesApi {
   Future<Employee> update(String id, Map<String, dynamic> body) async =>
       Employee.fromJson(await _api.patch('/employees/$id', data: body) as Map<String, dynamic>);
 
+  Future<Employee> setPhoto(String id, String dataUrl) async =>
+      Employee.fromJson(await _api.put('/employees/$id/photo', data: {'image': dataUrl}) as Map<String, dynamic>);
+
+  Future<Employee> removePhoto(String id) async => Employee.fromJson(await _api.delete('/employees/$id/photo') as Map<String, dynamic>);
+
   Future<List<EmployeeDocument>> documents(String id) async =>
       ((await _api.get('/employees/$id/documents')) as List).map((e) => EmployeeDocument.fromJson(e as Map<String, dynamic>)).toList();
 

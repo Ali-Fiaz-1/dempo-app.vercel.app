@@ -30,7 +30,7 @@ unread notifications. The sun/moon icon switches dark and light.
 | **Alerts** | Alerts about you (for example long inactivity or bad posture). |
 | **Reports** | Your own attendance, tasks, posture and performance, as PDF, Excel or CSV. |
 | **Notifications** | Everything sent to you. Mark as read one by one or all. |
-| **My profile** | Edit your name and phone, change your password, enrol your face. (Changing the photo is not in the app yet.) Your email is changed by the administrator or HR. |
+| **My profile** | Edit your name and phone, **add, change or remove your photo**, change your password, enrol your face. Pictures are cropped to a square and made small automatically (PNG, JPG or WebP). Your email is changed by the administrator or HR. |
 
 **Push notifications.** On the Alerts page press *Turn on* and allow the browser question. Alerts then reach you even when the app is closed
 (Chrome on Windows and Android; on iPhone only after *Add to Home Screen*).
@@ -60,7 +60,7 @@ You see only your own branch. In addition to everything an employee has:
 
 All branches. HR has no live board (it is about people, not monitoring). HR can:
 
-- **Employees** — add, edit, deactivate; fields: name, email, phone, gender, birth date, **CNIC** (13 digits, stored encrypted and visible only to HR and the Super Admin), address, branch, department, position, joining date, shift, status. **Import** many people from a CSV or Excel file (a template can be downloaded; every row is checked first and nothing is saved while a row has an error).
+- **Employees** — add, edit, deactivate; fields: photo (the camera icon on the profile), name, email, phone, gender, birth date, **CNIC** (13 digits, stored encrypted and visible only to HR and the Super Admin), address, branch, department, position, joining date, shift, status. **Import** many people from a CSV or Excel file (a template can be downloaded; every row is checked first and nothing is saved while a row has an error).
 - **Documents** on each employee (contract, ID copy and so on): upload and download (PDF, JPG or PNG, up to 10 MB each).
 - **Face enrolment** — see who has enrolled their face; reset one person's face if their look changed.
 - **Users & roles** — create **Employee** accounts, resend the set-password email, deactivate and reactivate users.

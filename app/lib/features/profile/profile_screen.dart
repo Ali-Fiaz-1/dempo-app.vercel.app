@@ -6,6 +6,7 @@ import '../face/face_card.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
+import '../../shared/photo_picker.dart';
 import '../../shared/widgets.dart';
 import '../account/account_api.dart';
 import '../auth/auth_controller.dart';
@@ -13,6 +14,26 @@ import '../auth/auth_controller.dart';
 /// The signed-in user's profile: edit name and phone, change password, see role and access (AUTH-06).
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
+
+  Future<void> _photo(BuildContext context, WidgetRef ref, {required bool remove}) async {
+    try {
+      final api = ref.read(accountApiProvider);
+      Map<String, dynamic>? json;
+      if (remove) {
+        json = await api.removePhoto();
+      } else {
+        final url = await pickPhoto();
+        if (url != null) json = await api.setPhoto(url);
+      }
+      if (json == null) return;
+      ref.read(authControllerProvider.notifier).profileChanged(ref.read(currentUserProvider).withAvatar(json['avatar_url'] as String?));
+      if (context.mounted) showMessage(context, remove ? 'Photo removed.' : 'Photo saved.');
+    } on FormatException catch (e) {
+      if (context.mounted) showMessage(context, e.message, error: true);
+    } on ApiException catch (e) {
+      if (context.mounted) showMessage(context, e.message, error: true);
+    }
+  }
 
   static const _scopeLabels = {
     'all': 'All branches',
@@ -64,6 +85,12 @@ class ProfileScreen extends ConsumerWidget {
                       icon: const Icon(Icons.edit_outlined, size: 18),
                       label: const Text('Edit details'),
                     ),
+                    OutlinedButton.icon(
+                      onPressed: () => _photo(context, ref, remove: false),
+                      icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                      label: Text(me.avatarUrl == null ? 'Add photo' : 'Change photo'),
+                    ),
+                    if (me.avatarUrl != null) TextButton(onPressed: () => _photo(context, ref, remove: true), child: const Text('Remove photo')),
                     OutlinedButton.icon(
                       onPressed: () => showDialog<void>(context: context, builder: (_) => const _ChangePasswordDialog()),
                       icon: const Icon(Icons.lock_reset_outlined, size: 18),

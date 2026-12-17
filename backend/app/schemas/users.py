@@ -68,10 +68,13 @@ class ChangePasswordRequest(BaseModel):
     new_password: str = Field(min_length=1, max_length=128)
 
 
+class PhotoUpload(BaseModel):
+    image: str = Field(max_length=500_000, description="data:image/png;base64,... (PNG, JPEG or WebP, at most 300 KB)")
+
+
 class ProfileUpdate(BaseModel):
     full_name: str | None = Field(default=None, min_length=2, max_length=150)
     phone: str | None = None
-    avatar_url: str | None = Field(default=None, max_length=500)
 
     _phone = field_validator("phone")(_check_phone)
 

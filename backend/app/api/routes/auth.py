@@ -9,10 +9,11 @@ from app.schemas.users import (
     ChangePasswordRequest,
     ForgotPasswordRequest,
     MonitoringNotice,
+    PhotoUpload,
     ProfileUpdate,
     ResetPasswordRequest,
 )
-from app.services import account_service, audit, auth_service, company_settings
+from app.services import account_service, audit, auth_service, company_settings, photos
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -62,10 +63,34 @@ def update_me(body: ProfileUpdate, user: CurrentUser, request: Request, db: DbSe
         setattr(user, field, value)
     employee = user.employee
     if employee:  # the linked employee record shows the same name, phone and photo
-        for field, target in (("full_name", "full_name"), ("phone", "phone"), ("avatar_url", "photo_url")):
+        for field, target in (("full_name", "full_name"), ("phone", "phone")):
             if field in changes:
                 setattr(employee, target, changes[field])
     audit.record(db, "profile_updated", user=user, entity="user", entity_id=user.id, details={"fields": sorted(changes)}, request=request)
+    db.commit()
+    db.refresh(user)
+    return to_me(user)
+
+
+@router.put("/me/photo", response_model=MeOut, summary="Set my photo (AUTH-06)")
+def set_my_photo(body: PhotoUpload, user: CurrentUser, request: Request, db: DbSession) -> MeOut:
+    url = photos.store(db, body.image, user.avatar_url)
+    user.avatar_url = url
+    if user.employee:  # the linked employee record shows the same photo
+        user.employee.photo_url = url
+    audit.record(db, "photo_updated", user=user, entity="user", entity_id=user.id, request=request)
+    db.commit()
+    db.refresh(user)
+    return to_me(user)
+
+
+@router.delete("/me/photo", response_model=MeOut, summary="Remove my photo (AUTH-06)")
+def remove_my_photo(user: CurrentUser, request: Request, db: DbSession) -> MeOut:
+    photos.discard(db, user.avatar_url)
+    user.avatar_url = None
+    if user.employee:
+        user.employee.photo_url = None
+    audit.record(db, "photo_removed", user=user, entity="user", entity_id=user.id, request=request)
     db.commit()
     db.refresh(user)
     return to_me(user)

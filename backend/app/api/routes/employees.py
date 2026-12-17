@@ -14,7 +14,8 @@ from app.core.security import decrypt_value, encrypt_value
 from app.models import Branch, Department, Employee, Shift, User
 from app.schemas.common import Page
 from app.schemas.employee import EmployeeCreate, EmployeeListItem, EmployeeOut, EmployeeUpdate
-from app.services import audit
+from app.schemas.users import PhotoUpload
+from app.services import audit, photos
 
 router = APIRouter(prefix="/employees", tags=["Employees"])
 
@@ -140,6 +141,32 @@ def create_employee(body: EmployeeCreate, user: Editor, request: Request, db: Db
 @router.get("/{employee_id}", response_model=EmployeeOut, dependencies=[CanView], summary="Employee detail")
 def get_employee(employee_id: uuid.UUID, user: CurrentUser, db: DbSession) -> EmployeeOut:
     return _to_out(_get_visible(db, user, employee_id), user)
+
+
+@router.put("/{employee_id}/photo", response_model=EmployeeOut, summary="Set an employee's photo (EMPL-02)")
+def set_employee_photo(employee_id: uuid.UUID, body: PhotoUpload, user: Editor, request: Request, db: DbSession) -> EmployeeOut:
+    employee = _get_visible(db, user, employee_id)
+    url = photos.store(db, body.image, employee.photo_url)
+    employee.photo_url = url
+    if employee.user:  # the person's own account shows the same photo
+        employee.user.avatar_url = url
+    audit.record(db, "photo_updated", user=user, entity="employee", entity_id=employee.id, request=request)
+    db.commit()
+    db.refresh(employee)
+    return _to_out(employee, user)
+
+
+@router.delete("/{employee_id}/photo", response_model=EmployeeOut, summary="Remove an employee's photo (EMPL-02)")
+def remove_employee_photo(employee_id: uuid.UUID, user: Editor, request: Request, db: DbSession) -> EmployeeOut:
+    employee = _get_visible(db, user, employee_id)
+    photos.discard(db, employee.photo_url)
+    employee.photo_url = None
+    if employee.user:
+        employee.user.avatar_url = None
+    audit.record(db, "photo_removed", user=user, entity="employee", entity_id=employee.id, request=request)
+    db.commit()
+    db.refresh(employee)
+    return _to_out(employee, user)
 
 
 @router.patch("/{employee_id}", response_model=EmployeeOut, summary="Edit an employee (also used to deactivate)")

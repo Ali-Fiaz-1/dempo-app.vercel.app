@@ -10,6 +10,7 @@ from app.models.employee import Employee
 from app.models.face import FaceChallenge, FaceProfile
 from app.models.notification import Announcement, Notification
 from app.models.organization import Branch, Department
+from app.models.photo import Photo
 from app.models.posture import PostureEvent
 from app.models.push import PushSubscription
 from app.models.score import DailyScore, ScoreRule
@@ -24,6 +25,6 @@ __all__ = [
     "Alert",
     "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraStatusChange", "CameraViewLog",
     "CompanySettings", "DailyScore", "Department", "Document", "Employee", "FaceChallenge", "FaceProfile", "Holiday",
-    "LeavePolicy", "LeaveRequest", "Notification", "PasswordToken", "PostureEvent", "PushSubscription", "RefreshToken", "Role", "ScoreRule", "Shift",
+    "LeavePolicy", "LeaveRequest", "Notification", "PasswordToken", "Photo", "PostureEvent", "PushSubscription", "RefreshToken", "Role", "ScoreRule", "Shift",
     "Suggestion", "Task", "TaskAttachment", "TaskComment", "ThresholdProfile", "User", "ViewSession", "Webhook", "Zone", "ZoneCount",
 ]

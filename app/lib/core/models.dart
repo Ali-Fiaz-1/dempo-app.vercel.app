@@ -70,6 +70,20 @@ class Me {
 
   bool get needsMonitoringNotice => monitoringAcceptedAt == null;
 
+  /// The same person with a new photo address (null removes it).
+  Me withAvatar(String? url) => Me(
+        id: id,
+        email: email,
+        fullName: fullName,
+        role: role,
+        phone: phone,
+        avatarUrl: url,
+        branch: branch,
+        employeeId: employeeId,
+        employeeCode: employeeCode,
+        monitoringAcceptedAt: monitoringAcceptedAt,
+      );
+
   Me withNoticeAccepted() => Me(
         id: id,
         email: email,

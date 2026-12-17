@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/config.dart';
 import '../core/theme.dart';
 import 'toast.dart';
 
 export 'skeleton.dart';
 export 'toast.dart';
+
+/// Photos stored by the server come as `/api/v1/photos/<id>`; they live on the same server as the API.
+String resolvePhotoUrl(String url) => url.startsWith('/') ? Uri.parse(AppConfig.apiBaseUrl).origin + url : url;
 
 /// Round photo with the person's initials as a fallback.
 class AppAvatar extends StatelessWidget {
@@ -38,7 +42,7 @@ class AppAvatar extends StatelessWidget {
     if (url == null || url!.isEmpty) return fallback;
     return ClipOval(
       child: Image.network(
-        url!,
+        resolvePhotoUrl(url!),
         width: size,
         height: size,
         fit: BoxFit.cover,

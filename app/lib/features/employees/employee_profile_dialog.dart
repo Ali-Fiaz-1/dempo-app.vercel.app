@@ -7,6 +7,7 @@ import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../core/permissions.dart';
 import '../../core/theme.dart';
+import '../../shared/photo_picker.dart';
 import '../../shared/save_file.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
@@ -43,6 +44,26 @@ class _EmployeeProfileDialogState extends ConsumerState<EmployeeProfileDialog> {
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
+  }
+
+  Future<void> _photo(String action) async {
+    try {
+      final api = ref.read(employeesApiProvider);
+      final updated = action == 'remove' ? await api.removePhoto(widget.employeeId) : await _choose(api);
+      if (updated == null || !mounted) return;
+      _changed = true;
+      setState(() => _employee = updated);
+      showMessage(context, action == 'remove' ? 'Photo removed.' : 'Photo saved.');
+    } on FormatException catch (e) {
+      if (mounted) showMessage(context, e.message, error: true);
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message, error: true);
+    }
+  }
+
+  Future<Employee?> _choose(EmployeesApi api) async {
+    final url = await pickPhoto();
+    return url == null ? null : api.setPhoto(widget.employeeId, url);
   }
 
   Future<void> _edit() async {
@@ -87,6 +108,16 @@ class _EmployeeProfileDialogState extends ConsumerState<EmployeeProfileDialog> {
                                   ],
                                 ),
                               ),
+                              if (canEdit)
+                                PopupMenuButton<String>(
+                                  tooltip: 'Change the photo',
+                                  icon: const Icon(Icons.photo_camera_outlined),
+                                  onSelected: _photo,
+                                  itemBuilder: (_) => [
+                                    const PopupMenuItem(value: 'choose', child: Text('Choose a photo')),
+                                    if (e.photoUrl != null) const PopupMenuItem(value: 'remove', child: Text('Remove the photo')),
+                                  ],
+                                ),
                               if (canEdit) OutlinedButton.icon(onPressed: _edit, icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Edit')),
                               IconButton(tooltip: 'Close', onPressed: () => Navigator.of(context).pop(_changed), icon: const Icon(Icons.close)),
                             ],
