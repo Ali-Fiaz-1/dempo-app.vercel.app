@@ -99,8 +99,10 @@ r = c.post("/holidays", headers=hr, json={"holiday_date": hd, "name": "Acc Holid
 check("ATND-08", "holiday appears in the list", any(h["name"] == "Acc Holiday" for h in items(G("/holidays", hr, params={"year": hd[:4]}))))
 hid = next((h["id"] for h in items(G("/holidays", hr, params={"year": hd[:4]})) if h["name"] == "Acc Holiday"), None)
 if hid: c.delete(f"/holidays/{hid}", headers=hr)
-start = (today + dt.timedelta(days=random.randint(60, 900))).isoformat()
-r = c.post("/leave/requests", headers=emp, json={"leave_type": "annual", "start_date": start, "end_date": start, "reason": "acc"})
+start_d = today + dt.timedelta(days=random.randint(60, 900))
+start = start_d.isoformat()
+end = (start_d + dt.timedelta(days=6)).isoformat()  # a whole week always has working days (a single random day can be a weekly off)
+r = c.post("/leave/requests", headers=emp, json={"leave_type": "annual", "start_date": start, "end_date": end, "reason": "acc"})
 check("ATND-09", "employee requests leave", r.status_code in (200, 201), r.text[:150])
 if r.status_code in (200, 201):
     lid = r.json()["id"]
