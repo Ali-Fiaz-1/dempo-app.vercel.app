@@ -7,7 +7,7 @@ Everyday use is in `USER-MANUAL.md`.
 
 The Setup tab is a checklist. Work through it in order; each line turns green when done:
 
-1. **Company** — name, address, logo, time zone (Settings > Company, Branding).
+1. **Company** — name, contact details and logo (Settings > Company, Branding).
 2. **Branches** — add each branch: name, code, city, working days (Lahore: Monday to Saturday), hours, and the **office network**
    (public IP or range; check-in from outside it can be refused). Choose the **face mode** (face check-in off, optional or required).
 3. **Departments, shifts, holidays** (Shifts & holidays): a shift has a start, an end and **grace minutes**; late = check-in after start + grace.
@@ -31,13 +31,13 @@ Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
 | Tab | What it controls |
 |---|---|
 | **Setup** | The checklist above. |
-| **Company** | Name, contact, time zone, and the **monitoring notice** text every user must accept (also re-shown when you change it). |
+| **Company** | Name, contact details, and the **monitoring notice** text every user must accept (also re-shown when you change it). |
 | **Branding** | Logo and colours shown on the login screen and reports. |
 | **Scoring** | Weights of the daily score (attendance, posture, activity, tasks; must total 100), the bands, the low-performer line, and *Recalculate* for a period after a change. |
 | **AI profiles** | **Threshold profiles**: per position or department, how long bad posture or idleness must last before it counts. One position can be in only one profile. |
-| **Alerts** | Which alert types are on, their limits (inactivity minutes, posture minutes, score-drop %, overwork hours), who is told, and whether **critical alerts are also emailed**. |
+| **Alerts** | Which alert types are on, their limits (inactivity minutes, posture minutes, score-drop %, overwork minutes after shift end), who is told, and whether **critical alerts are also emailed**. |
 | **Webhooks** | Send alerts to another system (chat, ticketing). Add an https address and choose events; each call is signed (see 7). |
-| **Data & privacy** | **Retention** in days (default 365): posture events, audit log entries and read notifications older than this are deleted by the nightly job. Camera and face rules. |
+| **Data & privacy** | **Retention** in days (default 365): posture events, audit log entries and read notifications older than this are deleted by the nightly job. Privacy rules. |
 
 ## 4. Cameras and the AI service
 
@@ -47,7 +47,7 @@ Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
    same). It reads each active camera, analyses posture and activity locally and sends only numbers (never video) to the API with `AI_SERVICE_TOKEN`.
 4. *Cameras* shows each camera's health (online, offline since, last frame). An offline camera raises an alert.
 
-CPU sizing: roughly one CPU core per 2–4 cameras at the default interval. Measured accuracy (AI rounds 1 and 2, public clips) is in `docs/AI-MEASUREMENT-ROUND-2.md`;
+CPU sizing is not measured yet for many cameras: test with the real cameras at handover and size the AI computer from that. Measured accuracy (AI rounds 1 and 2, public clips) is in `docs/AI-MEASUREMENT-ROUND-2.md`;
 posture 75% and movement 50% were below the 85% target, so treat the AI score as a helper and keep human review on. **Webcam mode** is an alternative
 for people at a computer.
 
@@ -72,7 +72,7 @@ Employee exports show one person only. Very large exports (500 employees over a 
 ## 7. Webhooks
 
 Each call is a JSON POST: `{"event", "sent_at", "data"}` with headers `X-DEMPO-Event` and `X-DEMPO-Signature: sha256=<hex>`. The signature is HMAC-SHA-256 of the raw body with the webhook secret
-shown once when you create it. Verify it before trusting a call. Only https addresses on public servers are accepted. A failing address is retried later and its last status is shown.
+shown once when you create it. Verify it before trusting a call. Only https addresses on public servers are accepted. The last status of each call is shown next to the webhook; a failed call is not retried, so make your receiver reliable.
 
 ## 8. Security checklist for go-live
 
