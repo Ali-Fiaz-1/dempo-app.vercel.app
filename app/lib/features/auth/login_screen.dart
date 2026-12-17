@@ -33,7 +33,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   static const _demoAccounts = [
     _DemoAccount('admin@dempo.test', 'Super Admin', Icons.verified_user_outlined),
     _DemoAccount('hr@dempo.test', 'HR Manager', Icons.badge_outlined),
-    _DemoAccount('manager.lahore@dempo.test', 'Branch Manager', Icons.apartment_outlined),
+    _DemoAccount('manager.lahore@dempo.test', 'Manager', Icons.apartment_outlined),
     _DemoAccount('employee@dempo.test', 'Employee', Icons.person_outline),
   ];
 

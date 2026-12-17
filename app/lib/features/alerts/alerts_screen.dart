@@ -139,7 +139,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               segments: const [
                 ButtonSegment(value: 'all', label: Text('All')),
                 ButtonSegment(value: 'open', label: Text('Open')),
-                ButtonSegment(value: 'done', label: Text('Acknowledged')),
+                ButtonSegment(value: 'done', label: Text('Done')),
               ],
               selected: {_status},
               showSelectedIcon: false,

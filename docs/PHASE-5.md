@@ -27,3 +27,21 @@ The acceptance run on 18 Dec walks the list ID by ID.
 - **Found and fixed:** the database pool allowed only 15 connections, so a burst of 100 users returned 500 errors. Raised to 50 for the server setup (not serverless).
 - Limits of this test: one laptop, SQLite, test program on the same machine. Not run on PostgreSQL or the real server. Repeat on the VPS at the final test.
 - Beyond a realistic pace (every page every 0.5 s, about 200 requests a second) one process becomes slow (median 1.5 s). The server needs 4 vCPU as the deployment guide says.
+
+### Acceptance walk-through, round 1 (`tools/acceptance.py`, 17 Dec 2026)
+60 automated checks through the API on the demo data, named by requirement ID: **60 of 60 pass** (run twice, repeatable).
+Covers: AUTH-01 to 04, 07 to 09 (create user, duplicate email, HR cannot create an admin, wrong password, role limits, branch limit, weak password,
+audit log, deactivate/reactivate), EMPL-01, 02, 04 (search by name and ID, email and CNIC validation, CNIC readable by HR/admin and masked for a manager),
+ATND-01, 07, 08, 09 (holiday, leave request, approval only by a manager, end before start refused), TASK-01 to 04, DASH-01 to 03, SCOR-01, 05, 06,
+REPT-01 and 04 (five reports, CSV, Excel and PDF export, an employee sees only their own data), ALRT-01, 09, AGNT-01, ANNC-01, NFR-08 (health).
+Rules found on the way (all correct by design): page size is 10, 25 or 50; CNIC full only for roles allowed to see it; employees get "reports.self" scope.
+
+Phone check at 360 px (login, dashboard, tasks, alerts as the Employee): layout fits, bottom navigation works.
+- **Fixed:** the Alerts filter "Acknowledged" broke across two lines (now "Done"); the login button "Branch Manager" was cut off (now "Manager").
+PWA-01/03/05: manifest (standalone, four icons all load), service worker registered, app shell cached (10 files). Install prompt and offline launch on a real phone,
+and the update prompt, are checked at the final test on the HTTPS staging address.
+
+### Still to walk (needs people, hardware or the real server)
+ATND-02/05/06 and POST-01 to 08 (camera and AI accuracy: measured in AI rounds 1 and 2, posture 75% and movement 50% on public clips, below the 85% target),
+CAMR-01 to 08 and face check-in (real camera and two devices; the owner's night-of-16-Dec face failure is still open), ALRT-08 push on a real phone,
+NFR-01/07 on the real server, NFR-06 restore on the real server, PWA-06 browser versions.
