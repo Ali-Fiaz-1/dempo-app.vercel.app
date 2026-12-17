@@ -46,21 +46,33 @@ if karachi_emp:
     check("AUTH-04", "Lahore manager cannot open a Karachi employee", G(f"/employees/{karachi_emp[0]['id']}", mgl).status_code in (403, 404))
 r = c.post("/auth/change-password", headers=emp, json={"current_password": pw, "new_password": "weak"})
 check("AUTH-09", "weak password rejected", r.status_code in (400, 422), r.status_code)
-logs = items(G("/audit-logs?size=50", adm)); acts = {l.get("action") for l in logs}
+logs = items(G("/audit-logs?page_size=50", adm)); acts = {l.get("action") for l in logs}
 check("AUTH-07", "audit log has login entries", any("login" in str(a) for a in acts), sorted(map(str, acts))[:6])
 check("AUTH-07", "employee cannot read audit log", G("/audit-logs", emp).status_code == 403)
-u = items(G(f"/users?q=acc{tag}", adm)); uid = u[0]["id"] if u else None
-if uid:
-    r = c.post(f"/users/{uid}/deactivate", headers=adm); check("AUTH-08", "deactivate user", r.status_code in (200, 204), r.status_code)
-    r = c.post(f"/users/{uid}/activate", headers=adm); check("AUTH-08", "reactivate user", r.status_code in (200, 204), r.status_code)
+u = items(G("/users", adm, params={"search": f"acc{tag}"}))
+check("AUTH-01", "user search finds exactly the new user", [x["email"] for x in u] == [f"acc{tag}@dempo.test"], len(u))
+v = items(G("/users", adm, params={"search": "hr@dempo.test"}))  # an account that can sign in
+check("AUTH-08", "found the account to deactivate", [x["email"] for x in v] == ["hr@dempo.test"], len(v))
+if len(v) == 1:
+    r = c.post(f"/users/{v[0]['id']}/deactivate", headers=adm); check("AUTH-08", "deactivate user", r.status_code in (200, 204), r.status_code)
+    check("AUTH-08", "a deactivated user is refused at sign-in", login("hr@dempo.test")[0].status_code in (401, 403))
+    check("AUTH-08", "their open session stops too", G("/employees", hr).status_code in (401, 403))
+    r = c.post(f"/users/{v[0]['id']}/activate", headers=adm); check("AUTH-08", "reactivate user", r.status_code in (200, 204), r.status_code)
+    r, hr = login("hr@dempo.test"); check("AUTH-08", "the user can sign in again", r.status_code == 200, r.status_code)
 
 # EMPL
 rows = items(G("/employees?page_size=50", adm))
 check("EMPL-01", "employee list returns rows", len(rows) >= 20, len(rows))
 name = rows[0]["full_name"].split()[0]
-check("EMPL-01", "search by name finds the person", any(name in e["full_name"] for e in items(G("/employees", adm, params={"q": name}))))
+def search(text):
+    return items(G("/employees", adm, params={"search": text, "page_size": 50}))
+
+
+hit = search(name)
+check("EMPL-01", "search by name returns only matches", hit and len(hit) < len(rows) and all(name.lower() in (e["full_name"] + e["email"]).lower() for e in hit), len(hit))
 code = rows[0]["employee_code"]
-check("EMPL-01", "search by employee ID", any(e["employee_code"] == code for e in items(G("/employees", adm, params={"q": code}))))
+check("EMPL-01", "search by employee ID returns one person", [e["employee_code"] for e in search(code)] == [code])
+check("EMPL-01", "a search with no match returns nothing", search("zzz-no-such-person") == [])
 bid = rows[0]["branch"]["id"]
 r = c.post("/employees", headers=hr, json={"full_name": "Bad Email", "email": "not-an-email", "branch_id": bid, "status": "active"})
 check("EMPL-02", "invalid email rejected", r.status_code == 422, r.status_code)
@@ -73,7 +85,7 @@ if eid:
     d = G(f"/employees/{eid}", adm).json()
     check("EMPL-02", "CNIC readable by HR/admin", d.get("cnic") == "35202-1234567-1", d.get("cnic"))
     dm = G(f"/employees/{eid}", mgl)
-    check("EMPL-02", "CNIC masked for a manager", dm.status_code in (403, 404) or "1234567" not in str(dm.json().get("cnic", "")), dm.status_code)
+    check("EMPL-02", "CNIC masked for a manager", dm.status_code == 200 and "*" in str(dm.json().get("cnic")) and "1234567" not in dm.text, dm.status_code)
 check("EMPL-04", "departments list", G("/departments", adm).status_code == 200)
 
 # ATND
@@ -120,11 +132,13 @@ check("SCOR-05", "employee sees own score", G("/scores/me", emp).status_code == 
 check("SCOR-05", "employee cannot see another's score", G(f"/scores/employee/{rows[3]['id']}", emp).status_code in (403, 404))
 for k in ("performance", "attendance", "tasks", "posture", "branches"):
     r = G(f"/reports/{k}", adm); check("REPT-01", f"report {k}", r.status_code == 200, r.status_code)
-for fmt in ("csv", "xlsx", "pdf"):
-    r = G("/reports/performance/export", adm, params={"format": fmt}); check("REPT-04", f"export {fmt}", r.status_code == 200 and len(r.content) > 100, r.status_code)
+MAGIC = {"csv": b"\xef\xbb\xbf", "xlsx": b"PK", "pdf": b"%PDF"}
+for fmt in MAGIC:
+    r = G("/reports/performance/export", adm, params={"format": fmt}); check("REPT-04", f"export {fmt}", r.status_code == 200 and r.content.startswith(MAGIC[fmt]), r.status_code)
 check("REPT-04", "employee report holds only their own data", G("/reports/employee", emp).json().get("summary", "").startswith("1 employees"))
 check("ALRT-01", "alerts list", G("/alerts", adm).status_code == 200)
-check("ALRT-06", "alerts hidden from employee data scope", G("/alerts", emp).status_code in (200, 403))
+mine = items(G("/alerts", emp, params={"page_size": 50}))
+check("ALRT-06", "an employee sees only their own alerts", all(a.get("employee_name") in (None, "Hira Javed") for a in mine), {a.get("employee_name") for a in mine})
 check("AGNT-01", "suggestions list", G("/suggestions", adm).status_code == 200)
 r = c.post("/suggestions/run", headers=adm); check("AGNT-01", "suggestions run", r.status_code in (200, 201), r.text[:100])
 check("NFR-08", "health page", httpx.get(B + "/health").status_code == 200)

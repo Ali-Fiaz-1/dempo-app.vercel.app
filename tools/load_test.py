@@ -3,7 +3,7 @@ import httpx,re,time,threading,statistics,sys
 pw=re.search(r"SEED_PASSWORD=(.*)",open("backend/.env.example").read()).group(1).strip().strip('"\'')
 B=sys.argv[1]; N=int(sys.argv[2]); ROUNDS=int(sys.argv[3])
 accts=["admin@dempo.test","hr@dempo.test","manager.lahore@dempo.test","employee@dempo.test"]
-paths=["/api/v1/auth/me","/api/v1/dashboard/summary","/api/v1/live/status","/api/v1/notifications","/api/v1/alerts?size=20","/api/v1/scores/rankings?period=day","/api/v1/employees?size=25","/api/v1/attendance/daily"]
+paths=["/api/v1/auth/me","/api/v1/dashboard/summary","/api/v1/live/status","/api/v1/notifications","/api/v1/alerts?page_size=25","/api/v1/scores/rankings?period=day","/api/v1/employees?page_size=25","/api/v1/attendance/daily"]
 per={};lat=[];errs=[];login_lat=[];lock=threading.Lock()
 import random
 def user(i):

@@ -1,7 +1,7 @@
 # DEMPO on one Linux server (Ubuntu 22.04 or 24.04) with Docker. Steps are in docs/DEPLOYMENT.md.
 #   cp env.prod.example .env.prod   (fill it in)
 #   flutter build web --release      (in ../../app; or take the build from GitHub Actions)
-#   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+#   sh dempo.sh up -d --build        (dempo.sh = docker compose with this file and .env.prod)
 name: dempo
 
 services:
@@ -30,11 +30,10 @@ services:
       SEED_DEMO_DATA: "false"
       SCHEDULER_ENABLED: "true" # the 5-minute and nightly jobs run inside this process
       CORS_ORIGINS: https://${DOMAIN}
+      APP_BASE_URL: https://${DOMAIN} # used in the links of set-password and reset emails
     depends_on:
       db:
         condition: service_healthy
-    volumes:
-      - uploads:/app/uploads
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=4)"]
       interval: 30s
@@ -57,7 +56,7 @@ services:
     depends_on:
       - backend
 
-  # A database backup every night at 02:00 server time, kept for 7 days (NFR-06). See backup.sh and restore.sh.
+  # A database backup every night at 02:00 UTC (07:00 in Pakistan), kept for 7 days (NFR-06). See backup.sh and restore.sh.
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -70,6 +69,7 @@ services:
       BACKUP_HOUR: "02"
     volumes:
       - ./backup.sh:/backup.sh:ro
+      - ./restore.sh:/restore.sh:ro
       - backups:/backups
     command: ["sh", "/backup.sh", "loop"]
     depends_on:
@@ -77,9 +77,10 @@ services:
         condition: service_healthy
 
   # The AI service reads camera streams (Part 1.x). Start it on the same server when cameras are connected:
-  #   docker compose --env-file .env.prod -f docker-compose.prod.yml --profile ai up -d ai
+  #   sh dempo.sh --profile ai up -d --build ai
   ai:
     build: ../../ai
+    command: ["python", "-m", "dempo_ai.run"] # the image's own default is a short demo
     profiles: ["ai"]
     restart: unless-stopped
     env_file: .env.prod
@@ -91,6 +92,5 @@ services:
 
 volumes:
   pgdata:
-  uploads:
   caddy_data:
   backups:

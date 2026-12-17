@@ -16,39 +16,36 @@ The AI service with cameras needs more CPU (see the sizing note in the requireme
 
 ## First install
 
-1. Point the domain's DNS `A` record at the server. Open ports 80 and 443.
+1. Point the domain's DNS `A` record at the server. Open ports 80 and 443; keep every other port except SSH closed.
 2. Install Docker: `curl -fsSL https://get.docker.com | sh`, then clone the repository.
-3. Build the app on any machine with Flutter, or take the artifact from GitHub Actions:
-   `cd app && flutter build web --release` (copy `app/build/web` to the server's `app/build/web`).
-4. `cd infra/vps && cp env.prod.example .env.prod` and fill in the values (domain, a long database password, `SECRET_KEY`,
-   `ENCRYPTION_KEY`, `AI_SERVICE_TOKEN`, the VAPID keys from `python backend/scripts/make_vapid_keys.py`, SMTP when you have it).
-   Keep `ENCRYPTION_KEY` safe: without it the encrypted CNIC numbers cannot be read.
-5. `docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build`
-6. Open `https://your-domain`. The database is migrated on start. The first Super Admin is created with
-   `docker compose -f docker-compose.prod.yml exec backend python -m app.seed` only for a demo system; for a real system create
-   the first Super Admin from the command line (see the API guide) and set `SEED_DEMO_DATA=false` (the default here).
-7. Check `https://your-domain/health` (shows `ok`) and Settings > the setup checklist.
+3. Build the app on a machine with Flutter, **without the demo sign-in buttons**, and copy `app/build/web` to the same place on the server:
+   `cd app && flutter build web --release --dart-define=SHOW_DEMO_ACCOUNTS=false`
+4. `cd infra/vps && cp env.prod.example .env.prod`, then fill in `.env.prod`: domain, `POSTGRES_PASSWORD` (letters and digits only), `SECRET_KEY`,
+   `ENCRYPTION_KEY`, `AI_SERVICE_TOKEN`, the VAPID keys (`python backend/scripts/make_vapid_keys.py`), SMTP when you have it.
+   Keep a copy of `.env.prod` in a safe place off the server: without `ENCRYPTION_KEY` the CNIC numbers in a backup cannot be read.
+5. Start: `sh dempo.sh up -d --build`. The database tables are created by themselves. (`dempo.sh` is `docker compose` with the right files.)
+6. Create the first Super Admin. It asks for the password:
+   `sh dempo.sh exec backend python -m app.create_admin --email you@company.com --name "Your Name"`
+7. Open `https://your-domain`, sign in, and follow Settings > Setup (`ADMIN-GUIDE.md`). Check `https://your-domain/health`.
+
+Never run `python -m app.seed` on the real system: it adds demo people with a known password.
 
 ## Updating
 
-`git pull`, rebuild the app (step 3), then `docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build`.
-Migrations run by themselves when the backend starts. Take a backup first (below).
+Make a backup (below), `git pull`, build the app again (step 3), then `sh dempo.sh up -d --build`. Database changes run when the backend starts.
 
 ## Backups and restore (NFR-06)
 
-Backups are `*.sql.gz` files in the `backups` volume, one per night, the newest 7 kept.
+A backup is made every night at 02:00 UTC (07:00 in Pakistan), and the newest 7 days are kept. Documents, task files and face codes are stored in
+the database, so one backup file holds everything except `.env.prod`. Run these in `infra/vps`:
 
-- Make one now: `docker compose -f docker-compose.prod.yml exec backup sh /backup.sh`
-- List them: `docker compose -f docker-compose.prod.yml exec backup ls -l /backups`
-- Copy one off the server: `docker compose -f docker-compose.prod.yml cp backup:/backups/<file> .` (do this weekly)
+- Make one now: `sh dempo.sh exec backup sh /backup.sh`
+- List them: `sh dempo.sh exec backup ls -l /backups`
+- Copy one off the server (do this weekly; the backups are on the same disk as the database): `sh dempo.sh cp backup:/backups/<file> .`
 - Restore (replaces everything in the database):
-  1. `docker compose -f docker-compose.prod.yml stop backend`
-  2. `docker compose -f docker-compose.prod.yml run --rm -v $PWD/restore.sh:/restore.sh:ro -v dempo_backups:/backups backup sh /restore.sh /backups/<file>`
-  3. `docker compose -f docker-compose.prod.yml start backend`
-
-The restore procedure is exercised on every push to GitHub (CI job "Backups and restore on PostgreSQL": seed, backup, wipe,
-restore, compare counts). The restore on the client's own server is done once at handover and written in the test report.
-Uploaded files (`uploads` volume) are not in the database backup: copy that volume too (`docker run --rm -v dempo_uploads:/d -v $PWD:/b alpine tar czf /b/uploads.tgz -C /d .`).
+  1. `sh dempo.sh stop backend`
+  2. `sh dempo.sh exec backup sh /restore.sh /backups/<file>` and answer `yes`
+  3. `sh dempo.sh start backend`
 
 ## Scheduled jobs
 
@@ -64,14 +61,17 @@ and iPad it works only after "Add to Home Screen".
 
 ## Wall display
 
-Open `https://your-domain/wall` on the office TV, signed in with a manager or Super Admin account (Alerts > Wall display in the
+Open `https://your-domain/wall` on the office TV, signed in with a manager or Super Admin account (*Wall display* in the
 menu). Press F11 for full screen. The page refreshes every 10 seconds.
 
 ## Operations
 
-- Health: `/health` (backend and database). Logs: `docker compose -f docker-compose.prod.yml logs -f backend`.
-- Restart: `docker compose -f docker-compose.prod.yml restart backend`.
-- Status of containers: `docker compose -f docker-compose.prod.yml ps`.
+- Health: `/health` (backend and database). Logs: `sh dempo.sh logs -f backend`.
+- Restart: `sh dempo.sh restart backend`.
+- Status of containers: `sh dempo.sh ps`.
 
-Not verified yet: a full install on a real server (the files here were checked by reading and by the CI backup test, not run on
-a VPS because none is available yet). Do the first install together with the client and note any change in this guide.
+## What is tested and what is not
+
+On every push GitHub Actions (job *Server package (Docker)*) starts this whole stack on a clean Ubuntu machine: database, API, HTTPS and app, first Super
+Admin, sign-in, backup, data loss, restore, sign-in again. Not covered there: a real domain with its public certificate, the AI container with real cameras,
+email, push on a phone, and speed on the real server. Check these at the first install.

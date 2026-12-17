@@ -104,3 +104,50 @@ jobs:
         run: flutter test
       - name: Build PWA
         run: flutter build web --release
+
+  deploy:
+    name: Server package (Docker)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/vps
+    steps:
+      - uses: actions/checkout@v4
+      - name: Settings and a stand-in for the built app
+        run: |
+          mkdir -p ../../app/build/web
+          echo '<html>DEMPO stand-in</html>' > ../../app/build/web/index.html
+          cp env.prod.example .env.prod
+          set_value() { sed -i "s|^$1=.*|$1=$2|" .env.prod; }
+          set_value DOMAIN localhost
+          set_value POSTGRES_PASSWORD "$(openssl rand -hex 24)"
+          set_value SECRET_KEY "$(openssl rand -hex 32)"
+          set_value ENCRYPTION_KEY "$(openssl rand -base64 32 | tr '+/' '-_')"
+          echo "ADMIN_PASSWORD=Aa1$(openssl rand -hex 10)" >> "$GITHUB_ENV"
+          sh dempo.sh --profile ai config --quiet
+      - name: Start the stack
+        run: sh dempo.sh up -d --build --wait --wait-timeout 180
+      - name: First Super Admin, HTTPS, app and sign-in
+        run: |
+          sh dempo.sh exec -T -e ADMIN_PASSWORD backend python -m app.create_admin --email owner@example.com --name Owner
+          get() { curl -ksS --fail --retry 10 --retry-delay 2 --retry-all-errors "https://localhost$1"; }
+          get /health
+          get / | grep -q "DEMPO stand-in"
+          get /config.js | grep -q 'https://localhost/api/v1'
+          curl -ksSI https://localhost/health | grep -qi "strict-transport-security"
+          echo '#!/bin/sh
+          curl -ksS -o /dev/null -w "%{http_code}" -H "Content-Type: application/json" -d "{\"email\":\"owner@example.com\",\"password\":\"$ADMIN_PASSWORD\"}" https://localhost/api/v1/auth/login' > /tmp/signin.sh
+          test "$(sh /tmp/signin.sh)" = 200
+      - name: Backup, lose everything, restore (NFR-06)
+        run: |
+          sh dempo.sh exec -T backup sh /backup.sh
+          file="$(sh dempo.sh exec -T backup sh -c 'ls -t /backups/dempo-*.sql.gz | head -1' | tr -d '\r')"
+          sh dempo.sh exec -T db psql -q -U dempo dempo -c 'truncate users cascade'
+          test "$(sh /tmp/signin.sh)" = 401
+          sh dempo.sh stop backend
+          sh dempo.sh exec -T -e CONFIRM=yes backup sh /restore.sh "$file"
+          sh dempo.sh up -d --wait --wait-timeout 120
+          test "$(sh /tmp/signin.sh)" = 200
+      - name: Logs when something failed
+        if: failure()
+        run: sh dempo.sh ps -a; sh dempo.sh logs --tail 60

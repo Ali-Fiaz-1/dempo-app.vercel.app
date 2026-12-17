@@ -5,3 +5,6 @@ __pycache__
 .ruff_cache
 *.db
 .env
+.env.*
+!.env.example
+.vercel

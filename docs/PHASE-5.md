@@ -29,7 +29,9 @@ The acceptance run on 18 Dec walks the list ID by ID.
 - Beyond a realistic pace (every page every 0.5 s, about 200 requests a second) one process becomes slow (median 1.5 s). The server needs 4 vCPU as the deployment guide says.
 
 ### Acceptance walk-through, round 1 (`tools/acceptance.py`, 17 Dec 2026)
-60 automated checks through the API on the demo data, named by requirement ID: **60 of 60 pass** (run twice, repeatable).
+66 automated checks through the API on the demo data, named by requirement ID: **66 of 66 pass**.
+Correction: the first version reported 60 of 60, but several checks proved nothing (the search checks sent a parameter the API ignores, and the deactivate
+check did not try to sign in). They were rewritten the same day to test the real behaviour; the app passed them without a change.
 Covers: AUTH-01 to 04, 07 to 09 (create user, duplicate email, HR cannot create an admin, wrong password, role limits, branch limit, weak password,
 audit log, deactivate/reactivate), EMPL-01, 02, 04 (search by name and ID, email and CNIC validation, CNIC readable by HR/admin and masked for a manager),
 ATND-01, 07, 08, 09 (holiday, leave request, approval only by a manager, end before start refused), TASK-01 to 04, DASH-01 to 03, SCOR-01, 05, 06,
@@ -40,6 +42,12 @@ Phone check at 360 px (login, dashboard, tasks, alerts as the Employee): layout 
 - **Fixed:** the Alerts filter "Acknowledged" broke across two lines (now "Done"); the login button "Branch Manager" was cut off (now "Manager").
 PWA-01/03/05: manifest (standalone, four icons all load), service worker registered, app shell cached (10 files). Install prompt and offline launch on a real phone,
 and the update prompt, are checked at the final test on the HTTPS staging address.
+
+### Found while checking the manuals against the code (17 Dec 2026)
+- **Fixed, would have stopped go-live:** a new server without demo data had no roles and no way to create the first Super Admin. New command `python -m app.create_admin`.
+- **Fixed:** set-password and reset emails from the server linked to `localhost` (`APP_BASE_URL` was missing); the AI container ran a short demo instead of the
+  service; commands in the deployment guide left out the settings file and failed.
+- **Open: AUTH-06 and EMPL-02, photo.** No screen lets a person or HR set a photo. The API only accepts a web address for it. To build.
 
 ### Still to walk (needs people, hardware or the real server)
 ATND-02/05/06 and POST-01 to 08 (camera and AI accuracy: measured in AI rounds 1 and 2, posture 75% and movement 50% on public clips, below the 85% target),

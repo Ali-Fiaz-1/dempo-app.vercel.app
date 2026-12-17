@@ -1,7 +1,8 @@
 # Usage: python tools/security_sweep.py  (API on http://localhost:8010 with demo data; run from the repo root). Part 5.2.
 import httpx,re,json
 pw=re.search(r"SEED_PASSWORD=(.*)",open("backend/.env.example").read()).group(1).strip().strip('"\'')
-B="http://localhost:8010"; c=httpx.Client(timeout=60,base_url=B)
+import sys
+B=sys.argv[1] if len(sys.argv)>1 else "http://localhost:8010"; c=httpx.Client(timeout=60,base_url=B)
 spec=c.get("/openapi.json").json()
 def tok(e): return {"Authorization":"Bearer "+c.post("/api/v1/auth/login",json={"email":e,"password":pw}).json()["access_token"]}
 emp=tok("employee@dempo.test"); adm=tok("admin@dempo.test")
@@ -30,9 +31,9 @@ print("after 7 bad logins:",r.status_code, r.json().get("detail") if r.status_co
 r=c.post("/api/v1/auth/login",json={"email":"manager.karachi@dempo.test","password":pw}); print("correct password while locked:",r.status_code)
 # input validation / SQLi-ish
 print("sqli-ish login:",c.post("/api/v1/auth/login",json={"email":"' OR 1=1 --","password":"x"}).status_code)
-print("search injection:",c.get("/api/v1/employees",headers=adm,params={"q":"' OR 1=1; --"}).status_code)
+print("search injection:",c.get("/api/v1/employees",headers=adm,params={"search":"' OR 1=1; --"}).status_code)
 # CNIC not in plain text
-r=c.get("/api/v1/employees",headers=adm,params={"size":100}); print("employees list 200:",r.status_code, "raw cnic digits pattern in list:", bool(re.search(r"\d{5}-\d{7}-\d",r.text)))
+r=c.get("/api/v1/employees",headers=adm,params={"page_size":50}); print("employees list 200:",r.status_code, "raw cnic digits pattern in list:", bool(re.search(r"\d{5}-\d{7}-\d",r.text)))
 # employee sees only self
 r=c.get("/api/v1/employees",headers=emp); print("employee list:",r.status_code, len(r.json().get("items",[])) if r.status_code==200 else "")
 # CORS

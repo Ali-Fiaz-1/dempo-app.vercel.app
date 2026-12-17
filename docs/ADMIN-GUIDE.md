@@ -5,25 +5,27 @@ Everyday use is in `USER-MANUAL.md`.
 
 ## 1. First setup (Settings > Setup)
 
-The Setup tab is a checklist. Work through it in order; each line turns green when done:
+The very first Super Admin is created on the server (`DEPLOYMENT.md`, step 6). After that, the Setup tab shows six steps: company profile, branches,
+departments, shifts, holidays and employees. This is the full order, including what the checklist does not track:
 
 1. **Company** — name, contact details and logo (Settings > Company, Branding).
 2. **Branches** — add each branch: name, code, city, working days (Lahore: Monday to Saturday), hours, and the **office network**
-   (public IP or range; check-in from outside it can be refused). Choose the **face mode** (face check-in off, optional or required).
+   (public IP or range; check-in from outside it can be refused). Choose how people check in: **button**, **face or button**, or **face** only.
 3. **Departments, shifts, holidays** (Shifts & holidays): a shift has a start, an end and **grace minutes**; late = check-in after start + grace.
 4. **Users** (Users & roles): create the managers and HR. A set-password email goes out; if email is not connected yet, see 6.
-5. **Employees**: add one by one or **Import** a CSV (use the template; rejected rows are listed with the reason). Then create each employee's login.
+5. **Employees**: add one by one or **Import** a CSV or Excel file (use the template; nothing is saved while a row has an error). Then create each person's login in
+   Users & roles with the **same email**, which links the account to the employee.
 6. **Cameras** (Cameras): see 4.
-7. Press **Complete setup** at the end.
+7. Press **Mark setup as finished** at the end.
 
 ## 2. Users, roles and branch limits
 
 Four roles: Super Admin (everything), HR Manager (all branches, people and attendance, no live monitoring), Branch Manager (own branch only),
 Employee (own data only). Every request is checked on the server, including the branch limit, so a manager can never read another
-branch even by changing the address. Under *Users & roles* a Super Admin can change what a role may do and can **deactivate** a user (refused at login,
+branch even by changing the address. Under *Users & roles* a Super Admin can add roles and change what a role may do and can **deactivate** a user (refused at login,
 records kept) and **reactivate** later. HR can create Employee accounts only. **Keep at least two Super Admins.**
 
-Passwords: 8+ characters with upper, lower, number, symbol; stored with Argon2; 5 wrong attempts lock the account for 15 minutes.
+Passwords: 8+ characters with upper case, lower case and a number; stored with Argon2; 5 wrong attempts lock the account for 15 minutes.
 Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
 
 ## 3. Settings tabs
@@ -31,20 +33,20 @@ Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
 | Tab | What it controls |
 |---|---|
 | **Setup** | The checklist above. |
-| **Company** | Name, contact details, and the **monitoring notice** text every user must accept (also re-shown when you change it). |
-| **Branding** | Logo and colours shown on the login screen and reports. |
-| **Scoring** | Weights of the daily score (attendance, posture, activity, tasks; must total 100), the bands, the low-performer line, and *Recalculate* for a period after a change. |
-| **AI profiles** | **Threshold profiles**: per position or department, how long bad posture or idleness must last before it counts. One position can be in only one profile. |
-| **Alerts** | Which alert types are on, their limits (inactivity minutes, posture minutes, score-drop %, overwork minutes after shift end), who is told, and whether **critical alerts are also emailed**. |
+| **Company** | Company name, legal name, contact email, phone, website and head office address. |
+| **Branding** | Logo (PNG, JPG or WebP, up to 200 KB) and brand colour, shown on the sign-in page. |
+| **Scoring** | Weights of the daily score (attendance, posture, activity, tasks; must total 100), the bands, the low-performer line and the goal, valid **from a date you choose**. Older scores change only when you press *Recalculate* (up to 3 months). |
+| **AI profiles** | **Threshold profiles**: the limits the cameras use to judge posture and activity, per position or department. One position can be in only one profile. |
+| **Alerts** | When alerts fire: inactivity (standard 15 minutes), bad posture (10 minutes), score drop (15 points below the 7-day average), overwork (60 minutes after the shift), the repeat limit (30 minutes), and whether **critical alerts are also emailed**. Single alert types cannot be switched off. |
 | **Webhooks** | Send alerts to another system (chat, ticketing). Add an https address and choose events; each call is signed (see 7). |
-| **Data & privacy** | **Retention** in days (default 365): posture events, audit log entries and read notifications older than this are deleted by the nightly job. Privacy rules. |
+| **Data & privacy** | **Retention** in days (default 365): posture events, audit log entries and read notifications older than this are deleted by the nightly job; daily totals stay. Also the **monitoring notice** text, which each person accepts once, at the first sign-in. Changing the text does **not** ask people who already accepted it. Have a lawyer read it before launch. |
 
 ## 4. Cameras and the AI service
 
 1. *Cameras > Add*: name, branch, the stream address (RTSP, for example `rtsp://user:pass@192.168.1.20/stream1`), frame interval.
-2. Draw the **seat zones** (who sits where; identity of a person at a seat comes from the seat) and any **restricted zone**.
-3. On a computer in the same network (or the server) run the AI service: `python -m dempo_ai.run` (see `ai/README.md`; the Docker profile `ai` does the
-   same). It reads each active camera, analyses posture and activity locally and sends only numbers (never video) to the API with `AI_SERVICE_TOKEN`.
+2. Draw the zones: **seat** (one employee; who it is comes from the seat), **entry / exit** (counts people at a door) and **restricted area** (raises an alert).
+3. On a computer that can reach the cameras run the AI service: `python -m dempo_ai.run` (see `ai/README.md`; the Docker profile `ai` does the
+   same). It reads each active camera, analyses posture and activity locally and sends only numbers (never video) to the API with the service token (`AI_SERVICE_TOKEN` on the server, `SERVICE_TOKEN` for the AI service; the same value).
 4. *Cameras* shows each camera's health (online, offline since, last frame). An offline camera raises an alert.
 
 CPU sizing is not measured yet for many cameras: test with the real cameras at handover and size the AI computer from that. Measured accuracy (AI rounds 1 and 2, public clips) is in `docs/AI-MEASUREMENT-ROUND-2.md`;
@@ -55,7 +57,7 @@ Live screen and webcam viewing between browsers needs a relay on most networks: 
 
 ## 5. Alerts, suggestions and the nightly job
 
-- Alerts come from rules (inactivity, posture, score drop, camera offline, restricted zone, lateness, overwork). The same alert is not repeated within its cool-down.
+- Alerts come from rules (inactivity, posture, score drop, camera offline, restricted zone, lateness, overwork). The same alert is not repeated inside the repeat limit.
   A manager *acknowledges* an alert; that is recorded.
 - **Push**: set the VAPID keys on the server (`python backend/scripts/make_vapid_keys.py`, keep the private key secret). Users switch it on themselves in Alerts.
 - **Email**: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. Until then emails (set-password, reset, critical alerts) are only written to the log.
@@ -67,7 +69,7 @@ Live screen and webcam viewing between browsers needs a relay on most networks: 
 ## 6. Reports and exports
 
 Reports (Performance, Employee, Attendance, Tasks, Posture, Posture log, Branch comparison) export to PDF, Excel and CSV. Managers get their branch; HR and the Super Admin get all.
-Employee exports show one person only. Very large exports (500 employees over a long period) can take some seconds; narrow the dates if it feels slow.
+Employee exports show one person only. Exports for 500 employees have not been timed yet; narrow the dates if one feels slow.
 
 ## 7. Webhooks
 
