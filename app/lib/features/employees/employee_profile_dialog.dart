@@ -66,6 +66,55 @@ class _EmployeeProfileDialogState extends ConsumerState<EmployeeProfileDialog> {
     return url == null ? null : api.setPhoto(widget.employeeId, url);
   }
 
+  Future<void> _exportData() async {
+    try {
+      final e = _employee!;
+      final bytes = await ref.read(employeesApiProvider).exportData(e.id);
+      saveFile('dempo-data-${e.code}.json', bytes, mime: 'application/json');
+      if (mounted) showMessage(context, 'Data file downloaded.');
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message, error: true);
+    }
+  }
+
+  Future<void> _erase() async {
+    final e = _employee!;
+    final code = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Erase ${e.fullName}?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('This removes the name, email, phone, CNIC, address, photo, documents, face code, posture records, alerts and notifications, and closes the account. '
+                'Attendance, leave and score numbers stay under "Former employee". This cannot be undone. The person must be deactivated first.'),
+            const SizedBox(height: 12),
+            TextField(controller: code, autofocus: true, decoration: InputDecoration(labelText: 'Type ${e.code} to confirm')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(style: FilledButton.styleFrom(backgroundColor: AppColors.danger), onPressed: () => Navigator.pop(ctx, true), child: const Text('Erase')),
+        ],
+      ),
+    );
+    final typed = code.text.trim();
+    code.dispose();
+    if (ok != true) return;
+    try {
+      await ref.read(employeesApiProvider).erase(e.id, typed);
+      _changed = true;
+      if (mounted) {
+        showMessage(context, 'Personal data erased.');
+        Navigator.of(context).pop(true);
+      }
+    } on ApiException catch (err) {
+      if (mounted) showMessage(context, err.message, error: true);
+    }
+  }
+
   Future<void> _edit() async {
     final e = _employee!;
     final saved = await showDialog<bool>(context: context, builder: (_) => EmployeeFormDialog(employee: e, shiftId: e.shift?.id));
@@ -116,6 +165,16 @@ class _EmployeeProfileDialogState extends ConsumerState<EmployeeProfileDialog> {
                                   itemBuilder: (_) => [
                                     const PopupMenuItem(value: 'choose', child: Text('Choose a photo')),
                                     if (e.photoUrl != null) const PopupMenuItem(value: 'remove', child: Text('Remove the photo')),
+                                  ],
+                                ),
+                              if (canEdit)
+                                PopupMenuButton<String>(
+                                  tooltip: 'Data',
+                                  icon: const Icon(Icons.shield_outlined),
+                                  onSelected: (v) => v == 'export' ? _exportData() : _erase(),
+                                  itemBuilder: (_) => const [
+                                    PopupMenuItem(value: 'export', child: Text('Download all data (JSON)')),
+                                    PopupMenuItem(value: 'erase', child: Text('Erase personal data…')),
                                   ],
                                 ),
                               if (canEdit) OutlinedButton.icon(onPressed: _edit, icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Edit')),

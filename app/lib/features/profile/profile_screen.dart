@@ -7,8 +7,10 @@ import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
 import '../../shared/photo_picker.dart';
+import '../../shared/save_file.dart';
 import '../../shared/widgets.dart';
 import '../account/account_api.dart';
+import '../account/mfa_card.dart';
 import '../auth/auth_controller.dart';
 
 /// The signed-in user's profile: edit name and phone, change password, see role and access (AUTH-06).
@@ -96,6 +98,19 @@ class ProfileScreen extends ConsumerWidget {
                       icon: const Icon(Icons.lock_reset_outlined, size: 18),
                       label: const Text('Change password'),
                     ),
+                    if (me.employeeId != null)
+                      TextButton.icon(
+                        onPressed: () async {
+                          try {
+                            final bytes = await ref.read(accountApiProvider).myData();
+                            saveFile('dempo-my-data.json', bytes, mime: 'application/json');
+                          } on ApiException catch (e) {
+                            if (context.mounted) AppToast.show(context, e.message, kind: ToastKind.error);
+                          }
+                        },
+                        icon: const Icon(Icons.download_outlined, size: 18),
+                        label: const Text('Download my data'),
+                      ),
                   ],
                 ),
               ],
@@ -120,6 +135,8 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
         if (me.can(Perm.attendanceSelf)) ...[const SizedBox(height: 16), const FaceCard()],
+        const SizedBox(height: 16),
+        MfaCard(me: me),
         const SizedBox(height: 16),
         SectionCard(
           title: 'What you can do',

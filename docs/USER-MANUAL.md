@@ -22,7 +22,7 @@ unread notifications. The sun/moon icon switches dark and light.
 | Page | What you do |
 |---|---|
 | **Dashboard** | Today at a glance: your attendance status, check-in time, tasks due, your score and the latest announcements. |
-| **Attendance** | **Check in** when you arrive and **Check out** when you leave. If your branch uses face check-in, press **Check in with face**, look at the camera and follow the instruction on the screen. You enrol your face once, in *My profile*. Your **break** minutes for the day are shown (counted when the camera sees you away from your seat for 5 minutes or more, next to the allowance of your shift). A late arrival shows the minutes late. Your month calendar shows Present, Late, Absent, Leave, Holiday. If you forgot, ask your manager to correct it. |
+| **Attendance** | **Check in** when you arrive and **Check out** when you leave. If your branch uses face check-in, press **Check in with face**, look at the camera and follow the instruction on the screen. You enrol your face once, in *My profile*. Your **break** minutes for the day are shown (counted when the camera sees you away from your seat for 5 minutes or more, next to the allowance of your shift). A late arrival shows the minutes late. Your month calendar shows Present, Late, Absent, Leave, Holiday. If you forgot to check in or out, open **Corrections** and press *Ask for a correction* (your own days of the last 14 days, one request per day). Your manager or HR approves or rejects it; you get a notification. **Roster** shows the shifts of your branch for the week. Press *Ask to swap a day* to swap a working day with a colleague: the colleague agrees first, then the manager approves. |
 | **Leave** | *Request leave*: type (Annual, Sick or Casual), dates and a reason. You see your balance and the status (Pending, Approved, Rejected). You can cancel a pending request. |
 | **Tasks** | Your task board: To do, In progress, Review, Done. Open a task to read it, comment or attach a file; use the move menu to send it to the next column. |
 | **Webcam mode** | Use this computer's camera for posture and activity. Choose the camera, press *Start*. Only a one-minute summary leaves your computer, never video. Press *Stop* any time. |
@@ -30,7 +30,7 @@ unread notifications. The sun/moon icon switches dark and light.
 | **Alerts** | Alerts about you (for example long inactivity or bad posture). |
 | **Reports** | Your own attendance, tasks, posture and performance, as PDF, Excel or CSV. |
 | **Notifications** | Everything sent to you. Mark as read one by one or all. |
-| **My profile** | Edit your name and phone, **add, change or remove your photo**, change your password, enrol your face. Pictures are cropped to a square and made small automatically (PNG, JPG or WebP). Your email is changed by the administrator or HR. |
+| **My profile** | Edit your name and phone, **add, change or remove your photo**, change your password, enrol your face, turn on **two-step sign-in**, and **Download my data** (a JSON file of everything DEMPO holds about you). Pictures are cropped to a square and made small automatically (PNG, JPG or WebP). Your email is changed by the administrator or HR. |
 
 **Push notifications.** On the Alerts page press *Turn on* and allow the browser question. Alerts then reach you even when the app is closed
 (Chrome on Windows and Android; on iPhone only after *Add to Home Screen*).
@@ -66,6 +66,9 @@ All branches. HR has no live board (it is about people, not monitoring). HR can:
 - **Users & roles** — create **Employee** accounts, resend the set-password email, deactivate and reactivate users.
 - **Shifts & holidays** — shifts per branch (start, end, grace minutes) and the holiday list per branch.
 - **Attendance, Leave, Announcements, Scores, Reports, Alerts, AI suggestions** as the manager, but for every branch.
+- **Corrections and Roster** (Attendance page) — approve or reject correction requests and shift swaps; in *Roster* tap a day to give someone another shift or a rest day (from today on).
+- **Two-step sign-in** — HR must turn it on in *My profile* (any authenticator app: Google Authenticator, Microsoft Authenticator, Authy). Keep the 8 recovery codes safe; each works once. If a person loses their phone, Users page > menu > *Turn off two-step sign-in*.
+- **Data download and erase** — on an employee's profile the shield menu has *Download all data (JSON)* and *Erase personal data…*. Erase works only for a deactivated employee, asks to type the employee code, and cannot be undone: name, contact data, CNIC, photo, documents, face code, posture records, alerts and notifications are removed; attendance, leave days and scores stay under "Former employee".
 
 ## 5. Super Admin
 

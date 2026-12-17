@@ -40,6 +40,7 @@ class Me {
     this.employeeId,
     this.employeeCode,
     this.monitoringAcceptedAt,
+    this.mfaEnabled = false,
   });
 
   factory Me.fromJson(Map<String, dynamic> json) => Me(
@@ -53,6 +54,7 @@ class Me {
         employeeId: json['employee_id'] as String?,
         employeeCode: json['employee_code'] as String?,
         monitoringAcceptedAt: DateTime.tryParse(json['monitoring_accepted_at'] as String? ?? ''),
+        mfaEnabled: json['mfa_enabled'] as bool? ?? false,
       );
 
   final String id;
@@ -68,6 +70,9 @@ class Me {
   /// AUTH-11: null until the person has accepted the monitoring notice.
   final DateTime? monitoringAcceptedAt;
 
+  /// Two-step sign-in (authenticator app) is on.
+  final bool mfaEnabled;
+
   bool get needsMonitoringNotice => monitoringAcceptedAt == null;
 
   /// The same person with a new photo address (null removes it).
@@ -82,6 +87,21 @@ class Me {
         employeeId: employeeId,
         employeeCode: employeeCode,
         monitoringAcceptedAt: monitoringAcceptedAt,
+        mfaEnabled: mfaEnabled,
+      );
+
+  Me withMfa(bool on) => Me(
+        id: id,
+        email: email,
+        fullName: fullName,
+        role: role,
+        phone: phone,
+        avatarUrl: avatarUrl,
+        branch: branch,
+        employeeId: employeeId,
+        employeeCode: employeeCode,
+        monitoringAcceptedAt: monitoringAcceptedAt,
+        mfaEnabled: on,
       );
 
   Me withNoticeAccepted() => Me(
@@ -95,6 +115,7 @@ class Me {
         employeeId: employeeId,
         employeeCode: employeeCode,
         monitoringAcceptedAt: DateTime.now(),
+        mfaEnabled: mfaEnabled,
       );
 
   String get firstName => fullName.split(' ').first;

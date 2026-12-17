@@ -123,6 +123,28 @@ class _AccountsTabState extends ConsumerState<_AccountsTab> {
     }
   }
 
+  Future<void> _resetMfa(UserAccount u) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Turn off two-step sign-in?'),
+        content: Text('${u.fullName} will be signed out everywhere and can sign in with the password alone until they turn it on again. Use this when their phone is lost.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Turn off')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(usersApiProvider).resetMfa(u.id);
+      if (mounted) AppToast.show(context, 'Two-step sign-in is off for ${u.fullName}.', kind: ToastKind.success);
+      _load();
+    } on ApiException catch (e) {
+      if (mounted) AppToast.show(context, e.message, kind: ToastKind.error);
+    }
+  }
+
   Future<void> _form([UserAccount? u]) async {
     final saved = await showDialog<bool>(context: context, builder: (_) => UserFormDialog(user: u));
     if (saved == true) _load();
@@ -155,6 +177,7 @@ class _AccountsTabState extends ConsumerState<_AccountsTab> {
                 AppBadge(u.roleName, color: AppColors.primary, dot: false),
                 if (u.branch != null) AppBadge(u.branch!.name, color: AppColors.info, dot: false),
                 StatusChip(u.isActive ? 'active' : 'inactive'),
+                if (u.mfaEnabled) const AppBadge('2-step', color: AppColors.accent, dot: false),
               ],
             ),
             PopupMenuButton<String>(
@@ -163,10 +186,12 @@ class _AccountsTabState extends ConsumerState<_AccountsTab> {
                 if (v == 'edit') _form(u);
                 if (v == 'toggle') _toggle(u);
                 if (v == 'resend') _resend(u);
+                if (v == 'mfa') _resetMfa(u);
               },
               itemBuilder: (_) => [
                 const PopupMenuItem(value: 'edit', child: Text('Edit')),
                 if (!u.hasPassword) const PopupMenuItem(value: 'resend', child: Text('Resend set-password email')),
+                if (!self && u.mfaEnabled && ref.read(currentUserProvider).can(Perm.usersManage)) const PopupMenuItem(value: 'mfa', child: Text('Turn off two-step sign-in')),
                 if (!self) PopupMenuItem(value: 'toggle', child: Text(u.isActive ? 'Deactivate' : 'Reactivate')),
               ],
             ),

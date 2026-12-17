@@ -59,14 +59,16 @@ def notify(
 def _checkin_reminder(db: Session, user: User) -> None:
     """Attendance reminder: shift start + grace has passed on a working day and the employee has not checked in."""
     employee = user.employee
-    if employee is None or employee.status == "inactive" or employee.shift is None or not has_permission(user, P.ATTENDANCE_SELF):
+    if employee is None or employee.status == "inactive" or not has_permission(user, P.ATTENDANCE_SELF):
         return
     day, now = att.today_local(), att.utcnow()
-    shift = employee.shift
+    shift = att.shift_on(employee, day)
+    if shift is None:
+        return
     due = att.at_local(day, shift.start_time) + timedelta(minutes=shift.grace_minutes)
     if not (due <= now < att.at_local(day, shift.end_time)):
         return
-    if not att.is_working_day(employee.branch, day) or att.holiday_name(att.holidays_between(db, day, day), employee.branch_id, day):
+    if not att.works_on(employee, day) or att.holiday_name(att.holidays_between(db, day, day), employee.branch_id, day):
         return
     if att.approved_leave_days(db, [employee.id], day, day):
         return

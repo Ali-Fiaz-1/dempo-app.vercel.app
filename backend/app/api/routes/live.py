@@ -92,9 +92,9 @@ def live_status(
                 current, source, since = "present", "attendance", record.check_in_at
             else:
                 current, source, since = "checked_out", "attendance", record.check_out_at
-        elif att.holiday_name(holidays, e.branch_id, day) or not att.is_working_day(e.branch, day):
+        elif att.holiday_name(holidays, e.branch_id, day) or not att.works_on(e, day):
             current, source = "off", "calendar"
-        elif e.shift is not None and now < att.at_local(day, e.shift.start_time) + timedelta(minutes=e.shift.grace_minutes):
+        elif (shift := att.shift_on(e, day)) is not None and now < att.at_local(day, shift.start_time) + timedelta(minutes=shift.grace_minutes):
             current, source = "not_started", "attendance"
         else:
             current, source = "absent", "attendance"
@@ -129,7 +129,7 @@ def my_dashboard(user: CurrentUser, db: DbSession) -> MyDashboard:
     today_cell = next(d for d in calendar.days if d.date == day)
     holiday = att.holiday_name(att.holidays_between(db, day, day), employee.branch_id, day)
     on_leave = att.approved_leave_days(db, [employee.id], day, day)
-    day_type = "leave" if on_leave else "holiday" if holiday else "working" if att.is_working_day(employee.branch, day) else "off"
+    day_type = "leave" if on_leave else "holiday" if holiday else "working" if att.works_on(employee, day) else "off"
 
     mine = list(db.scalars(select(Task).where(Task.assignee_id == employee.id)).unique())
     upcoming = sorted((t for t in mine if t.status != "done"), key=lambda t: t.due_at)[:5]

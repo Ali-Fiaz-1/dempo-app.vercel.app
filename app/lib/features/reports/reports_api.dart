@@ -14,6 +14,7 @@ const reportKinds = {
   'posture': 'Posture',
   'posture_log': 'Posture log',
   'branches': 'Branches',
+  'timesheet': 'Timesheet',
 };
 
 const reportBlurbs = {
@@ -24,6 +25,7 @@ const reportBlurbs = {
   'posture': 'Share of good and bad posture and working, idle and absent minutes.',
   'posture_log': 'The posture event log, newest first, for the people you can see.',
   'branches': 'Branch comparison: average score, top and lowest employee.',
+  'timesheet': 'For payroll: days to work, days present, late and absent days, hours worked and overtime for each person.',
 };
 
 class ReportData {

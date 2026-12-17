@@ -56,6 +56,8 @@ One acceptance check was flaky (it picked a random single day that could be a we
 
 Ranked by value for this product. Effort is my estimate for me to build and test.
 
+> **Update 17 Dec 2026:** the six *High value* items (1 to 6) were approved and built (migrations 0016 to 0018, tests in `test_mfa`, `test_corrections`, `test_roster`, `test_privacy`, `test_reports`, `test_ops`). Not yet tried by a person on a real phone or in a real office: the authenticator app on a phone (no QR code, the key is typed), swap requests with two real people, and the erase on real data. Two-step sign-in is offered to everyone but is not forced for Super Admin and HR.
+
 **High value**
 1. **Two-step sign-in (authenticator app) for Super Admin and HR.** They hold CNIC, documents and the camera views. Today it is a password only. 1-2 days.
 2. **Overtime and timesheet export per month** (hours, late, early, breaks, overtime) as one sheet for payroll. Payroll itself is not needed; the export is. 1 day.

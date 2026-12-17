@@ -4,7 +4,8 @@ import re
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -15,7 +16,8 @@ from app.models import Branch, Department, Employee, Shift, User
 from app.schemas.common import Page
 from app.schemas.employee import EmployeeCreate, EmployeeListItem, EmployeeOut, EmployeeUpdate
 from app.schemas.users import PhotoUpload
-from app.services import audit, photos
+from app.services import attendance_service as att
+from app.services import audit, photos, privacy
 
 router = APIRouter(prefix="/employees", tags=["Employees"])
 
@@ -164,6 +166,31 @@ def remove_employee_photo(employee_id: uuid.UUID, user: Editor, request: Request
     if employee.user:
         employee.user.avatar_url = None
     audit.record(db, "photo_removed", user=user, entity="employee", entity_id=employee.id, request=request)
+    db.commit()
+    db.refresh(employee)
+    return _to_out(employee, user)
+
+
+@router.get("/{employee_id}/data-export", summary="Download everything held about this employee (JSON)")
+def export_employee_data(employee_id: uuid.UUID, user: Editor, request: Request, db: DbSession) -> Response:
+    employee = _get_visible(db, user, employee_id)
+    audit.record(db, "employee_data_exported", user=user, entity="employee", entity_id=employee.id, request=request)
+    db.commit()
+    name = f"dempo-data-{employee.employee_code}-{att.today_local().isoformat()}.json"
+    return Response(privacy.to_json(privacy.export_employee(db, employee)), media_type="application/json",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+class EraseConfirm(BaseModel):
+    confirm_code: str  # the employee code, typed to confirm
+
+
+@router.post("/{employee_id}/erase", response_model=EmployeeOut, summary="Erase a deactivated employee's personal data (cannot be undone)")
+def erase_employee(employee_id: uuid.UUID, body: EraseConfirm, user: Editor, request: Request, db: DbSession) -> EmployeeOut:
+    employee = _get_visible(db, user, employee_id)
+    if body.confirm_code.strip().upper() != employee.employee_code.upper():
+        raise HTTPException(422, "Type the employee code to confirm.")
+    privacy.erase_employee(db, employee, user, request)
     db.commit()
     db.refresh(employee)
     return _to_out(employee, user)

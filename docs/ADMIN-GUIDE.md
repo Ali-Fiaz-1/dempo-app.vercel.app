@@ -86,7 +86,13 @@ shown once when you create it. Verify it before trusting a call. Only https addr
 - Review the Audit log monthly. Retention for audit and posture data is set in Settings > Data & privacy.
 - Run `tools/security_sweep.py` against the new server after each update (it needs the demo data, so run it on a copy).
 
-## 9. Health and troubleshooting
+## 9. Health, status and troubleshooting
+
+- **Settings > System status** (Super Admin): database, whether the five-minute and nightly jobs ran, which services are on (email, push, AI service, error tracking) and the latest errors. People who hit a server error see a code (8 characters); find the same code in this list and in the server log.
+- **Uptime:** point any uptime monitor (UptimeRobot, Better Stack and similar) at `https://your-domain/health`. It answers 503 when the database is down, so the monitor raises the alarm.
+- **Error tracking (optional):** set `SENTRY_DSN` and errors are also sent to Sentry. Leave it empty to keep everything on your own server.
+- **Two-step sign-in** is offered to every user (My profile). A Super Admin or HR who loses their phone is reset by another admin (*Users > Turn off two-step sign-in*).
+
 
 | Problem | Check |
 |---|---|

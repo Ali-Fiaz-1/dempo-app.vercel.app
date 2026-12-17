@@ -15,12 +15,14 @@ class UserAccount {
         branch = j['branch'] == null ? null : BranchRef.fromJson(j['branch'] as Map<String, dynamic>),
         isActive = j['is_active'] as bool,
         hasPassword = j['has_password'] as bool? ?? false,
+        mfaEnabled = j['mfa_enabled'] as bool? ?? false,
         lastLoginAt = DateTime.tryParse(j['last_login_at'] as String? ?? '');
 
   final String id;
   final String email;
   final String fullName;
   final String? phone;
+  final bool mfaEnabled;
   final String roleKey;
   final String roleName;
   final BranchRef? branch;
@@ -94,6 +96,8 @@ class UsersApi {
   Future<void> setActive(String id, bool active) => _api.post('/users/$id/${active ? 'activate' : 'deactivate'}');
 
   Future<void> resendSetup(String id) => _api.post('/users/$id/resend-setup');
+
+  Future<void> resetMfa(String id) => _api.post('/users/$id/mfa/reset');
 
   Future<List<RoleDetail>> roles() async =>
       ((await _api.get('/roles')) as List).map((e) => RoleDetail.fromJson(e as Map<String, dynamic>)).toList();

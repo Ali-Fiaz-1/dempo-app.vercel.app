@@ -55,7 +55,7 @@ def to_out(record: Attendance) -> AttendanceOut:
         presence_confirmed=record.presence_confirmed, status=record.status, late_minutes=record.late_minutes,
         early_exit_minutes=record.early_exit_minutes, present_minutes=record.present_minutes,
         break_minutes=record.break_minutes, break_count=record.break_count,
-        break_over_minutes=svc.break_over_minutes(record, employee.shift), last_detected_at=record.last_detected_at,
+        break_over_minutes=svc.break_over_minutes(record, svc.shift_on(employee, record.work_date)), last_detected_at=record.last_detected_at,
         corrected=record.corrected_by_id is not None, correction_reason=record.correction_reason, corrected_at=record.corrected_at,
     )
 
@@ -74,11 +74,11 @@ def today(user: Employee_, request: Request, db: DbSession) -> TodayOut:
         day_type, note = "leave", leave
     elif holiday:
         day_type, note = "holiday", holiday
-    elif not svc.is_working_day(employee.branch, day):
+    elif not svc.works_on(employee, day):
         day_type, note = "off", None
     else:
         day_type, note = "working", None
-    shift = employee.shift
+    shift = svc.shift_on(employee, day)
     checked_in = record is not None and record.check_in_at is not None
     return TodayOut(
         work_date=day, timezone=settings.timezone, day_type=day_type, note=note,
@@ -150,7 +150,10 @@ def manual_entry(body: ManualEntryRequest, actor: Manager, request: Request, db:
         db.add(record)
     elif record.check_in_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "This day already has an entry. Correct it instead.")
-    svc.correct(db, record, actor, {"check_in_at": body.check_in_at, "check_out_at": body.check_out_at}, body.reason, shift=employee.shift)
+    svc.correct(
+        db, record, actor, {"check_in_at": body.check_in_at, "check_out_at": body.check_out_at}, body.reason,
+        shift=svc.shift_on(employee, body.work_date),
+    )
     db.flush()
     audit.record(
         db, "attendance_added", user=actor, entity="attendance", entity_id=record.id,
@@ -170,7 +173,7 @@ def correct_entry(record_id: uuid.UUID, body: CorrectionRequest, actor: Manager,
     changes = body.model_dump(exclude_unset=True, exclude={"reason"})
     if not changes:
         raise HTTPException(422, "Send a new check_in_at or check_out_at.")
-    svc.correct(db, record, actor, changes, body.reason, shift=employee.shift)
+    svc.correct(db, record, actor, changes, body.reason, shift=svc.shift_on(employee, record.work_date))
     audit.record(
         db, "attendance_corrected", user=actor, entity="attendance", entity_id=record.id,
         details={

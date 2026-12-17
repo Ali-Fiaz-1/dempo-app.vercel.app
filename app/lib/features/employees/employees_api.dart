@@ -60,6 +60,10 @@ class EmployeesApi {
   Future<void> uploadDocument(String id, String fileName, List<int> bytes, String title) =>
       _api.upload('/employees/$id/documents', fileName: fileName, bytes: bytes, fields: {'title': title});
 
+  Future<List<int>> exportData(String id) => _api.download('/employees/$id/data-export');
+
+  Future<void> erase(String id, String code) => _api.post('/employees/$id/erase', data: {'confirm_code': code});
+
   Future<List<int>> downloadDocument(String id, String documentId) => _api.download('/employees/$id/documents/$documentId/download');
 
   Future<void> deleteDocument(String id, String documentId) => _api.delete('/employees/$id/documents/$documentId');

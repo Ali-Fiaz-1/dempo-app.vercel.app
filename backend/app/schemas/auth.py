@@ -51,7 +51,39 @@ class MeOut(ORMModel):
     employee_code: str | None = None
     monitoring_accepted_at: datetime | None = None
     last_login_at: datetime | None = None
+    mfa_enabled: bool = False
 
 
 class LoginResponse(TokenPair):
     user: MeOut
+
+
+class MfaChallenge(BaseModel):
+    """The password was right but this account has two-step sign-in: send the code with mfa_token to /auth/mfa/login."""
+
+    mfa_required: bool = True
+    mfa_token: str
+
+
+class MfaLoginRequest(BaseModel):
+    mfa_token: str
+    code: str = Field(min_length=4, max_length=20)
+    remember_me: bool = False
+
+
+class MfaSetupOut(BaseModel):
+    secret: str
+    otpauth_uri: str
+
+
+class MfaCodeIn(BaseModel):
+    code: str = Field(min_length=4, max_length=20)
+
+
+class MfaDisableIn(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+    code: str = Field(min_length=4, max_length=20)
+
+
+class MfaRecoveryOut(BaseModel):
+    recovery_codes: list[str]

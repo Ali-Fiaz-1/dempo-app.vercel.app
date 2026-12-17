@@ -14,7 +14,7 @@ from app.core.permissions import P
 from app.models import Branch, Employee, Role, User
 from app.schemas.common import Page
 from app.schemas.users import UserCreate, UserCreated, UserOut, UserUpdate
-from app.services import account_service, audit
+from app.services import account_service, audit, mfa_service
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -26,6 +26,7 @@ Deactivator = Annotated[User, Depends(require(P.USERS_DEACTIVATE, P.USERS_MANAGE
 def to_out(user: User) -> UserOut:
     out = UserOut.model_validate(user)
     out.has_password = bool(user.password_hash)
+    out.mfa_enabled = user.totp_enabled_at is not None
     out.employee_id = user.employee.id if user.employee else None
     out.employee_code = user.employee.employee_code if user.employee else None
     return out
@@ -210,6 +211,18 @@ def deactivate_user(user_id: uuid.UUID, actor: Deactivator, request: Request, db
 @router.post("/{user_id}/activate", response_model=UserOut, summary="Reactivate an account (AUTH-08)")
 def activate_user(user_id: uuid.UUID, actor: Deactivator, request: Request, db: DbSession) -> UserOut:
     return _set_active(user_id, True, actor, request, db)
+
+
+@router.post("/{user_id}/mfa/reset", response_model=UserOut, summary="Turn off someone's two-step sign-in (lost phone)")
+def reset_mfa(user_id: uuid.UUID, actor: Annotated[User, Depends(require(P.USERS_MANAGE))], request: Request, db: DbSession) -> UserOut:
+    user = _get(db, user_id)
+    if user.id == actor.id:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Use your recovery codes or Turn off in your profile for your own account.")
+    mfa_service.admin_reset(db, actor, user, request)
+    account_service.revoke_sessions(db, user)
+    db.commit()
+    db.refresh(user)
+    return to_out(user)
 
 
 @router.post("/{user_id}/resend-setup", response_model=UserCreated, summary="Send a new set-password email")

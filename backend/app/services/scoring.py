@@ -99,9 +99,9 @@ def _day_window(day: date) -> tuple[datetime, datetime]:
 
 def scorable(employee: Employee, day: date, holidays: dict, leave: dict) -> bool:
     return (
-        employee.status != "inactive" and employee.shift is not None
+        employee.status != "inactive" and att.shift_on(employee, day) is not None
         and (employee.joining_date is None or employee.joining_date <= day)
-        and att.is_working_day(employee.branch, day)
+        and att.works_on(employee, day)
         and not att.holiday_name(holidays, employee.branch_id, day)
         and (employee.id, day) not in leave
     )
@@ -120,7 +120,7 @@ def compute_day(db: Session, employees: list[Employee], day: date, rule: Rule, n
             if e.id in existing:
                 db.delete(existing.pop(e.id))
             continue
-        if now < att.at_local(day, e.shift.start_time):
+        if now < att.at_local(day, att.shift_on(e, day).start_time):
             continue  # the shift has not started: no score yet
         wanted.append(e)
     if not wanted:
@@ -156,7 +156,7 @@ def compute_day(db: Session, employees: list[Employee], day: date, rule: Rule, n
 
 def _fill(row: DailyScore, e: Employee, day: date, rule: Rule, now: datetime, record: Attendance | None,
           activity: Counter, posture: Counter, tasks: list[Task]) -> None:
-    shift = e.shift
+    shift = att.shift_on(e, day)
     shift_start, shift_end = att.at_local(day, shift.start_time), att.at_local(day, shift.end_time)
     scheduled = att.minutes_between(shift_start, shift_end)
     final = now >= shift_end + FINAL_AFTER

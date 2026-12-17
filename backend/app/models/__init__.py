@@ -1,7 +1,16 @@
 """Import every model here so Alembic and create_all can see them."""
 
 from app.models.alert import Alert
-from app.models.attendance import Attendance, Holiday, LeavePolicy, LeaveRequest, Shift
+from app.models.attendance import (
+    Attendance,
+    CorrectionRequest,
+    Holiday,
+    LeavePolicy,
+    LeaveRequest,
+    RosterEntry,
+    Shift,
+    SwapRequest,
+)
 from app.models.audit import AuditLog
 from app.models.auth_token import PasswordToken
 from app.models.camera import Camera, CameraStatusChange, CameraViewLog, Zone, ZoneCount
@@ -22,9 +31,9 @@ from app.models.user import RefreshToken, Role, User
 from app.models.view_session import ViewSession
 
 __all__ = [
-    "Alert",
-    "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraStatusChange", "CameraViewLog",
-    "CompanySettings", "DailyScore", "Department", "Document", "Employee", "FaceChallenge", "FaceProfile", "Holiday",
-    "LeavePolicy", "LeaveRequest", "Notification", "PasswordToken", "Photo", "PostureEvent", "PushSubscription", "RefreshToken", "Role", "ScoreRule", "Shift",
-    "Suggestion", "Task", "TaskAttachment", "TaskComment", "ThresholdProfile", "User", "ViewSession", "Webhook", "Zone", "ZoneCount",
+    "Alert", "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraStatusChange", "CameraViewLog", "CompanySettings",
+    "CorrectionRequest", "DailyScore", "Department", "Document", "Employee", "FaceChallenge", "FaceProfile", "Holiday", "LeavePolicy",
+    "LeaveRequest", "Notification", "PasswordToken", "Photo", "PostureEvent", "PushSubscription", "RefreshToken", "Role", "RosterEntry",
+    "ScoreRule", "Shift", "Suggestion", "SwapRequest", "Task", "TaskAttachment", "TaskComment", "ThresholdProfile", "User", "ViewSession",
+    "Webhook", "Zone", "ZoneCount",
 ]

@@ -25,6 +25,39 @@ def _cron_only(authorization: str | None) -> None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not allowed.")
 
 
+@router.get("/status", summary="Is the system healthy? Version, database, scheduler, errors (Super Admin)")
+def status_page(_: Admin, db: DbSession) -> dict:
+    from sqlalchemy import func, select, text
+
+    from app.core import monitor
+    from app.core.timeutil import utcnow
+    from app.models import AuditLog
+    from app.services import push
+
+    now = utcnow()
+
+    def last(action: str):
+        return db.scalar(select(func.max(AuditLog.created_at)).where(AuditLog.action == action))
+
+    tick, nightly = last("job_tick"), last("job_nightly")
+    db.execute(text("SELECT 1"))
+    minutes = lambda t: None if t is None else int((now - t).total_seconds() // 60)  # noqa: E731
+    return {
+        "version": "0.1.1", "environment": settings.environment, "database": "ok", "server_time": now.isoformat(),
+        "scheduler": {
+            "last_tick_at": tick.isoformat() if tick else None, "minutes_since_tick": minutes(tick), "tick_late": tick is None or minutes(tick) > 15,
+            "last_nightly_at": nightly.isoformat() if nightly else None, "minutes_since_nightly": minutes(nightly),
+            "nightly_late": nightly is None or minutes(nightly) > 26 * 60,
+        },
+        "services": {
+            "email": bool(settings.smtp_host), "push": push.enabled(), "error_tracking": monitor.STATE["sentry"],
+            "ai_service": bool(settings.ai_service_token),
+        },
+        "errors": {"since_start": monitor.STATE["errors_since_start"], "recent": monitor.recent()},
+        "note": "Watch /health from outside with an uptime monitor; it answers 503 when the database is down.",
+    }
+
+
 @router.get("/cron/tick", include_in_schema=False)
 def cron_tick(request: Request, db: DbSession, authorization: Annotated[str | None, Header()] = None) -> dict:
     _cron_only(authorization)

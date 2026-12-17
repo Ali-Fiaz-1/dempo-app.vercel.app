@@ -5,7 +5,7 @@ table feeds the screen and the CSV, Excel and PDF files, so exported totals matc
 """
 
 from collections import Counter, defaultdict
-from datetime import date, time
+from datetime import date, time, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -15,10 +15,11 @@ from app.services import agent, scoring
 from app.services import attendance_service as att
 from app.services.export import Table
 
-KEYS = ("employee", "attendance", "performance", "branches", "tasks", "posture", "posture_log")
+KEYS = ("employee", "attendance", "performance", "branches", "tasks", "posture", "posture_log", "timesheet")
 TITLES = {
     "employee": "Employee report", "attendance": "Attendance report", "performance": "Performance report",
     "branches": "Branch comparison", "tasks": "Task report", "posture": "Posture report", "posture_log": "Posture event log",
+    "timesheet": "Timesheet and overtime",
 }
 LOG_LIMIT = 5000
 
@@ -39,7 +40,7 @@ def build(db: Session, key: str, employees: list[Employee], start: date, end: da
         employees = [e for e in employees if e.id == employee_id]
     builder = {
         "employee": _employee, "attendance": _attendance, "performance": _performance, "branches": _branches,
-        "tasks": _tasks, "posture": _posture, "posture_log": _posture_log,
+        "tasks": _tasks, "posture": _posture, "posture_log": _posture_log, "timesheet": _timesheet,
     }[key]
     table = builder(db, employees, start, end, kind)
     table.title, table.subtitle = TITLES[key], subtitle
@@ -103,6 +104,58 @@ def _attendance(db, employees, start, end, kind) -> Table:
     return Table("", "", ["Date", "Code", "Employee", "Branch", "Check-in", "Check-out", "Status", "Late (min)", "Early exit (min)",
                           "Present (min)", "Break (min)", "Source"], rows,
                  summary=f"{len(rows)} records, {late} late arrivals, {minutes / 60:.1f} hours present.")
+
+
+def _hours(minutes: int) -> float:
+    return round(minutes / 60 + 1e-9, 2)
+
+
+def _timesheet(db, employees, start, end, kind) -> Table:
+    """One line per employee for payroll: days to work, days present, hours worked and overtime (work outside the shift).
+
+    Worked time = check-out minus check-in, less the camera break minutes. Overtime = time after the shift end plus time before
+    the shift start. A day with no check-out has no worked hours (it is counted under "No check-out").
+    """
+    recs = _records(db, employees, start, end)
+    holidays = att.holidays_between(db, start, end)
+    leave = att.approved_leave_days(db, [e.id for e in employees], start, end)
+    today = att.today_local()
+    rows, totals = [], [0, 0, 0, 0, 0, 0, 0.0, 0.0]
+    for e in employees:
+        by_day = {a.work_date: a for a in recs[e.id]}
+        due = present = late_days = absent = leave_days = no_out = late_min = early_min = worked = over = 0
+        day = max(start, e.joining_date) if e.joining_date else start
+        while day <= min(end, today):
+            a = by_day.get(day)
+            status = att.derive_status(employee=e, record=a, day=day, today=today, leave_type=leave.get((e.id, day)),
+                                       holiday=att.holiday_name(holidays, e.branch_id, day))
+            due += status in ("present", "late", "absent")  # leave, holiday and weekly-off days are not days to work
+            present += status in ("present", "late")
+            late_days += status == "late"
+            absent += status == "absent"
+            leave_days += status == "leave"
+            if a is not None and a.check_in_at is not None:
+                late_min += a.late_minutes
+                early_min += a.early_exit_minutes
+                if a.check_out_at is None:
+                    no_out += 1 if day < today else 0
+                else:
+                    worked += max(0, att.minutes_between(a.check_in_at, a.check_out_at) - a.break_minutes)
+                    day_shift = att.shift_on(e, day)
+                    if day_shift is not None:
+                        s_start, s_end = att.at_local(day, day_shift.start_time), att.at_local(day, day_shift.end_time)
+                        over += max(0, att.minutes_between(s_end, a.check_out_at)) + max(0, att.minutes_between(a.check_in_at, s_start))
+            day += timedelta(days=1)
+        rows.append([e.employee_code, e.full_name, e.branch.name, e.shift.name if e.shift else "", due, present, late_days, absent, leave_days,
+                     late_min, early_min, no_out, _hours(worked), _hours(over)])
+        for i, v in enumerate((due, present, late_days, absent, leave_days, no_out)):
+            totals[i] += v
+        totals[6] += _hours(worked)
+        totals[7] += _hours(over)
+    return Table("", "", ["Code", "Employee", "Branch", "Shift", "Days to work", "Days present", "Late days", "Absent days", "Leave days",
+                          "Late (min)", "Early exit (min)", "No check-out", "Hours worked", "Overtime (hours)"], rows,
+                 summary=f"{len(rows)} employees, {totals[6]:.1f} hours worked, {totals[7]:.1f} hours of overtime. "
+                         "Hours = check-out minus check-in, less break minutes. Overtime = time outside the shift.")
 
 
 def _part(rows, name):

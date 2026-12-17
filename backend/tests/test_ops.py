@@ -133,3 +133,37 @@ def test_security_headers_on_every_answer(client):
     assert r.headers["x-content-type-options"] == "nosniff"
     assert r.headers["x-frame-options"] == "DENY"
     assert r.headers["referrer-policy"] == "no-referrer"
+
+
+def test_an_unhandled_error_gets_an_id_and_shows_on_the_status_page(client, admin, employee):
+    from app.main import app
+
+    @app.get("/_boom_for_test")
+    def boom():
+        raise RuntimeError("test failure")
+
+    r = client.get("/_boom_for_test")
+    assert r.status_code == 500
+    body = r.json()
+    assert len(body["error_id"]) == 8 and body["error_id"] in body["detail"]
+    assert r.headers["x-content-type-options"] == "nosniff"  # the safety headers are still there
+    status = client.get("/api/v1/system/status", headers=admin).json()
+    assert status["database"] == "ok" and status["errors"]["since_start"] >= 1
+    assert status["errors"]["recent"][0]["id"] == body["error_id"] and status["errors"]["recent"][0]["type"] == "RuntimeError"
+    assert status["scheduler"]["tick_late"] is True  # nothing has run in a fresh test database
+    assert client.get("/api/v1/system/status", headers=employee).status_code == 403
+
+
+def test_health_answers_503_when_the_database_is_down(client, monkeypatch):
+    import app.main as main
+
+    class Broken:
+        def __enter__(self):
+            raise RuntimeError("db down")
+
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setattr(main, "SessionLocal", lambda: Broken())
+    r = client.get("/health")
+    assert r.status_code == 503 and r.json()["status"] == "degraded"

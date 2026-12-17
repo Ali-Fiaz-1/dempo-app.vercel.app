@@ -27,6 +27,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscure = true;
   bool _busy = false;
   String? _error;
+  String? _mfaToken; // set when the password was right and the account needs its 6-digit code
+  final _code = TextEditingController();
 
   String? _demoBusyEmail; // the demo account being signed in
 
@@ -46,11 +48,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _password.text = AppConfig.demoPassword;
     });
     try {
-      await ref.read(authControllerProvider.notifier).login(
+      final token = await ref.read(authControllerProvider.notifier).login(
             email: account.email,
             password: AppConfig.demoPassword,
             rememberMe: false,
           );
+      if (token != null && mounted) setState(() => _mfaToken = token);
     } catch (error) {
       if (mounted) setState(() => _error = friendlyError(error));
     } finally {
@@ -69,6 +72,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _code.dispose();
     super.dispose();
   }
 
@@ -79,11 +83,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
-      await ref.read(authControllerProvider.notifier).login(
+      final token = await ref.read(authControllerProvider.notifier).login(
             email: _email.text,
             password: _password.text,
             rememberMe: _rememberMe,
           );
+      if (token != null && mounted) setState(() => _mfaToken = token);
     } catch (error) {
       if (mounted) setState(() => _error = friendlyError(error));
     } finally {
@@ -91,9 +96,83 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Future<void> _submitCode() async {
+    final token = _mfaToken;
+    if (token == null || _code.text.trim().isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authControllerProvider.notifier).loginWithCode(mfaToken: token, code: _code.text, rememberMe: _rememberMe);
+    } catch (error) {
+      if (mounted) {
+        final message = friendlyError(error);
+        // After 5 minutes or a locked account the token is no use: go back to the first step.
+        final expired = error is ApiException && (error.statusCode == 401 && message.contains('took too long') || error.statusCode == 423);
+        setState(() {
+          _error = message;
+          if (expired) {
+            _mfaToken = null;
+            _code.clear();
+          }
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _codeStep(TextTheme text) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Align(alignment: Alignment.centerLeft, child: BrandMark(size: 36)),
+        const SizedBox(height: 32),
+        Text('Two-step sign-in', style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text('Open your authenticator app and type the 6-digit code for DEMPO. Lost your phone? Type one of your recovery codes.',
+            style: text.bodyMedium?.copyWith(color: context.colors.textSecondary)),
+        const SizedBox(height: 24),
+        if (_error != null) ...[
+          _ErrorBanner(message: _error!),
+          const SizedBox(height: 16),
+        ],
+        TextField(
+          controller: _code,
+          autofocus: true,
+          keyboardType: TextInputType.visiblePassword,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _busy ? null : _submitCode(),
+          decoration: const InputDecoration(labelText: 'Code', prefixIcon: Icon(Icons.pin_outlined)),
+        ),
+        const SizedBox(height: 20),
+        FilledButton(
+          onPressed: _busy ? null : _submitCode,
+          child: _busy
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              : const Text('Verify'),
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: _busy
+              ? null
+              : () => setState(() {
+                    _mfaToken = null;
+                    _code.clear();
+                    _error = null;
+                  }),
+          child: const Text('Back'),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    if (_mfaToken != null) return AuthLayout(child: _codeStep(text));
     return AuthLayout(
       child: Form(
         key: _formKey,

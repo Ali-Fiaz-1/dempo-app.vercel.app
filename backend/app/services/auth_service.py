@@ -44,7 +44,8 @@ def issue_tokens(db: Session, user: User, remember_me: bool) -> TokenPair:
     return TokenPair(access_token=access, refresh_token=create_refresh_token(user.id, jti, days), expires_in=expires_in)
 
 
-def login(db: Session, email: str, password: str, remember_me: bool, request: Request | None) -> tuple[User, TokenPair]:
+def login(db: Session, email: str, password: str, remember_me: bool, request: Request | None) -> tuple[User, TokenPair | None]:
+    """Checks the password. Returns no tokens when the user has two-step sign-in: the code comes next (see complete_login)."""
     email = email.strip().lower()
     user = db.scalar(select(User).where(User.email == email))
     now = utcnow()
@@ -84,13 +85,19 @@ def login(db: Session, email: str, password: str, remember_me: bool, request: Re
         db.commit()
         raise HTTPException(status.HTTP_403_FORBIDDEN, "No role is assigned to this account. Contact your administrator.")
 
+    if user.totp_enabled_at:
+        return user, None
+    return user, complete_login(db, user, remember_me, request)
+
+
+def complete_login(db: Session, user: User, remember_me: bool, request: Request | None, *, second_step: bool = False) -> TokenPair:
     user.failed_login_count = 0
     user.locked_until = None
-    user.last_login_at = now
+    user.last_login_at = utcnow()
     tokens = issue_tokens(db, user, remember_me)
-    audit.record(db, "login_success", user=user, details={"remember_me": remember_me}, request=request)
+    audit.record(db, "login_success", user=user, details={"remember_me": remember_me, "two_step": second_step}, request=request)
     db.commit()
-    return user, tokens
+    return tokens
 
 
 def refresh(db: Session, refresh_token: str) -> TokenPair:

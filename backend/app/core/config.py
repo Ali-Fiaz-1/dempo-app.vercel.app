@@ -29,6 +29,8 @@ class Settings(BaseSettings):
 
     # Email for account set-up and password reset (AUTH-01, AUTH-05). Without SMTP_HOST the emails are only
     # logged (development and staging); set the SMTP_* values to send real emails.
+    sentry_dsn: str | None = None  # optional: send errors to Sentry (needs the sentry-sdk package)
+
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_user: str | None = None

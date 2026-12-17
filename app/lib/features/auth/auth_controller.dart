@@ -50,13 +50,25 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  /// Throws [ApiException] with a message for the login form.
-  Future<void> login({required String email, required String password, required bool rememberMe}) async {
+  /// Throws [ApiException] with a message for the login form. Returns a token when this account has two-step
+  /// sign-in: the form then asks for the code and calls [loginWithCode]. Returns null once signed in.
+  Future<String?> login({required String email, required String password, required bool rememberMe}) async {
     final data = await _api.post('/auth/login', data: {
       'email': email.trim(),
       'password': password,
       'remember_me': rememberMe,
     }) as Map<String, dynamic>;
+    if (data['mfa_required'] == true) return data['mfa_token'] as String;
+    await _finishLogin(data);
+    return null;
+  }
+
+  Future<void> loginWithCode({required String mfaToken, required String code, required bool rememberMe}) async {
+    final data = await _api.post('/auth/mfa/login', data: {'mfa_token': mfaToken, 'code': code.trim(), 'remember_me': rememberMe}) as Map<String, dynamic>;
+    await _finishLogin(data);
+  }
+
+  Future<void> _finishLogin(Map<String, dynamic> data) async {
     await ref.read(tokenStorageProvider).save(
           accessToken: data['access_token'] as String,
           refreshToken: data['refresh_token'] as String,

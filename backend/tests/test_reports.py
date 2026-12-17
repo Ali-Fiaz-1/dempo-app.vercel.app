@@ -201,3 +201,28 @@ def test_webhooks_are_signed_and_never_break_an_alert(client, admin, manager_lhr
     hook_id = client.get(f"{API}/webhooks", headers=admin).json()[0]["id"]
     assert client.post(f"{API}/webhooks/{hook_id}/test", headers=admin).json()["last_status"] == "Failed: TimeoutError"
     assert client.delete(f"{API}/webhooks/{hook_id}", headers=admin).status_code == 204
+
+
+def test_timesheet_counts_days_hours_and_overtime(client, admin, db, hira):
+    shift = hira.shift
+    assert shift is not None
+    day = att.today_local() - timedelta(days=1)  # Tuesday 15 Dec
+    s_start, s_end = att.at_local(day, shift.start_time), att.at_local(day, shift.end_time)
+    # in 30 min early, out 90 min after the end, with 20 break minutes
+    rec = Attendance(employee_id=hira.id, work_date=day, check_in_at=s_start - timedelta(minutes=30), check_out_at=s_end + timedelta(minutes=90),
+                     check_in_source="manual", break_minutes=20)
+    att.apply_times(rec, shift)
+    db.add(rec)
+    db.commit()
+    shift_minutes = att.minutes_between(s_start, s_end)
+    params = {"start": day.isoformat(), "end": day.isoformat(), "employee_id": str(hira.id)}
+    body = client.get(f"{API}/reports/timesheet", params=params, headers=admin).json()
+    row = body["rows"][0]
+    cols = body["columns"]
+    get = lambda name: row[cols.index(name)]  # noqa: E731
+    assert get("Days to work") == 1 and get("Days present") == 1 and get("Absent days") == 0
+    assert get("Hours worked") == round((shift_minutes + 30 + 90 - 20) / 60, 2)
+    assert get("Overtime (hours)") == 2.0  # 30 min before + 90 min after
+    # the export has the same rows
+    csv_text = client.get(f"{API}/reports/timesheet/export", params={**params, "format": "csv"}, headers=admin).content.decode("utf-8-sig")
+    assert len(csv_text.strip().splitlines()) == 2

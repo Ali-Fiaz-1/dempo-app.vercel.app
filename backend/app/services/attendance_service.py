@@ -22,11 +22,11 @@ from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from app.core.config import settings
 from app.core.timeutil import utcnow
-from app.models import Attendance, Branch, Employee, Holiday, LeaveRequest, Shift, User
+from app.models import Attendance, Branch, Employee, Holiday, LeaveRequest, RosterEntry, Shift, User
 
 # ---------------------------------------------------------------- time helpers
 
@@ -146,7 +146,7 @@ def check_in(
     record.check_in_at = utcnow()
     record.check_in_source = source
     record.presence_confirmed = presence_confirmed
-    apply_times(record, employee.shift)
+    apply_times(record, shift_on(employee, day))
     db.flush()
     return record
 
@@ -165,7 +165,7 @@ def check_out(
         raise HTTPException(status.HTTP_409_CONFLICT, "You have already checked out today.")
     record.check_out_at = max(utcnow(), record.check_in_at + timedelta(seconds=1))
     record.check_out_source = source
-    apply_times(record, employee.shift)
+    apply_times(record, shift_on(employee, record.work_date))
     db.flush()
     return record
 
@@ -204,6 +204,44 @@ def correct(
 
 def is_working_day(branch: Branch, day: date) -> bool:
     return day.weekday() in (branch.working_days or [])
+
+
+# ---------------------------------------------------------------- the roster (planned shifts per day)
+
+
+def _roster(session: Session, day: date) -> dict:
+    """{employee_id: shift_id or None} planned for a day. Read once per day and kept for the life of the session."""
+    cache = session.info.setdefault("roster", {})
+    if day not in cache:
+        cache[day] = {r.employee_id: r.shift_id for r in session.scalars(select(RosterEntry).where(RosterEntry.work_date == day))}
+    return cache[day]
+
+
+def forget_roster(session: Session) -> None:
+    """Call after the roster was changed."""
+    session.info.pop("roster", None)
+
+
+def shift_on(employee: Employee, day: date) -> Shift | None:
+    """The shift the employee works on a day: the planned one if the roster has the day, otherwise their usual shift."""
+    session = object_session(employee)
+    if session is None:
+        return employee.shift
+    roster = _roster(session, day)
+    if employee.id in roster:
+        shift_id = roster[employee.id]
+        return session.get(Shift, shift_id) if shift_id else None
+    return employee.shift
+
+
+def works_on(employee: Employee, day: date) -> bool:
+    """A working day for this person: the roster decides when it has the day, otherwise the branch's weekly offs."""
+    session = object_session(employee)
+    if session is not None:
+        roster = _roster(session, day)
+        if employee.id in roster:
+            return roster[employee.id] is not None
+    return is_working_day(employee.branch, day)
 
 
 def holidays_between(db: Session, start: date, end: date) -> dict[tuple, str]:
@@ -247,7 +285,7 @@ def derive_status(
         return "leave"
     if holiday:
         return "holiday"
-    if not is_working_day(employee.branch, day):
+    if not works_on(employee, day):
         return "off"
     if record is not None and record.status == "absent":
         return "absent"
@@ -272,7 +310,7 @@ def close_day(db: Session, day: date) -> dict:
 
     absent_marked = auto_checkouts = 0
     for employee in employees:
-        if (employee.id, day) in leave or holiday_name(holidays, employee.branch_id, day) or not is_working_day(employee.branch, day):
+        if (employee.id, day) in leave or holiday_name(holidays, employee.branch_id, day) or not works_on(employee, day):
             continue
         record = records.get(employee.id)
         if record is None:
@@ -280,15 +318,16 @@ def close_day(db: Session, day: date) -> dict:
             absent.employee = employee
             db.add(absent)
             absent_marked += 1
-        elif record.check_in_at is not None and record.check_out_at is None and employee.shift is not None:
-            end = at_local(day, employee.shift.end_time)
+        elif record.check_in_at is not None and record.check_out_at is None and shift_on(employee, day) is not None:
+            shift = shift_on(employee, day)
+            end = at_local(day, shift.end_time)
             if record.check_in_source == "camera" and record.last_detected_at is not None:
                 end, source = min(record.last_detected_at, end), "camera"  # ATND-02: last detection, at most the shift end
             else:
                 source = "auto"
             if end > record.check_in_at:
                 record.check_out_at, record.check_out_source = end, source
-                apply_times(record, employee.shift)
+                apply_times(record, shift)
                 auto_checkouts += 1
     db.flush()
     return {"date": day, "absent_marked": absent_marked, "auto_checkouts": auto_checkouts}
@@ -308,9 +347,9 @@ def _expected_at_work(db: Session, employee: Employee, day: date, cache: dict) -
     key = (employee.id, day)
     if key not in cache:
         cache[key] = (
-            employee.status != "inactive" and employee.shift is not None
+            employee.status != "inactive" and shift_on(employee, day) is not None
             and (employee.joining_date is None or employee.joining_date <= day)
-            and is_working_day(employee.branch, day)
+            and works_on(employee, day)
             and not holiday_name(holidays_between(db, day, day), employee.branch_id, day)
             and not approved_leave_days(db, [employee.id], day, day)
         )
@@ -323,7 +362,7 @@ def register_detection(db: Session, employee: Employee, at: datetime, present: b
     day = to_local(at).date()
     if not _expected_at_work(db, employee, day, cache):
         return
-    shift = employee.shift
+    shift = shift_on(employee, day)
     start, end = at_local(day, shift.start_time), at_local(day, shift.end_time)
     if not (start <= at <= end):
         return  # outside the shift window

@@ -31,6 +31,16 @@ class AccountApi {
 
   Future<Map<String, dynamic>> removePhoto() async => await _api.delete('/auth/me/photo') as Map<String, dynamic>;
 
+  /// Two-step sign-in: start (returns the key to type into the authenticator app), turn on with a first code, turn off.
+  Future<String> mfaSetup() async => ((await _api.post('/auth/mfa/setup')) as Map<String, dynamic>)['secret'] as String;
+
+  Future<List<String>> mfaEnable(String code) async =>
+      (((await _api.post('/auth/mfa/enable', data: {'code': code})) as Map<String, dynamic>)['recovery_codes'] as List).cast<String>();
+
+  Future<void> mfaDisable(String password, String code) => _api.post('/auth/mfa/disable', data: {'password': password, 'code': code});
+
+  Future<List<int>> myData() => _api.download('/auth/me/data');
+
   Future<String> monitoringNotice() async => ((await _api.get('/auth/monitoring-notice')) as Map<String, dynamic>)['text'] as String;
 
   Future<void> acceptMonitoringNotice() => _api.post('/auth/accept-monitoring-notice');

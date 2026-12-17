@@ -1,3 +1,5 @@
+import 'corrections_tab.dart';
+import 'roster_tab.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -42,7 +44,7 @@ class AttendanceScreen extends ConsumerWidget {
     final me = ref.watch(currentUserProvider);
     final mine = me.can(Perm.attendanceSelf) && me.employeeId != null;
     final team = me.canAny([Perm.attendanceManage, Perm.attendanceApprove]);
-    final tabs = [if (mine) 'My day', if (team) 'Team', if (team) 'Records'];
+    final tabs = [if (mine) 'My day', if (team) 'Team', if (team) 'Records', if (mine || team) 'Corrections', if (mine || team) 'Roster'];
     return DefaultTabController(
       length: tabs.length,
       child: Padding(
@@ -55,7 +57,7 @@ class AttendanceScreen extends ConsumerWidget {
             if (tabs.length > 1) TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [for (final t in tabs) Tab(text: t)]),
             const SizedBox(height: 12),
             Expanded(
-              child: TabBarView(children: [if (mine) const _MyDayTab(), if (team) const _TeamTab(), if (team) const _RecordsTab()]),
+              child: TabBarView(children: [if (mine) const _MyDayTab(), if (team) const _TeamTab(), if (team) const _RecordsTab(), if (mine || team) const CorrectionsTab(), if (mine || team) const RosterTab()]),
             ),
           ],
         ),

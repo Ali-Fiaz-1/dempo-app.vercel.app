@@ -44,6 +44,7 @@ class UserOut(ORMModel):
     branch: BranchRef | None
     is_active: bool
     has_password: bool = False  # False until the person has used the set-password link
+    mfa_enabled: bool = False  # two-step sign-in is on
     last_login_at: datetime | None
     employee_id: uuid.UUID | None = None
     employee_code: str | None = None

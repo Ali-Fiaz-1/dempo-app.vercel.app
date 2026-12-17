@@ -17,7 +17,7 @@ from app.services import audit, export, reports
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
 Viewer = Annotated[User, Depends(require(P.REPORTS_VIEW, P.REPORTS_SELF))]
-ReportKey = Literal["employee", "attendance", "performance", "branches", "tasks", "posture", "posture_log"]
+ReportKey = Literal["employee", "attendance", "performance", "branches", "tasks", "posture", "posture_log", "timesheet"]
 MAX_DAYS = 93
 
 

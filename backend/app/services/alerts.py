@@ -227,9 +227,10 @@ def _score_drop(db: Session, employees: list[Employee], now: datetime) -> int:
     today = att.today_local()
     due: list[tuple[Employee, str]] = []
     for e in employees:
-        if e.shift is None:
+        shift = att.shift_on(e, today)
+        if shift is None:
             continue
-        start, end = att.at_local(today, e.shift.start_time), att.at_local(today, e.shift.end_time)
+        start, end = att.at_local(today, shift.start_time), att.at_local(today, shift.end_time)
         mid = start + (end - start) / 2
         for point, moment in (("mid", mid), ("end", end)):
             if moment <= now < moment + timedelta(hours=1):
@@ -262,7 +263,7 @@ def _score_drop(db: Session, employees: list[Employee], now: datetime) -> int:
 
 def _late_and_overwork(db: Session, employees: list[Employee], now: datetime) -> int:
     today = att.today_local()
-    by_id = {e.id: e for e in employees if e.shift is not None}
+    by_id = {e.id: e for e in employees if att.shift_on(e, today) is not None}
     if not by_id:
         return 0
     cfg = company.get(db)
@@ -273,10 +274,10 @@ def _late_and_overwork(db: Session, employees: list[Employee], now: datetime) ->
             raised += bool(raise_alert(
                 db, kind="late", severity="low", employee=e, link="/attendance", dedupe_key=f"late:{e.id}:{today}",
                 at=record.check_in_at, title=f"{e.full_name} arrived {record.late_minutes} min late",
-                body=f"Checked in at {att.local_hhmm(record.check_in_at)}; the shift starts at {e.shift.start_time.strftime('%H:%M')}.",
+                body=f"Checked in at {att.local_hhmm(record.check_in_at)}; the shift starts at {att.shift_on(e, today).start_time.strftime('%H:%M')}.",
                 recipients=branch_managers(db, e.branch_id),
             ))
-        end = att.at_local(today, e.shift.end_time)
+        end = att.at_local(today, att.shift_on(e, today).end_time)
         if (
             record.check_in_at is not None and record.check_out_at is None and record.last_detected_at is not None
             and now - record.last_detected_at <= timedelta(minutes=10) and now >= end + timedelta(minutes=cfg.alert_overwork_minutes)

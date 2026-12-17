@@ -39,6 +39,11 @@ class User(UUIDPk, Timestamps, Base):
     token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     # AUTH-11: no camera result is recorded until the employee accepts the monitoring notice.
     monitoring_accepted_at: Mapped[datetime | None] = mapped_column(DateTime)
+    # Two-step sign-in (authenticator app). The secret is stored encrypted; recovery codes only as hashes.
+    totp_secret_encrypted: Mapped[str | None] = mapped_column(Text)
+    totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime)
+    totp_last_step: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    totp_recovery: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
 
     role: Mapped[Role | None] = relationship(back_populates="users", lazy="joined")
     branch: Mapped["Branch | None"] = relationship(foreign_keys=[branch_id], lazy="joined")  # noqa: F821

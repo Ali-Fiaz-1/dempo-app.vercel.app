@@ -66,7 +66,7 @@ menu). Press F11 for full screen. The page refreshes every 10 seconds.
 
 ## Operations
 
-- Health: `/health` (backend and database). Logs: `sh dempo.sh logs -f backend`.
+- Health: `/health` (backend and database; answers 503 when the database is down: use it for an uptime monitor). Status page: Settings > System status. Optional `SENTRY_DSN` sends errors to Sentry. Logs: `sh dempo.sh logs -f backend`.
 - Restart: `sh dempo.sh restart backend`.
 - Status of containers: `sh dempo.sh ps`.
 

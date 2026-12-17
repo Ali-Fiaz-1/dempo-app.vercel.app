@@ -91,3 +91,59 @@ class LeaveRequest(UUIDPk, Timestamps, Base):
 
     employee: Mapped["Employee"] = relationship(lazy="joined")  # noqa: F821
     decided_by: Mapped["User | None"] = relationship(lazy="joined")  # noqa: F821
+
+
+class CorrectionRequest(UUIDPk, Timestamps, Base):
+    """An employee asks for a day's check-in/out to be fixed ("I forgot to check out"). A manager or HR approves or rejects it;
+    approving writes the times through the normal correction (with its audit entry)."""
+
+    __tablename__ = "attendance_correction_requests"
+
+    employee_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("employees.id", ondelete="CASCADE"), index=True, nullable=False)
+    work_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    check_in_time: Mapped[time | None] = mapped_column(Time)  # local clock time wanted, or empty to keep the recorded one
+    check_out_time: Mapped[time | None] = mapped_column(Time)
+    reason: Mapped[str] = mapped_column(String(500), nullable=False)
+    status: Mapped[str] = mapped_column(String(12), nullable=False, default="pending")  # pending | approved | rejected | cancelled
+    decided_by_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime)
+    decision_comment: Mapped[str | None] = mapped_column(String(300))
+
+    employee: Mapped["Employee"] = relationship(lazy="joined")  # noqa: F821
+    decided_by: Mapped["User | None"] = relationship(lazy="joined")  # noqa: F821
+
+
+class RosterEntry(UUIDPk, Timestamps, Base):
+    """One planned day for one employee: which shift they work, or no shift at all (a rest day). It beats the employee's usual shift and
+    the branch's weekly offs on that day. Days without an entry follow the usual shift."""
+
+    __tablename__ = "roster_entries"
+    __table_args__ = (UniqueConstraint("employee_id", "work_date", name="uq_roster_employee_date"),)
+
+    employee_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("employees.id", ondelete="CASCADE"), index=True, nullable=False)
+    work_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    shift_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("shifts.id", ondelete="CASCADE"))  # empty = rest day
+
+    shift: Mapped["Shift | None"] = relationship(lazy="joined")
+
+
+class SwapRequest(UUIDPk, Timestamps, Base):
+    """An employee asks to swap one day with a colleague of the same branch (each takes the other's planned shift for that day).
+    The colleague agrees first, then a manager or HR approves; approving rewrites both roster entries."""
+
+    __tablename__ = "swap_requests"
+
+    requester_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("employees.id", ondelete="CASCADE"), index=True, nullable=False)
+    partner_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("employees.id", ondelete="CASCADE"), index=True, nullable=False)
+    work_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    reason: Mapped[str | None] = mapped_column(String(300))
+    # pending_partner -> pending_manager -> approved | rejected | cancelled
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending_partner")
+    partner_answered_at: Mapped[datetime | None] = mapped_column(DateTime)
+    decided_by_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime)
+    decision_comment: Mapped[str | None] = mapped_column(String(300))
+
+    requester: Mapped["Employee"] = relationship(foreign_keys=[requester_id], lazy="joined")  # noqa: F821
+    partner: Mapped["Employee"] = relationship(foreign_keys=[partner_id], lazy="joined")  # noqa: F821
+    decided_by: Mapped["User | None"] = relationship(lazy="joined")  # noqa: F821
