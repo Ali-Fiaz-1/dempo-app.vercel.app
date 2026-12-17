@@ -13,5 +13,6 @@ if [ "${CONFIRM:-}" != "yes" ]; then
   [ "$answer" = "yes" ] || { echo "Cancelled."; exit 1; }
 fi
 psql -v ON_ERROR_STOP=1 -q "$DB" -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
-gunzip -c "$FILE" | psql -v ON_ERROR_STOP=1 -q "$DB"
+# a dump made by a newer pg_dump may set options an older server does not know (transaction_timeout): leave that line out
+gunzip -c "$FILE" | grep -v '^SET transaction_timeout' | psql -v ON_ERROR_STOP=1 -q "$DB"
 echo "restored $FILE into $DB"

@@ -147,7 +147,7 @@ Requirements: ALRT-08 (Web Push), DASH-04 (wall display), NFR-05 (retention job)
 - **Wall display** (`/wall`, menu "Wall display"). Full screen, no menu: counts of Working, Idle, Inactive, Absent and On leave,
   the average score, then a rotating panel (top performers, who needs attention, open alerts). Refreshes every 10 seconds.
 - **Deployment** (`infra/vps/`): `docker-compose.prod.yml` (PostgreSQL, API, Caddy with automatic HTTPS, nightly backup, optional
-  AI), `Caddyfile`, `Dockerfile.web`, `.env.prod.example`, and the step-by-step guide `docs/DEPLOYMENT.md`.
+  AI), `Caddyfile`, `Dockerfile.web`, `env.prod.example`, and the step-by-step guide `docs/DEPLOYMENT.md`.
 - **Backups** (`infra/vps/backup.sh`, `restore.sh`): a compressed `pg_dump` every night at 02:00, 7 days kept, and a restore script.
   CI runs seed, backup, wipe, restore and compares the counts on PostgreSQL on every push.
 
