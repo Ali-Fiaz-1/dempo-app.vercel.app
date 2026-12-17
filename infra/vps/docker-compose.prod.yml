@@ -1,5 +1,5 @@
 # DEMPO on one Linux server (Ubuntu 22.04 or 24.04) with Docker. Steps are in docs/DEPLOYMENT.md.
-#   cp .env.prod.example .env.prod   (fill it in)
+#   cp env.prod.example .env.prod   (fill it in)
 #   flutter build web --release      (in ../../app; or take the build from GitHub Actions)
 #   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
 name: dempo

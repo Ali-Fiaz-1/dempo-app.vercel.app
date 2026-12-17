@@ -20,7 +20,7 @@ The AI service with cameras needs more CPU (see the sizing note in the requireme
 2. Install Docker: `curl -fsSL https://get.docker.com | sh`, then clone the repository.
 3. Build the app on any machine with Flutter, or take the artifact from GitHub Actions:
    `cd app && flutter build web --release` (copy `app/build/web` to the server's `app/build/web`).
-4. `cd infra/vps && cp .env.prod.example .env.prod` and fill in the values (domain, a long database password, `SECRET_KEY`,
+4. `cd infra/vps && cp env.prod.example .env.prod` and fill in the values (domain, a long database password, `SECRET_KEY`,
    `ENCRYPTION_KEY`, `AI_SERVICE_TOKEN`, the VAPID keys from `python backend/scripts/make_vapid_keys.py`, SMTP when you have it).
    Keep `ENCRYPTION_KEY` safe: without it the encrypted CNIC numbers cannot be read.
 5. `docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build`
