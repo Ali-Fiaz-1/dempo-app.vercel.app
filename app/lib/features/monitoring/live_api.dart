@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
@@ -256,6 +258,19 @@ class LiveApi {
 
   Future<LiveView> startCameraView(String cameraId) async =>
       LiveView.fromJson(await _api.post('/cameras/$cameraId/live-view') as Map<String, dynamic>);
+
+  /// Asks the office AI program for one picture of an IP camera (to draw zones on); it arrives within about 30 seconds.
+  Future<void> requestSnapshot(String cameraId) => _api.post('/cameras/$cameraId/snapshot/request');
+
+  /// The kept picture, or null when there is none yet.
+  Future<Uint8List?> snapshot(String cameraId) async {
+    try {
+      return Uint8List.fromList(await _api.download('/cameras/$cameraId/snapshot'));
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) return null;
+      rethrow;
+    }
+  }
 
   Future<void> endCameraView(String cameraId, String viewId) => _api.post('/cameras/$cameraId/live-view/$viewId/end');
 

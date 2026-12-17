@@ -11,7 +11,7 @@ from datetime import timedelta
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.models import AuditLog, Employee, FaceChallenge, Notification, PostureEvent
+from app.models import AuditLog, CameraSnapshot, Employee, FaceChallenge, Notification, PostureEvent
 from app.services import agent, alerts, scoring
 from app.services import attendance_service as att
 from app.services import company_settings as company
@@ -37,6 +37,7 @@ def purge(db: Session) -> dict:
     ):
         counts[name] = db.execute(delete(model).where(column < cutoff)).rowcount or 0
     counts["notifications"] = db.execute(delete(Notification).where(Notification.created_at < cutoff, Notification.read_at.is_not(None))).rowcount or 0
+    counts["camera_snapshots"] = db.execute(delete(CameraSnapshot).where(CameraSnapshot.taken_at < att.utcnow() - timedelta(hours=24))).rowcount or 0
     counts["face_challenges"] = db.execute(delete(FaceChallenge).where(FaceChallenge.expires_at < att.utcnow() - timedelta(days=1))).rowcount or 0
     return counts
 

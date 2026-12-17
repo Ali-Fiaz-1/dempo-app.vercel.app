@@ -78,6 +78,7 @@ class AiCamera(BaseModel):
     simulated_source: str | None
     frame_interval_seconds: int
     zones: list[AiZone]
+    snapshot_requested: bool = False  # send one picture now (the Super Admin wants to draw zones)
 
 
 class IngestResult(BaseModel):

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +40,8 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
   List<Pt>? _moved; // the selected zone's corners after dragging
   int? _dragIndex;
   LiveView? _picture;
+  Uint8List? _still; // a picture the office AI program took of an IP camera
+  bool _asking = false;
   bool _busy = false;
 
   LiveApi get _api => ref.read(liveApiProvider);
@@ -61,6 +64,7 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
   Future<void> _load() async {
     try {
       final cam = await _api.camera(widget.cameraId);
+      if (cam.sourceType == 'rtsp' && _still == null) _still = await _api.snapshot(widget.cameraId).catchError((_) => null);
       if (mounted) {
         setState(() {
           _camera = cam;
@@ -70,6 +74,30 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
       }
     } catch (e) {
       if (mounted) setState(() => _error = friendlyError(e));
+    }
+  }
+
+  /// IP cameras are read by the AI program inside the office, so the server cannot fetch a picture itself: ask for one and wait for it.
+  Future<void> _askForPicture() async {
+    setState(() => _asking = true);
+    try {
+      await _api.requestSnapshot(widget.cameraId);
+      for (var i = 0; i < 18 && mounted; i++) {
+        await Future<void>.delayed(const Duration(seconds: 5));
+        final fresh = await _api.snapshot(widget.cameraId);
+        if (fresh != null && (_still == null || fresh.length != _still!.length)) {
+          if (mounted) setState(() => _still = fresh);
+          if (mounted) showMessage(context, 'Picture received. Now draw the zones on it.');
+          return;
+        }
+      }
+      if (mounted) {
+        showMessage(context, 'No picture came. Is the AI program running in the office? Start it, or run: python -m dempo_ai.check', error: true);
+      }
+    } catch (e) {
+      if (mounted) showMessage(context, friendlyError(e), error: true);
+    } finally {
+      if (mounted) setState(() => _asking = false);
     }
   }
 
@@ -185,7 +213,15 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
                     Row(
                       children: [
                         Expanded(child: Text('Zones: ${cam.name}', style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w600))),
-                        if (_picture == null)
+                        if (widget.canEdit && cam.sourceType == 'rtsp')
+                          TextButton.icon(
+                            onPressed: _asking ? null : _askForPicture,
+                            icon: _asking
+                                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                                : const Icon(Icons.photo_camera_outlined, size: 18),
+                            label: Text(_asking ? 'Waiting for the AI program...' : (_still == null ? 'Get picture from camera' : 'Take a new picture')),
+                          )
+                        else if (_picture == null)
                           TextButton.icon(
                             onPressed: _showPicture,
                             icon: const Icon(Icons.image_outlined, size: 18),
@@ -238,6 +274,7 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
               fit: StackFit.expand,
               children: [
                 const ColoredBox(color: Color(0xFF1B2230)),
+                if (_still != null && picture?.playbackUrl == null) IgnorePointer(child: Image.memory(_still!, fit: BoxFit.fill, gaplessPlayback: true)),
                 if (picture?.playbackUrl != null) IgnorePointer(child: VideoView(src: picture!.playbackUrl, fit: 'fill')),
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -252,7 +289,7 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
                       selected: _selected,
                       moved: _moved,
                       drawing: _drawing,
-                      grid: picture?.playbackUrl == null,
+                      grid: picture?.playbackUrl == null && _still == null,
                     ),
                   ),
                 ),

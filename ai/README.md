@@ -59,6 +59,9 @@ Settings (`ai/.env` or environment): `BACKEND_URL`, `SERVICE_TOKEN` (= `AI_SERVI
 `WORKING_MOTION`, `IDLE_AFTER_MINUTES`, `INACTIVE_AFTER_MINUTES`, `ABSENT_PRESENT_RATIO`, `BAD_POSTURE_RATIO`, `HEARTBEAT_SECONDS`, `PROFILE_REFRESH_SECONDS`,
 `MIN_PERSON_CONFIDENCE`.
 
+- **Before the first real test run `python -m dempo_ai.check`** (see `docs/CAMERA-TEST-SHEET.md`). RTSP is read over TCP with 10 s timeouts; passwords are hidden in every message;
+  a dropped camera or a down server is retried and never stops the program; unsent results are kept and resent; cameras added in DEMPO start within about 20 s; a still picture is
+  sent only when the Super Admin asks for one (to draw zones).
 - It asks the backend for the cameras (`GET /ai/cameras`: address, video file, zones). Simulated cameras play a file from `samples/`
   in a loop; IP cameras use their RTSP address. A failing camera is retried every 10 s and never stops the others.
 - **Seat zones** (polygons as fractions of the frame): the person whose body centre is inside a seat zone is that seat's person.

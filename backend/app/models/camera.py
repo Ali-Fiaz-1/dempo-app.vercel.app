@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Index, Integer, LargeBinary, String, Text, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -29,8 +29,19 @@ class Camera(UUIDPk, Timestamps, Base):
     last_test_at: Mapped[datetime | None] = mapped_column(DateTime)
     last_test_message: Mapped[str | None] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    snapshot_requested_at: Mapped[datetime | None] = mapped_column(DateTime)  # the Super Admin asked for one picture to draw zones on
 
     zones: Mapped[list["Zone"]] = relationship(back_populates="camera", cascade="all, delete-orphan", order_by="Zone.name")
+
+
+class CameraSnapshot(UUIDPk, Timestamps, Base):
+    """One still picture per camera, only so the Super Admin can draw zones on it. Taken on request, deleted after 24 hours."""
+
+    __tablename__ = "camera_snapshots"
+
+    camera_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("cameras.id", ondelete="CASCADE"), unique=True, nullable=False)
+    image: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)  # JPEG
+    taken_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=utcnow)
 
 
 class Zone(UUIDPk, Timestamps, Base):

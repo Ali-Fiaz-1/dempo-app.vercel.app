@@ -6,11 +6,12 @@ Super Admin manages cameras. The Branch Manager can view the cameras of their ow
 import ipaddress
 import socket
 import uuid
+from datetime import timedelta
 from typing import Annotated
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -18,7 +19,7 @@ from app.api.deps import CurrentUser, DbSession, allowed_branch_ids, ensure_bran
 from app.core.permissions import P
 from app.core.security import decrypt_value, encrypt_value
 from app.core.timeutil import utcnow
-from app.models import Branch, Camera, Employee, User, Zone
+from app.models import Branch, Camera, CameraSnapshot, Employee, User, Zone
 from app.schemas.camera import (
     CameraCreate,
     CameraOut,
@@ -73,6 +74,21 @@ def tcp_probe(host: str, port: int, timeout: float = 3.0) -> tuple[bool, str]:
         return False, "The host name could not be found."
     except OSError as exc:
         return False, f"Could not connect to {host}:{port} ({exc.__class__.__name__})."
+
+
+def is_lan_host(host: str) -> bool:
+    """An address that only exists inside an office network (private or loopback IP, or a plain/.local name)."""
+    try:
+        ip = ipaddress.ip_address(host)
+        return ip.is_private or ip.is_loopback
+    except ValueError:
+        return "." not in host or host.lower().endswith((".local", ".lan", ".home", ".internal"))
+
+
+LAN_NOTE = (
+    "The server could not reach this camera. In the cloud setup this is normal for an office camera: the AI program in the office reads it. "
+    "Run python -m dempo_ai.check there. On an office server, check the address."
+)
 
 
 @router.get("", response_model=list[CameraOut], dependencies=[Viewer], summary="List cameras the user may see")
@@ -156,6 +172,41 @@ def delete_camera(camera_id: uuid.UUID, actor: Manager, request: Request, db: Db
     db.commit()
 
 
+SNAPSHOT_HOURS = 24
+
+
+@router.post("/{camera_id}/snapshot/request", status_code=status.HTTP_202_ACCEPTED, summary="Ask the AI program for one picture to draw zones on")
+def request_snapshot(camera_id: uuid.UUID, actor: Manager, request: Request, db: DbSession) -> dict:
+    camera = _get(db, camera_id)
+    if camera.source_type != "rtsp":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Only IP cameras need this.")
+    camera.snapshot_requested_at = utcnow()
+    audit.record(db, "camera_snapshot_requested", user=actor, entity="camera", entity_id=camera.id, request=request)
+    db.commit()
+    return {"requested": True, "message": "Asked. The AI program in the office sends the picture within about 30 seconds."}
+
+
+@router.get("/{camera_id}/snapshot", dependencies=[Viewer], summary="The one picture used for drawing zones (kept 24 hours)")
+def get_snapshot(camera_id: uuid.UUID, db: DbSession) -> Response:
+    shot = db.scalar(select(CameraSnapshot).where(CameraSnapshot.camera_id == camera_id))
+    if shot is not None and utcnow() - shot.taken_at > timedelta(hours=SNAPSHOT_HOURS):
+        db.delete(shot)
+        db.commit()
+        shot = None
+    if shot is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No picture yet.")
+    return Response(shot.image, media_type="image/jpeg", headers={"Cache-Control": "no-store", "X-Taken-At": shot.taken_at.isoformat() + "Z"})
+
+
+@router.delete("/{camera_id}/snapshot", status_code=status.HTTP_204_NO_CONTENT, summary="Delete the zone-drawing picture now")
+def delete_snapshot(camera_id: uuid.UUID, actor: Manager, request: Request, db: DbSession) -> None:
+    camera = _get(db, camera_id)
+    db.execute(delete(CameraSnapshot).where(CameraSnapshot.camera_id == camera.id))
+    camera.snapshot_requested_at = None
+    audit.record(db, "camera_snapshot_deleted", user=actor, entity="camera", entity_id=camera.id, request=request)
+    db.commit()
+
+
 @router.post("/{camera_id}/test", response_model=ConnectionTest, summary="Connection test: success or failure (CAMR-01)")
 def test_camera(camera_id: uuid.UUID, actor: Manager, request: Request, db: DbSession) -> ConnectionTest:
     camera = _get(db, camera_id)
@@ -167,6 +218,12 @@ def test_camera(camera_id: uuid.UUID, actor: Manager, request: Request, db: DbSe
             ok, message = False, "The stream address has no host."
         else:
             ok, message = tcp_probe(parts.hostname, parts.port or 554)
+            if not ok and is_lan_host(parts.hostname):
+                message = LAN_NOTE  # an office-only address: failing here says nothing about the camera, so the status stays as it was
+                camera.last_test_at, camera.last_test_message = utcnow(), message[:255]
+                audit.record(db, "camera_tested", user=actor, entity="camera", entity_id=camera.id, details={"ok": False, "lan": True}, request=request)
+                db.commit()
+                return ConnectionTest(ok=False, message=message, status=camera.status)
     camera.status = "online" if ok else "offline"
     camera.last_test_at = utcnow()
     camera.last_test_message = message[:255]

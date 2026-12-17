@@ -3,6 +3,8 @@
 Machine endpoints (/ai/...) use the AI service token, like the posture events.
 """
 
+import base64
+import binascii
 import uuid
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
@@ -10,13 +12,14 @@ from typing import Annotated
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from app.api.deps import CurrentUser, DbSession, allowed_branch_ids, ensure_branch_access, require
 from app.api.routes.posture import service_token
 from app.core.config import settings
 from app.core.permissions import P
-from app.models import Branch, Camera, CameraViewLog, User, Zone, ZoneCount
+from app.models import Branch, Camera, CameraSnapshot, CameraViewLog, User, Zone, ZoneCount
 from app.schemas.camera_live import (
     BranchHeadcount,
     CameraHealth,
@@ -70,6 +73,33 @@ def camera_heartbeat(body: HeartbeatBatch, db: DbSession) -> HeartbeatResult:
     camera_health.refresh_all(db, seen.values())
     db.commit()
     return HeartbeatResult(cameras=[_health(c) for c in seen.values()], unknown=unknown)
+
+
+class SnapshotIn(BaseModel):
+    camera_id: uuid.UUID
+    image_base64: str = Field(min_length=100, max_length=600_000)
+
+
+@router.post("/ai/camera-snapshot", dependencies=[Depends(service_token)], summary="AI service: one JPEG picture of a camera, only when it was asked for")
+def camera_snapshot(body: SnapshotIn, db: DbSession) -> dict:
+    camera = db.get(Camera, body.camera_id)
+    if camera is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown camera.")
+    if camera.snapshot_requested_at is None:  # never store a picture nobody asked for
+        raise HTTPException(status.HTTP_409_CONFLICT, "No picture was asked for.")
+    try:
+        data = base64.b64decode(body.image_base64, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "The picture is not valid base64.") from exc
+    if not data.startswith(b"\xff\xd8\xff") or len(data) > 450_000:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "The picture must be a JPEG of at most 450 KB.")
+    shot = db.scalar(select(CameraSnapshot).where(CameraSnapshot.camera_id == camera.id))
+    if shot is None:
+        db.add(CameraSnapshot(camera_id=camera.id, image=data, taken_at=att.utcnow()))
+    else:
+        shot.image, shot.taken_at = data, att.utcnow()
+    db.commit()
+    return {"stored": True}
 
 
 @router.post("/ai/zone-counts", response_model=ZoneCountResult, dependencies=[Depends(service_token)],

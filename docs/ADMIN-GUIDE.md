@@ -48,6 +48,8 @@ Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
 3. On a computer that can reach the cameras run the AI service: `python -m dempo_ai.run` (see `ai/README.md`; the Docker profile `ai` does the
    same). It reads each active camera, analyses posture and activity locally and sends only numbers (never video) to the API with the service token (`AI_SERVICE_TOKEN` on the server, `SERVICE_TOKEN` for the AI service; the same value).
 4. *Cameras* shows each camera's health (online, offline since, last frame). An offline camera raises an alert.
+5. **Check a real camera first:** on the AI computer run `python -m dempo_ai.check` (it tests the server, token, camera address, picture quality, people and seats and tells you what to fix). The whole real-camera procedure is in `docs/CAMERA-TEST-SHEET.md`.
+6. `BACKEND_URL` is the API address and ends with `/api/v1`. When DEMPO runs in the cloud, the server cannot reach an office camera: the *Connection test* button then says so and does not mark the camera offline; the AI program in the office turns it Online. To draw zones on an IP camera, press *Get picture from camera* in the zone editor: the AI program sends one still picture (kept 24 hours, deletable).
 
 CPU sizing is not measured yet for many cameras: test with the real cameras at handover and size the AI computer from that. Measured accuracy (AI rounds 1 and 2, public clips) is in `docs/AI-MEASUREMENT-ROUND-2.md`;
 posture 75% and movement 50% were below the 85% target, so treat the AI score as a helper and keep human review on. **Webcam mode** is an alternative

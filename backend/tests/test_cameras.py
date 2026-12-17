@@ -92,9 +92,15 @@ def test_connection_test(client, admin, monkeypatch):
     assert client.get(f"{API}/cameras/{camera['id']}", headers=admin).json()["status"] == "online"
 
     monkeypatch.setattr(camera_routes, "tcp_probe", lambda host, port, timeout=3.0: (False, "Could not connect."))
+    # an office-only address (192.168.x.x): a failure says nothing about the camera, so the status is kept and the message explains why
     failed = client.post(f"{API}/cameras/{camera['id']}/test", headers=admin).json()
-    assert failed["ok"] is False and failed["status"] == "offline"
-    assert client.get(f"{API}/cameras/{camera['id']}", headers=admin).json()["last_test_message"] == "Could not connect."
+    assert failed["ok"] is False and failed["status"] == "online" and "AI program" in failed["message"]
+    assert "dempo_ai.check" in client.get(f"{API}/cameras/{camera['id']}", headers=admin).json()["last_test_message"]
+    # a public address that cannot be reached really is offline
+    public = client.patch(f"{API}/cameras/{camera['id']}", json={"stream_url": "rtsp://user:pw@cam.example.com:554/s1"}, headers=admin)
+    assert public.status_code == 200
+    down = client.post(f"{API}/cameras/{camera['id']}/test", headers=admin).json()
+    assert down["ok"] is False and down["status"] == "offline" and down["message"] == "Could not connect."
 
     simulated = client.post(f"{API}/cameras/{lahore_camera(client, admin)['id']}/test", headers=admin).json()
     assert simulated["ok"] is True and "in a loop" in simulated["message"]
@@ -193,3 +199,49 @@ def test_deleting_a_zone_frees_the_seat(client, admin):
     assert client.delete(f"{API}/cameras/zones/{seat_1['id']}", headers=admin).status_code == 204
     hira = find_employee(client, admin, "employee@dempo.test")
     assert add_zone(client, admin, camera["id"], name="New seat", employee_id=hira["id"]).status_code == 201
+
+
+def test_zone_picture_is_taken_on_request_only_and_expires(client, admin, hr, db_session, monkeypatch):
+    import base64
+    from datetime import timedelta
+
+    from app.core.config import settings
+    from app.core.timeutil import utcnow
+    from app.models import CameraSnapshot
+
+    monkeypatch.setattr(settings, "ai_service_token", "tok")
+    svc = {"Authorization": "Bearer tok"}
+    camera = rtsp_camera(client, admin).json()
+    jpeg = base64.b64encode(b"\xff\xd8\xff\xe0" + b"x" * 400).decode()
+    # nothing was asked for, so nothing is stored
+    assert client.post(f"{API}/ai/camera-snapshot", json={"camera_id": camera["id"], "image_base64": jpeg}, headers=svc).status_code == 409
+    assert client.get(f"{API}/cameras/{camera['id']}/snapshot", headers=admin).status_code == 404
+    # only the Super Admin can ask
+    assert client.post(f"{API}/cameras/{camera['id']}/snapshot/request", headers=hr).status_code == 403
+    assert client.post(f"{API}/cameras/{camera['id']}/snapshot/request", headers=admin).status_code == 202
+    listed = [c for c in client.get(f"{API}/ai/cameras", headers=svc).json() if c["id"] == camera["id"]][0]
+    assert listed["snapshot_requested"] is True
+    # the AI service delivers it; bad data is refused
+    assert client.post(f"{API}/ai/camera-snapshot", json={"camera_id": camera["id"], "image_base64": base64.b64encode(b"not a jpeg" * 20).decode()}, headers=svc).status_code == 422
+    assert client.post(f"{API}/ai/camera-snapshot", json={"camera_id": camera["id"], "image_base64": jpeg}, headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert client.post(f"{API}/ai/camera-snapshot", json={"camera_id": camera["id"], "image_base64": jpeg}, headers=svc).json() == {"stored": True}
+    got = client.get(f"{API}/cameras/{camera['id']}/snapshot", headers=admin)
+    assert got.status_code == 200 and got.headers["content-type"] == "image/jpeg" and got.headers["cache-control"] == "no-store"
+    assert got.content.startswith(b"\xff\xd8\xff")
+    assert client.get(f"{API}/cameras/{camera['id']}/snapshot", headers=hr).status_code == 403  # HR has no camera permission
+    # delivered, so the AI is not asked again
+    assert [c for c in client.get(f"{API}/ai/cameras", headers=svc).json() if c["id"] == camera["id"]][0]["snapshot_requested"] is False
+    # it expires after 24 hours
+    with db_session() as db:
+        shot = db.query(CameraSnapshot).one()
+        shot.taken_at = utcnow() - timedelta(hours=25)
+        db.commit()
+    assert client.get(f"{API}/cameras/{camera['id']}/snapshot", headers=admin).status_code == 404
+    with db_session() as db:
+        assert db.query(CameraSnapshot).count() == 0
+    # and can be deleted at once
+    client.post(f"{API}/cameras/{camera['id']}/snapshot/request", headers=admin)
+    client.post(f"{API}/ai/camera-snapshot", json={"camera_id": camera["id"], "image_base64": jpeg}, headers=svc)
+    assert client.delete(f"{API}/cameras/{camera['id']}/snapshot", headers=admin).status_code == 204
+    assert client.get(f"{API}/cameras/{camera['id']}/snapshot", headers=admin).status_code == 404
+    assert utcnow()

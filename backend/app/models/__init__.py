@@ -13,7 +13,7 @@ from app.models.attendance import (
 )
 from app.models.audit import AuditLog
 from app.models.auth_token import PasswordToken
-from app.models.camera import Camera, CameraStatusChange, CameraViewLog, Zone, ZoneCount
+from app.models.camera import Camera, CameraSnapshot, CameraStatusChange, CameraViewLog, Zone, ZoneCount
 from app.models.document import Document
 from app.models.employee import Employee
 from app.models.face import FaceChallenge, FaceProfile
@@ -32,7 +32,8 @@ from app.models.user import RefreshToken, Role, User
 from app.models.view_session import ViewSession
 
 __all__ = [
-    "Alert", "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraStatusChange", "CameraViewLog", "ChatMessage", "CompanySettings",
+    "Alert", "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraSnapshot",
+    "CameraStatusChange", "CameraViewLog", "ChatMessage", "CompanySettings",
     "CorrectionRequest", "DailyScore", "Department", "Document", "Employee", "FaceChallenge", "FaceProfile", "GameScore", "Holiday", "LeavePolicy",
     "LeaveRequest", "Notification", "PasswordToken", "Photo", "PostureEvent", "PushSubscription", "RefreshToken", "Role", "RosterEntry",
     "ScoreRule", "Shift", "Suggestion", "SwapRequest", "Task", "TaskAttachment", "TaskComment", "ThresholdProfile", "User", "ViewSession",

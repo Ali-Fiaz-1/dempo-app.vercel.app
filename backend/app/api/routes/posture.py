@@ -8,7 +8,7 @@ camera is working (CAMR-03).
 
 import hmac
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
@@ -19,7 +19,7 @@ from app.core.config import settings
 from app.core.permissions import P, Scope
 from app.core.security import decrypt_value
 from app.core.timeutil import utcnow
-from app.models import Camera, Employee, PostureEvent, ThresholdProfile, User, Zone
+from app.models import Camera, CameraSnapshot, Employee, PostureEvent, ThresholdProfile, User, Zone
 from app.schemas.common import Page
 from app.schemas.posture import AiCamera, AiProfile, AiZone, IngestResult, PostureEventBatch, PostureEventOut, WebcamBatch
 from app.services import alerts, camera_health
@@ -124,6 +124,15 @@ def list_events(
 # ---------------------------------------------------------------- what the AI service runs
 
 
+def snapshot_wanted(db, camera) -> bool:
+    """A picture was asked for in the last 10 minutes and has not been delivered yet."""
+    asked = camera.snapshot_requested_at
+    if asked is None or utcnow() - asked > timedelta(minutes=10):
+        return False
+    taken = db.scalar(select(CameraSnapshot.taken_at).where(CameraSnapshot.camera_id == camera.id))
+    return taken is None or taken < asked
+
+
 @router.get("/ai/cameras", response_model=list[AiCamera], dependencies=[Depends(service_token)], summary="AI service: the cameras to run, with their zones")
 def cameras_for_ai(db: DbSession) -> list[AiCamera]:
     rows = db.scalars(select(Camera).where(Camera.is_active.is_(True), Camera.source_type != "webcam").order_by(Camera.name)).unique()
@@ -140,6 +149,7 @@ def cameras_for_ai(db: DbSession) -> list[AiCamera]:
         AiCamera(
             id=c.id, name=c.name, branch_id=c.branch_id, source_type=c.source_type, stream_url=decrypt_value(c.stream_url_encrypted),
             simulated_source=c.simulated_source, frame_interval_seconds=c.frame_interval_seconds,
+            snapshot_requested=snapshot_wanted(db, c),
             zones=[AiZone(id=z.id, name=z.name, zone_type=z.zone_type, polygon=z.polygon, has_employee=z.employee_id is not None,
                           profile=profile(z)) for z in c.zones],
         )
