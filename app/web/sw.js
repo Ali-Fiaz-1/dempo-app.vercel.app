@@ -4,7 +4,7 @@
  * - Network first: users always get the newest build when online; the cache is only a fallback.
  * - API calls (another origin) are never cached; live data needs a connection.
  */
-const CACHE = 'dempo-shell-v3';
+const CACHE = 'dempo-shell-v4';
 const SHELL = [
   './',
   'index.html',

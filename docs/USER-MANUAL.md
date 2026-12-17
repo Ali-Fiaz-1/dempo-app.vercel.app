@@ -92,7 +92,7 @@ view is written to the audit log.
 
 ## 8. Quick answers
 
-- *I cannot check in with my face.* Check light and distance (arm's length, face lit from the front). If it still fails, check in manually
+- *I cannot check in with my face.* Check light and distance (arm's length, face lit from the front). In a dim room the camera picture is brightened automatically, but if the screen says *Too dark*, turn on a light or face a window. You have 25 seconds to do the action it asks (blink, smile, turn your head or nod). If it still fails, check in manually
   (tap *Check in*, the entry is labelled "manual") or ask HR to reset your face and enrol again. If your branch allows face only, ask your manager to add the entry.
 - *Why am I marked late?* Check-in after shift start plus the grace minutes. The exact minutes are shown.
 - *Why is my score missing today?* No data yet for the day. Scores are final after the nightly run.
