@@ -129,3 +129,27 @@ generated data.
 
 Code: `backend/app/services/reports.py`, `export.py`, `agent.py`, `webhooks.py`; routes `reports.py` and `suggestions.py`; migration
 0013; `app/lib/features/reports/`, `app/lib/features/suggestions/`; tests `backend/tests/test_reports.py`, `app/test/reports_test.dart`.
+
+## Part 4.4 – Operations: scheduler, Web Push, wall display, deployment, backups (done 17 Dec 2026)
+
+Requirements: ALRT-08 (Web Push), DASH-04 (wall display), NFR-05 (retention job), NFR-06 (backups), deployment package.
+
+- **Scheduler.** `app/services/jobs.py`: `tick` (the time-based alert rules for everyone, every 5 minutes) and `nightly` (close
+  yesterday, finalise scores, run the AI suggestion rules, delete data older than the retention setting: posture events, audit
+  log, read notifications). Three ways to run them: inside the API process (`SCHEDULER_ENABLED=true`, the VPS; a night already
+  in the audit log is never repeated), Vercel Cron (`/api/v1/system/cron/nightly`, added to `vercel.json`, needs `CRON_SECRET`),
+  or by hand (`POST /api/v1/system/run/{tick|nightly}`, Super Admin). Each run is in the audit log.
+- **Web Push (ALRT-08).** Subscriptions per browser (`push_subscriptions`, migration 0014), `GET /push/public-key`,
+  `POST /push/subscribe`, `POST /push/unsubscribe`. Every alert is pushed to its recipients after it is saved; a dead subscription
+  is removed and a failing push never stops the alert. Needs the VAPID pair (`scripts/make_vapid_keys.py`); without it the
+  Alerts page keeps the older "pop-up while the tab is open" option. The service worker (`web/sw.js`) shows the pop-up and opens
+  the alert on click. Turn on in the Alerts page.
+- **Wall display** (`/wall`, menu "Wall display"). Full screen, no menu: counts of Working, Idle, Inactive, Absent and On leave,
+  the average score, then a rotating panel (top performers, who needs attention, open alerts). Refreshes every 10 seconds.
+- **Deployment** (`infra/vps/`): `docker-compose.prod.yml` (PostgreSQL, API, Caddy with automatic HTTPS, nightly backup, optional
+  AI), `Caddyfile`, `Dockerfile.web`, `.env.prod.example`, and the step-by-step guide `docs/DEPLOYMENT.md`.
+- **Backups** (`infra/vps/backup.sh`, `restore.sh`): a compressed `pg_dump` every night at 02:00, 7 days kept, and a restore script.
+  CI runs seed, backup, wipe, restore and compares the counts on PostgreSQL on every push.
+
+Not verified: a real install on a VPS (none exists yet), and a push arriving on a real phone or Chrome. Both are done at the
+final test with the client's server. Video relay (TURN) was built in 3.4 and is set in `.env.prod`.

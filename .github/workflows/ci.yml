@@ -33,6 +33,25 @@ jobs:
           python -m app.seed
           alembic downgrade base
           alembic upgrade head
+      - name: Backup and restore on PostgreSQL (NFR-06)
+        env:
+          DATABASE_URL: postgresql+psycopg://dempo:dempo@localhost:5432/dempo
+          PGHOST: localhost
+          PGUSER: dempo
+          PGPASSWORD: dempo
+          PGDATABASE: dempo
+          BACKUP_DIR: ${{ runner.temp }}/backups
+          KEEP_DAYS: "7"
+        run: |
+          python -m app.seed
+          count() { psql -At -c "select (select count(*) from users) || ' users, ' || (select count(*) from employees) || ' employees, ' || (select count(*) from daily_scores) || ' scores'"; }
+          before="$(count)"; echo "before: $before"
+          sh ../infra/vps/backup.sh
+          psql -q -c "truncate users cascade"
+          CONFIRM=yes sh ../infra/vps/restore.sh "$(ls -t "$BACKUP_DIR"/dempo-*.sql.gz | head -1)"
+          after="$(count)"; echo "after:  $after"
+          test "$before" = "$after"
+          alembic current | grep -q "(head)"
     services:
       postgres:
         image: postgres:16-alpine

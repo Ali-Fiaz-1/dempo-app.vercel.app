@@ -7,7 +7,8 @@
     }
   },
   "crons": [
-    { "path": "/api/v1/attendance/cron/close-day", "schedule": "5 19 * * *" }
+    { "path": "/api/v1/attendance/cron/close-day", "schedule": "5 19 * * *" },
+    { "path": "/api/v1/system/cron/nightly", "schedule": "15 19 * * *" }
   ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/api/index" }

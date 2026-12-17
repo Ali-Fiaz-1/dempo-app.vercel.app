@@ -29,6 +29,7 @@ import '../features/tasks/tasks_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/alerts/alerts_screen.dart';
 import '../features/scores/scores_screen.dart';
+import '../features/wall/wall_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/suggestions/suggestions_screen.dart';
 import '../features/shell/coming_soon_screen.dart';
@@ -80,6 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state) => page(SetPasswordScreen(token: state.uri.queryParameters['token'], isNewAccount: false)),
       ),
       GoRoute(path: '/monitoring-notice', pageBuilder: (_, _) => page(const MonitoringNoticeScreen())),
+      GoRoute(path: '/wall', pageBuilder: (_, _) => page(const WallScreen())),
       ShellRoute(
         builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
         routes: [

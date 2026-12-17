@@ -1,0 +1,27 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Tells the app where the API is: the same address, so no rebuild is needed for another domain.
+	handle /config.js {
+		header Cache-Control "no-cache, no-store, must-revalidate"
+		header Content-Type "application/javascript"
+		respond `window.DEMPO_API_BASE_URL = "https://{$DOMAIN}/api/v1";`
+	}
+
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+	handle /health {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		root * /srv
+		@shell path / /index.html /sw.js /manifest.json /flutter_bootstrap.js /version.json
+		header @shell Cache-Control "no-cache, no-store, must-revalidate"
+		header X-Content-Type-Options nosniff
+		header Referrer-Policy strict-origin-when-cross-origin
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -202,6 +202,15 @@ const navSections = [
   ]),
   NavSection('Insights', [
     NavItem(
+      label: 'Wall display',
+      path: '/wall',
+      icon: Icons.tv_outlined,
+      selectedIcon: Icons.tv_rounded,
+      permissions: [Perm.monitoringView],
+      keywords: ['tv', 'screen', 'office', 'big screen', 'dashboard', 'live'],
+      description: 'Full-screen live status for a TV in the office.',
+    ),
+    NavItem(
       label: 'Alerts',
       path: '/alerts',
       icon: Icons.notification_important_outlined,

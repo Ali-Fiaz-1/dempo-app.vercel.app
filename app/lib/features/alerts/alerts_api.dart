@@ -119,6 +119,16 @@ class AlertsApi {
 
   Future<AlertSummary> summary() async => AlertSummary.fromJson(await _api.get('/alerts/summary') as Map<String, dynamic>);
 
+  /// The public key for Web Push, or null when the server has push switched off.
+  Future<String?> pushKey() async {
+    final data = await _api.get('/push/public-key') as Map<String, dynamic>;
+    return data['enabled'] == true ? data['public_key'] as String? : null;
+  }
+
+  Future<void> pushSubscribe(Map<String, dynamic> subscription) => _api.post('/push/subscribe', data: subscription);
+
+  Future<void> pushUnsubscribe(String endpoint) => _api.post('/push/unsubscribe', data: {'endpoint': endpoint});
+
   Future<AppAlert> acknowledge(String id) async => AppAlert.fromJson(await _api.post('/alerts/$id/acknowledge') as Map<String, dynamic>);
 }
 

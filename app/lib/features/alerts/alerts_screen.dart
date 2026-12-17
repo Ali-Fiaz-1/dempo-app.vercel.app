@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,7 @@ import '../../shared/widgets.dart';
 import '../notifications/notifications_api.dart' show timeAgo;
 import 'alerts_api.dart';
 import 'browser_alert_stub.dart' if (dart.library.js_interop) 'browser_alert_web.dart';
+import 'push_stub.dart' if (dart.library.js_interop) 'push_web.dart';
 
 /// ALRT-07: alert history with filters (type, severity, date, employee) and Acknowledge (who and when are stored).
 class AlertsScreen extends ConsumerStatefulWidget {
@@ -83,29 +86,32 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
           actions: [IconButton(tooltip: 'Refresh', onPressed: _reload, icon: const Icon(Icons.refresh_rounded))],
         ),
         const SizedBox(height: 12),
-        if (browserAlertsSupported() && _permission != 'granted')
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: SectionCard(
-              title: 'Browser notifications',
-              subtitle: _permission == 'denied'
-                  ? 'Notifications are blocked for this site. Allow them in the browser settings to get alerts as pop-ups.'
-                  : 'Get a pop-up when a new alert arrives while DEMPO is open in this browser.',
-              child: _permission == 'denied'
-                  ? const SizedBox.shrink()
-                  : Align(
-                      alignment: Alignment.centerLeft,
-                      child: FilledButton.icon(
-                        icon: const Icon(Icons.notifications_active_outlined),
-                        label: const Text('Turn on'),
-                        onPressed: () async {
-                          final result = await requestBrowserAlertPermission();
-                          if (mounted) setState(() => _permission = result);
-                        },
-                      ),
-                    ),
-            ),
-          ),
+        _PushCard(
+          fallback: browserAlertsSupported() && _permission != 'granted'
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: SectionCard(
+                    title: 'Browser notifications',
+                    subtitle: _permission == 'denied'
+                        ? 'Notifications are blocked for this site. Allow them in the browser settings to get alerts as pop-ups.'
+                        : 'Get a pop-up when a new alert arrives while DEMPO is open in this browser.',
+                    child: _permission == 'denied'
+                        ? const SizedBox.shrink()
+                        : Align(
+                            alignment: Alignment.centerLeft,
+                            child: FilledButton.icon(
+                              icon: const Icon(Icons.notifications_active_outlined),
+                              label: const Text('Turn on'),
+                              onPressed: () async {
+                                final result = await requestBrowserAlertPermission();
+                                if (mounted) setState(() => _permission = result);
+                              },
+                            ),
+                          ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
         Wrap(
           spacing: 10,
           runSpacing: 10,
@@ -356,6 +362,96 @@ class OpenAlertsCard extends ConsumerWidget {
             ]),
           ]);
         },
+      ),
+    );
+  }
+}
+
+/// ALRT-08: Web Push. When the server has push switched on and this browser supports it, one switch turns alerts on for this
+/// device, also when DEMPO is closed (iPhone and iPad: after Add to Home Screen). Otherwise the older open-tab pop-up card shows.
+class _PushCard extends ConsumerStatefulWidget {
+  const _PushCard({required this.fallback});
+
+  final Widget fallback;
+
+  @override
+  ConsumerState<_PushCard> createState() => _PushCardState();
+}
+
+class _PushCardState extends ConsumerState<_PushCard> {
+  String? _key; // null: the server has push off
+  bool _loaded = false;
+  bool _on = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    String? key;
+    var on = false;
+    try {
+      key = await ref.read(alertsApiProvider).pushKey();
+      on = key != null && pushSupported() && (await currentPushEndpoint()).isNotEmpty;
+    } catch (_) {
+      key = null;
+    }
+    if (mounted) {
+      setState(() {
+        _key = key;
+        _on = on;
+        _loaded = true;
+      });
+    }
+  }
+
+  Future<void> _toggle() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final api = ref.read(alertsApiProvider);
+      if (_on) {
+        final r = jsonDecode(await unsubscribePush()) as Map<String, dynamic>;
+        final endpoint = r['endpoint'] as String? ?? '';
+        if (endpoint.isNotEmpty) await api.pushUnsubscribe(endpoint);
+        _on = false;
+      } else {
+        final r = jsonDecode(await subscribePush(_key!)) as Map<String, dynamic>;
+        if (r['ok'] != true) throw r['error'] ?? 'Push could not be turned on.';
+        await api.pushSubscribe({'endpoint': r['endpoint'], 'p256dh': r['p256dh'], 'auth': r['auth'], 'user_agent': 'web'});
+        _on = true;
+      }
+    } catch (e) {
+      _error = e is String ? e : friendlyError(e);
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_loaded) return const SizedBox.shrink();
+    if (_key == null || !pushSupported()) return widget.fallback;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SectionCard(
+        title: 'Push notifications',
+        subtitle: _on
+            ? 'On for this device. New alerts arrive as a pop-up, also when DEMPO is closed.'
+            : 'Get new alerts as a pop-up on this device, also when DEMPO is closed.',
+        child: Row(children: [
+          FilledButton.icon(
+            icon: Icon(_on ? Icons.notifications_off_outlined : Icons.notifications_active_outlined),
+            label: Text(_on ? 'Turn off' : 'Turn on'),
+            onPressed: _busy ? null : _toggle,
+          ),
+          if (_error != null) Expanded(child: Padding(padding: const EdgeInsets.only(left: 12), child: Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 12)))),
+        ]),
       ),
     );
   }

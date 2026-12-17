@@ -4,7 +4,7 @@
  * - Network first: users always get the newest build when online; the cache is only a fallback.
  * - API calls (another origin) are never cached; live data needs a connection.
  */
-const CACHE = 'dempo-shell-v2';
+const CACHE = 'dempo-shell-v3';
 const SHELL = [
   './',
   'index.html',
@@ -56,4 +56,29 @@ self.addEventListener('fetch', (event) => {
         return Response.error();
       })
   );
+});
+
+// ---------------------------------------------------------------- Web Push (ALRT-08)
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) { data = { title: 'DEMPO', body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(data.title || 'DEMPO', {
+    body: data.body || '',
+    icon: 'icons/Icon-192.png',
+    badge: 'icons/Icon-192.png',
+    tag: data.link || 'dempo',
+    data: { link: data.link || '/alerts' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const link = (event.notification.data && event.notification.data.link) || '/alerts';
+  const target = new URL('./#' + link, self.registration.scope).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+    for (const client of clients) {
+      if ('focus' in client) { client.navigate(target); return client.focus(); }
+    }
+    return self.clients.openWindow(target);
+  }));
 });

@@ -1,5 +1,7 @@
 """DEMPO API entry point. Run locally with: uvicorn app.main:app --reload"""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -23,21 +25,34 @@ from app.api.routes import (
     misc,
     notifications,
     posture,
+    push,
     reports,
     roles,
     scores,
     shifts,
     suggestions,
+    system,
     tasks,
     threshold_profiles,
     users,
     view_sessions,
 )
 from app.api.routes import settings as settings_routes
+from app.core import scheduler
 from app.core.config import settings
 from app.core.database import SessionLocal
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    stop = scheduler.start() if settings.scheduler_enabled else None
+    yield
+    if stop is not None:
+        stop.set()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.app_name,
     version="0.1.1",
     description="Digital Employee Management & Performance Optimization – backend API.",
@@ -59,7 +74,7 @@ for router in (
     auth.router, users.router, roles.router, settings_routes.router, branches.router, departments.router, employee_import.router, employees.router,
     face.router, shifts.router, holidays.router, camera_live.router, cameras.router, attendance.router, leave.router, documents.router, posture.router,
     tasks.router, announcements.router, notifications.router, live.router, view_sessions.router, threshold_profiles.router,
-    scores.router, alerts.router, reports.router, suggestions.router, misc.router,
+    scores.router, alerts.router, reports.router, suggestions.router, push.router, system.router, misc.router,
 ):
     app.include_router(router, prefix=settings.api_prefix)
 

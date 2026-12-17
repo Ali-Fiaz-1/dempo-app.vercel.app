@@ -55,6 +55,12 @@ class Settings(BaseSettings):
     # Secrets for machine callers. Leave empty to switch the endpoint off.
     ai_service_token: str | None = None  # the AI service sends posture events with this token (POST-06)
     cron_secret: str | None = None  # the scheduler (Vercel Cron) closes the day with this secret (ATND-10)
+    scheduler_enabled: bool = False  # run the nightly and 5-minute jobs inside the API process (the VPS; Vercel uses its own cron)
+
+    # Web Push (ALRT-08). Make the pair with `python scripts/make_vapid_keys.py`. Without them push stays off.
+    vapid_public_key: str | None = None
+    vapid_private_key: str | None = None
+    vapid_subject: str = "mailto:admin@example.com"
 
     # Employee documents (EMPL-05)
     max_document_mb: int = 10

@@ -1,0 +1,4 @@
+# The built PWA (app/build/web) behind Caddy, which serves HTTPS and passes /api and /health to the backend.
+FROM caddy:2-alpine
+COPY app/build/web /srv
+COPY infra/vps/Caddyfile /etc/caddy/Caddyfile

@@ -32,6 +32,15 @@ class _FakeApi implements AlertsApi {
   Future<AlertSummary> summary() async => AlertSummary.fromJson({'open': 0, 'critical_open': 0, 'by_kind': <String, int>{}});
 
   @override
+  Future<String?> pushKey() async => null;
+
+  @override
+  Future<void> pushSubscribe(Map<String, dynamic> subscription) async {}
+
+  @override
+  Future<void> pushUnsubscribe(String endpoint) async {}
+
+  @override
   Future<AppAlert> acknowledge(String id) async {
     acknowledged.add(id);
     return items.first;
