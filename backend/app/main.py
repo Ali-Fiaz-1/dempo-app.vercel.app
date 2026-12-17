@@ -60,6 +60,19 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+@app.middleware("http")
+async def security_headers(request, call_next):
+    """NFR-04: standard browser protections on every API answer."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Cache-Control", "no-store") if request.url.path.startswith("/api/") else None
+    if settings.environment != "local":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,

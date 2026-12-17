@@ -126,3 +126,10 @@ class _Ctx:
 
     def __exit__(self, *exc):
         return False
+
+
+def test_security_headers_on_every_answer(client):
+    r = client.get("/health")
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["x-frame-options"] == "DENY"
+    assert r.headers["referrer-policy"] == "no-referrer"
