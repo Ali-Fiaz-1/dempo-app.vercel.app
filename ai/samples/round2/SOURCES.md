@@ -1,0 +1,29 @@
+# Round 2 test clips (local test material only)
+
+All from Mixkit (https://mixkit.co/license/#videoFree), free for use without attribution. Page URLs built from Mixkit titles/ids.
+
+| file | source page | license | duration | resolution | description |
+|---|---|---|---|---|---|
+| round2_01_upright_typing_headset_woman.mp4 | https://mixkit.co/free-stock-video/woman-with-headset-doing-customer-support-24060/ | Mixkit Free Video License | 28.0 s | 1280x720 @ 25 fps | Woman with headset sits upright typing and talking to camera, other people behind |
+| round2_02_upright_typing_laptop_woman.mp4 | https://mixkit.co/free-stock-video/young-female-employee-having-a-video-call-with-a-client-4844/ | Mixkit Free Video License | 12.0 s | 1280x720 @ 30 fps | Woman at desk types on laptop, then holds up a paper |
+| round2_03_upright_typing_desktop_man.mp4 | https://mixkit.co/free-stock-video/man-working-on-computer-in-an-office-at-night-39839/ | Mixkit Free Video License | 10.8 s | 1280x720 @ 24 fps | Man in shirt and tie sits at desktop computer working, office behind |
+| round2_04_slouching_hand_on_head_woman.mp4 | https://mixkit.co/free-stock-video/tired-woman-in-the-office-28748/ | Mixkit Free Video License | 19.8 s | 1280x720 @ 25 fps | Woman leans over laptop with head on hand, rubs eyes, tired |
+| round2_05_slouching_laptop_distressed.mp4 | https://mixkit.co/free-stock-video/young-very-frustrated-woman-in-front-of-her-computer-25575/ | Mixkit Free Video License | 15.0 s | 1280x720 @ 24 fps | Close-up woman at laptop, leans in, hand on forehead, distressed |
+| round2_06_slouching_hunched_man_vertical.mp4 | https://mixkit.co/free-stock-video/exhausted-man-working-in-an-office-overtime-39854/ | Mixkit Free Video License | 12.0 s | 720x1280 @ 24 fps | Vertical clip, man hunched at desk computer, hand on head, side view |
+| round2_07_head_down_desk_sleeping.mp4 | https://mixkit.co/free-stock-video/tired-man-sleeping-at-his-desk-in-the-office-24055/ | Mixkit Free Video License | 12.2 s | 1280x720 @ 25 fps | Man sleeps with head and arms down on desk |
+| round2_08_slumped_then_leaves_frame.mp4 | https://mixkit.co/free-stock-video/exhausted-worker-having-a-break-late-at-night-24063/ | Mixkit Free Video License | 25.6 s | 1280x720 @ 25 fps | Man slumped at desk rubs face, then stands up with back to camera |
+| round2_09_leaning_back_feet_up.mp4 | https://mixkit.co/free-stock-video/man-fed-up-with-work-in-the-office-drinks-coffee-23712/ | Mixkit Free Video License | 15.2 s | 1280x720 @ 25 fps | Man at laptop leans far back with feet on desk, drinks coffee |
+| round2_10_still_reading_laptop_vertical.mp4 | https://mixkit.co/free-stock-video/business-woman-working-from-home-4956/ | Mixkit Free Video License | 10.3 s | 720x1280 @ 24 fps | Vertical clip, woman in glasses sits mostly still at laptop, far from camera |
+| round2_11_still_writing_woman.mp4 | https://mixkit.co/free-stock-video/young-woman-working-remotely-4957/ | Mixkit Free Video License | 12.0 s | 1280x720 @ 24 fps | Woman side view writing notes at laptop, little movement |
+| round2_12_still_bored_two_men.mp4 | https://mixkit.co/free-stock-video/bored-young-office-workers-in-an-office-4607/ | Mixkit Free Video License | 25.0 s | 1280x720 @ 25 fps | Two men at office desk sit slumped and bored, head on hand, little movement |
+| round2_13_absent_empty_office.mp4 | https://mixkit.co/free-stock-video/empty-office-space-15478/ | Mixkit Free Video License | 37.4 s | 1280x720 @ 30 fps | Empty office hall, nobody present |
+| round2_14_leaves_frame_topdown.mp4 | https://mixkit.co/free-stock-video/people-ending-a-business-meeting-4802/ | Mixkit Free Video License | 10.7 s | 1280x720 @ 30 fps | Top-down view, two people at table shake hands and both leave, empty chairs at end |
+| round2_15_phone_two_people_greenscreen.mp4 | https://mixkit.co/free-stock-video/young-entrepreneurs-on-phone-call-42637/ | Mixkit Free Video License | 10.7 s | 1280x720 @ 24 fps | Man and woman stand talking on phones against green screen |
+| round2_16_phone_standing_man_greenscreen.mp4 | https://mixkit.co/free-stock-video/businessman-answering-a-phone-call-24356/ | Mixkit Free Video License | 22.1 s | 1280x720 @ 25 fps | Full-body man in suit standing on phone call, green screen |
+| round2_17_talking_callcenter_pair.mp4 | https://mixkit.co/free-stock-video/a-pair-of-employees-working-in-a-call-center-4603/ | Mixkit Free Video License | 13.2 s | 1280x720 @ 25 fps | Two headset employees talk seated, woman turns and smiles to camera |
+| round2_18_talking_seated_woman.mp4 | https://mixkit.co/free-stock-video/therapist-in-his-office-talking-to-the-camera-4834/ | Mixkit Free Video License | 15.1 s | 1280x720 @ 30 fps | Woman in white coat seated at desk talks to camera, arms crossed |
+| round2_19_multi_open_office_topdown.mp4 | https://mixkit.co/free-stock-video/open-office-space-914/ | Mixkit Free Video License | 20.6 s | 1280x720 @ 24 fps | High-angle open-plan office with many people at desks |
+| round2_20_multi_busy_office.mp4 | https://mixkit.co/free-stock-video/busy-office-space-918/ | Mixkit Free Video License | 11.8 s | 1280x720 @ 24 fps | Wide shot of busy open office with many people working |
+| round2_21_multi_meeting_table.mp4 | https://mixkit.co/free-stock-video/people-having-a-work-meeting-around-a-table-4547/ | Mixkit Free Video License | 28.3 s | 1280x720 @ 30 fps | Four people around a meeting table, talking, high-five at end |
+| round2_22_multi_two_people_laptop.mp4 | https://mixkit.co/free-stock-video/two-people-working-in-a-large-office-4804/ | Mixkit Free Video License | 12.0 s | 1280x720 @ 30 fps | Woman facing camera at laptop, man in foreground, large office behind |
+| round2_23_standing_presenter_meeting.mp4 | https://mixkit.co/free-stock-video/presentation-during-a-work-team-meeting-42666/ | Mixkit Free Video License | 9.0 s | 1280x720 @ 24 fps | Person stands presenting at screen, three people seated at table |
