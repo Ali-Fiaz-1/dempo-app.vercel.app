@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
+import '../scores/score_rules_tab.dart';
 import 'profiles_tab.dart';
 import 'settings_api.dart';
 
@@ -74,7 +75,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
-              tabs: [Tab(text: 'Setup'), Tab(text: 'Company'), Tab(text: 'Branding'), Tab(text: 'Score weights'), Tab(text: 'AI profiles'), Tab(text: 'Data & privacy')],
+              tabs: [Tab(text: 'Setup'), Tab(text: 'Company'), Tab(text: 'Branding'), Tab(text: 'Scoring'), Tab(text: 'AI profiles'), Tab(text: 'Data & privacy')],
             ),
             const SizedBox(height: 16),
             Expanded(
@@ -87,7 +88,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             _SetupTab(setup: _setup!, onChanged: _load),
                             _CompanyTab(settings: s, onSave: _save),
                             _BrandingTab(settings: s, onSave: _save),
-                            _WeightsTab(settings: s, onSave: _save),
+                            const ScoreRulesTab(),
                             const ProfilesTab(),
                             _PrivacyTab(settings: s, onSave: _save),
                           ],
@@ -333,103 +334,6 @@ class _BrandingTabState extends State<_BrandingTab> {
         Align(
           alignment: Alignment.centerLeft,
           child: FilledButton(onPressed: () => widget.onSave({'logo_data_url': _logo ?? '', 'brand_color': _color}, 'Branding saved.'), child: const Text('Save branding')),
-        ),
-      ],
-    );
-  }
-}
-
-class _WeightsTab extends StatefulWidget {
-  const _WeightsTab({required this.settings, required this.onSave});
-
-  final CompanySettings settings;
-  final _Save onSave;
-
-  @override
-  State<_WeightsTab> createState() => _WeightsTabState();
-}
-
-class _WeightsTabState extends State<_WeightsTab> {
-  late final Map<String, double> _w = {
-    'attendance': widget.settings.wAttendance.toDouble(),
-    'active': widget.settings.wActive.toDouble(),
-    'posture': widget.settings.wPosture.toDouble(),
-    'tasks': widget.settings.wTasks.toDouble(),
-  };
-  static const _labels = {
-    'attendance': ('Attendance', 'Arriving on time and completing the day'),
-    'active': ('Active time', 'Time at the desk, seen by the cameras'),
-    'posture': ('Posture', 'Healthy sitting posture'),
-    'tasks': ('Tasks', 'Tasks finished on time'),
-  };
-
-  int get _total => _w.values.fold(0, (a, b) => a + b.round());
-
-  @override
-  Widget build(BuildContext context) {
-    final ok = _total == 100;
-    return ListView(
-      children: [
-        SectionCard(
-          title: 'Efficiency score weights',
-          subtitle: 'How much each part counts in the 0–100 score. They must add up to 100.',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final e in _labels.entries)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 200,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(e.value.$1, style: const TextStyle(fontWeight: FontWeight.w600)),
-                            Text(e.value.$2, style: TextStyle(color: context.colors.textMuted, fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                      Expanded(child: Slider(value: _w[e.key]!, min: 0, max: 100, divisions: 100, onChanged: (v) => setState(() => _w[e.key] = v))),
-                      SizedBox(width: 48, child: Text('${_w[e.key]!.round()}%', textAlign: TextAlign.end, style: const TextStyle(fontFeatures: tabularFigures))),
-                    ],
-                  ),
-                ),
-              Row(
-                children: [
-                  AppBadge('Total $_total%', color: ok ? AppColors.accent : AppColors.danger),
-                  const SizedBox(width: 12),
-                  if (!ok) Text('Change the sliders until the total is 100.', style: TextStyle(color: context.colors.textSecondary)),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                children: [
-                  FilledButton(
-                    onPressed: ok
-                        ? () => widget.onSave({
-                              'weight_attendance': _w['attendance']!.round(),
-                              'weight_active': _w['active']!.round(),
-                              'weight_posture': _w['posture']!.round(),
-                              'weight_tasks': _w['tasks']!.round(),
-                            }, 'Score weights saved.')
-                        : null,
-                    child: const Text('Save weights'),
-                  ),
-                  TextButton(
-                    onPressed: () => setState(() => _w
-                      ..['attendance'] = 25
-                      ..['active'] = 35
-                      ..['posture'] = 15
-                      ..['tasks'] = 25),
-                    child: const Text('Reset to default'),
-                  ),
-                ],
-              ),
-            ],
-          ),
         ),
       ],
     );

@@ -207,8 +207,7 @@ const navSections = [
       icon: Icons.leaderboard_outlined,
       selectedIcon: Icons.leaderboard_rounded,
       permissions: Perm.anyScores,
-      keywords: ['efficiency', 'ranking', 'top performer', 'performance'],
-      comingIn: 'Part 4.1',
+      keywords: ['efficiency', 'ranking', 'top performer', 'performance', 'goal', 'breakdown'],
       description: 'Daily efficiency scores, rankings and the top performers.',
     ),
     NavItem(

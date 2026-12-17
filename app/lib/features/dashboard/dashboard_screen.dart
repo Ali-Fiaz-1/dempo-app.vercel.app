@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
+import '../scores/scores_widgets.dart';
 import 'dashboard_sections.dart';
 
 final dashboardSummaryProvider = FutureProvider.autoDispose<DashboardSummary>((ref) async {
@@ -87,6 +88,7 @@ class _ManagerDashboard extends StatelessWidget {
       children: [
         _ResponsiveGrid(minTileWidth: 240, children: cards),
         if (me.can(Perm.attendanceManage)) ...[const SizedBox(height: 20), const TodaySection()],
+        if (me.can(Perm.scoresView)) ...[const SizedBox(height: 20), TeamScoreCard(onOpen: () => context.go('/scores'))],
         const SizedBox(height: 20),
         _ResponsiveGrid(
           minTileWidth: 360,
@@ -125,7 +127,13 @@ class _EmployeeDashboard extends StatelessWidget {
   final Me me;
 
   @override
-  Widget build(BuildContext context) => const MyDaySection();
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const MyDaySection(),
+          if (me.can(Perm.scoresSelf)) ...[const SizedBox(height: 20), MyScoreCard(onOpen: () => context.go('/scores'))],
+        ],
+      );
 }
 
 /// Lays children out in equal columns that wrap on narrow screens.

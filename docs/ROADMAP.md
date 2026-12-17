@@ -36,7 +36,7 @@ Each phase ends with a demo, a Git tag and a clean zip without passwords or keys
 
 | Part | Dates | What |
 |---|---|---|
-| 4.1 | 6 – 7 Jan | Daily efficiency score (Annex B), breakdown, rankings, top performer, goal progress |
+| 4.1 | 6 – 7 Jan | Daily efficiency score (Annex B), breakdown, rankings, top performer, goal progress **(done 17 Dec)** |
 | 4.2 | 8 Jan | Alerts: inactivity, bad posture, score drop, late, face mismatch, overwork; email and browser push |
 | 4.3 | 9 – 10 Jan | Five reports (PDF, CSV, Excel), AI suggestions and summaries, webhooks |
 | 4.4 | 11 – 12 Jan | Wall display mode, VPS with Docker, video relay and TURN, real-time updates, backups; AI round 2; demo 11 Jan |

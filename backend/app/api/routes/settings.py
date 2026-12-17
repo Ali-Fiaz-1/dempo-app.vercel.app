@@ -12,7 +12,7 @@ from app.core.permissions import P
 from app.core.timeutil import utcnow
 from app.models import Branch, Department, Employee, Holiday, Shift, User
 from app.schemas.settings import Branding, SettingsOut, SettingsUpdate, SetupStatus, SetupStep
-from app.services import audit
+from app.services import audit, scoring
 from app.services import company_settings as svc
 
 router = APIRouter(prefix="/settings", tags=["Settings"])
@@ -46,6 +46,7 @@ def update_settings(body: SettingsUpdate, user: Admin, request: Request, db: DbS
     details = {"fields": sorted(changes)}
     if "weight_attendance" in changes:
         details["weights"] = svc.weights(db)
+        scoring.set_weights_from_today(db, details["weights"], user.id)  # SCOR-02: new scores only; history needs Recalculate
     audit.record(db, "settings_updated", user=user, entity="settings", details=details, request=request)
     db.commit()
     return _out(db)
