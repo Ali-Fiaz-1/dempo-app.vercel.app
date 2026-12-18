@@ -73,11 +73,53 @@ void main() {
     expect(find.text('Apply leave'), findsOneWidget);
     expect(find.textContaining('Fever'), findsOneWidget);
     expect(find.text('Confirm'), findsOneWidget);
-    expect(find.text('Open'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget); // the open-page button is a quick chip, not a confirm card
 
     await tester.tap(find.text('Not now').last);
     await tester.pump();
     expect(find.text('Handled'), findsOneWidget);
+  });
+
+  testWidgets('the chat stays when the assistant is closed and opened again (and so when the page changes)', (tester) async {
+    final api = _FakeApi();
+    await tester.binding.setSurfaceSize(const Size(1200, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final container = ProviderContainer(overrides: [authControllerProvider.overrideWith(_SignedIn.new), assistantApiProvider.overrideWithValue(api)]);
+    addTearDown(container.dispose);
+    container.read(assistantOpenProvider.notifier).toggle();
+    var location = '/attendance';
+    late StateSetter rebuild;
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildLightTheme(),
+        home: Scaffold(
+          body: StatefulBuilder(builder: (context, set) {
+            rebuild = set;
+            return AssistantDock(location: location);
+          }),
+        ),
+      ),
+    ));
+    await tester.enterText(find.byType(TextField), 'how do I request leave');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open the Leave page and press Request leave.'), findsOneWidget);
+
+    rebuild(() => location = '/leave'); // the person moved to another page
+    await tester.pumpAndSettle();
+    expect(find.text('Open the Leave page and press Request leave.'), findsOneWidget);
+
+    container.read(assistantOpenProvider.notifier).close();
+    await tester.pumpAndSettle();
+    expect(find.text('Open the Leave page and press Request leave.'), findsNothing); // hidden
+    container.read(assistantOpenProvider.notifier).toggle();
+    await tester.pumpAndSettle();
+    expect(find.text('Open the Leave page and press Request leave.'), findsOneWidget); // and still there
+    await tester.enterText(find.byType(TextField), 'next');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    expect(api.lastArgs!['current'], '/leave');
   });
 }
 
@@ -95,6 +137,26 @@ void voiceTests() {
       expect(isInterruption('stop', spoken), isTrue);
       expect(isInterruption('uh', spoken), isFalse);
       expect(isInterruption('', spoken), isFalse);
+    });
+
+    test('voices are chosen by kind and the pitch stays natural', () {
+      const names = ['Microsoft David - English (United States)', 'Microsoft Mark - English (United States)', 'Microsoft Zira - English (United States)'];
+      expect(pickVoiceName(names, voiceStyles[0]), contains('Zira'));
+      expect(pickVoiceName(names, voiceStyles[1]), contains('David'));
+      expect(pickVoiceName(const ['Google UK English Female', 'Google UK English Male'], voiceStyles[1]), 'Google UK English Male');
+      expect(pickVoiceName(const ['Alex'], voiceStyles[0]), isNull);
+      for (final s in voiceStyles) {
+        expect(s.pitch, inInclusiveRange(0.9, 1.15));
+      }
+    });
+
+    test('what is read aloud is short and natural, not the whole list', () {
+      const answer = 'Sure, here is what I found.\n\nOn the Leave page, as Employee:\n• Open Leave. The cards show your balance.\n• Press Request leave. Choose the Type.\n• Use the chips to filter.\n• Each request shows a badge.\n• Another long line of detail that goes on and on and on for a while with many words in it.';
+      final spoken = spokenVersion(answer, maxChars: 150);
+      expect(spoken, startsWith('Sure, here is what I found.'));
+      expect(spoken, isNot(contains('•')));
+      expect(spoken, endsWith('The rest is on your screen.'));
+      expect(spokenVersion('Hello there'), 'Hello there.');
     });
 
     test('three voice styles differ in pitch', () {

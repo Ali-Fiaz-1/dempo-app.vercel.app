@@ -136,11 +136,35 @@ def role_overview(body: ChatIn, role_label: str) -> ChatOut:
     return ChatOut(answer="\n\n".join(parts)[:3500] or "Ask me about any page of DEMPO.", actions=[], mode="guide", suggestions=starters(body))
 
 
+SMALL_TALK = [
+    (re.compile(r"^\s*(hi|hello|hey|hii+|salam|assalam[\w\s-]*|aoa|good (morning|afternoon|evening))\b[\s!.,]*$", re.I),
+     "Hello! I am the DEMPO assistant. I can explain any page, tell you what your role can do, or open a page for you. What would you like to do?"),
+    (re.compile(r"\b(thank|thanks|thx|shukriya|jazak)", re.I), "You are welcome! Ask me anything else about DEMPO, any time."),
+    (re.compile(r"\bhow are you\b|\bkaise ho\b|\bkya haal\b", re.I), "I am doing well, thank you for asking. How can I help you in DEMPO today?"),
+    (re.compile(r"\bwho are you\b|\byour name\b|\bwhat are you\b", re.I),
+     "I am the DEMPO assistant, a helper built into this app. I know every page and what each role does there. Ask me, for example: How do I request leave?"),
+    (re.compile(r"^\s*(bye|goodbye|good night|see you|allah hafiz|khuda hafiz)\b", re.I), "Goodbye! I am here whenever you need help."),
+]
+HOW = re.compile(r"\bhow\b|\bsteps?\b|\bcan i\b|\bwhere\b|\bwhat do i do\b|\bkaise\b", re.I)
+
+
+def _title(c) -> str:
+    page = c.title.split(" > ")[0]
+    if c.source != "guide":
+        return page
+    if c.part in kb.ROLES:
+        return f"On the {page} page, as {c.part}"
+    return f"About {page}" if c.part == "purpose" else f"Common problems on {page}" if c.part == "tips" else page
+
+
 def guide_answer(body: ChatIn, admin: bool, role: str | None = None) -> ChatOut:
     role_label = ROLE_LABEL.get(role or "", "Employee")
     actions: list[Action] = [a.model_copy() for rx, a in COMMANDS if rx.search(body.message)]
     commands = list(actions)
     if not commands:
+        for rx, reply in SMALL_TALK:
+            if rx.search(body.message):
+                return ChatOut(answer=reply, actions=[], mode="guide", suggestions=starters(body))
         if HERE.search(body.message):
             out = page_overview(body, role_label, role)
             if out:
@@ -166,20 +190,35 @@ def guide_answer(body: ChatIn, admin: bool, role: str | None = None) -> ChatOut:
     for s in pages[:2]:
         if s.route in allowed and (asks_open or len(actions) == 0) and s.route != body.current_route:
             actions.append(Action(type="navigate", label=f"Open {s.label}", route=s.route))
-    text_chunks = [c for c in found if c.source != "screens"][: 3 if body.level == "detailed" else 2]
+    text_chunks = [c for c in found if c.source != "screens"]
+    if any(c.source == "guide" for c in text_chunks):
+        text_chunks = [c for c in text_chunks if c.source == "guide"]  # the page guide is the better answer; do not repeat the older manual text beside it
+    how = bool(HOW.search(body.message))
+
+    def order(c) -> int:  # "how do I" wants my role's steps first; "what is" wants the purpose first; tips and other roles come last
+        if c.part == role_label:
+            return 0 if how else 1
+        if c.part == "purpose":
+            return 1 if how else 0
+        return 4 if c.part == "tips" else 3 if c.part in kb.ROLES else 2
+
+    text_chunks.sort(key=order)
+    text_chunks = text_chunks[: 3 if body.level == "detailed" else 2]
     if commands:
         text_chunks, actions = [], actions[: len(commands)]  # a plain command: no long explanation, just the confirm button
     if actions and not text_chunks and not note:
         answer = "Sure. Please confirm with the button below."
     elif text_chunks or note:
-        shown = "\n\n".join(_block(c.title.replace(" > ", " - "), c.text) if c.source == "guide" else f"{c.title.split(' > ')[0]}: {_clean(c.text)}" for c in text_chunks)
-        answer = note + shown
+        shown = "\n\n".join(_block(_title(c), c.text) if c.source == "guide" else f"{c.title.split(' > ')[0]}: {_clean(c.text)}" for c in text_chunks)
+        answer = note + ("Sure, here is what I found.\n\n" if not note else "") + shown
+        if actions and actions[0].type == "navigate":
+            answer += f"\n\nI can take you there: just press \"{actions[0].label}\" below."
     elif pages:
         s = pages[0]
         answer = f"{s.label}: {s.what} Who sees it: {s.who}."
     else:
-        answer = ("I could not find that in the guide. Try other words, for example: leave, check in, salary, tasks, face, reports. "
-                  "Or ask: What can I do here? If you still need help, ask your HR or the Super Admin.")
+        answer = ("I could not find that in the guide. Could you say it in other words? For example: leave, check in, salary, tasks, face, reports. "
+                  "Or ask me: What can I do here? If you still need help, ask your HR or the Super Admin.")
     return ChatOut(answer=answer[:3500], actions=actions[:3], mode="guide", suggestions=starters(body))
 
 

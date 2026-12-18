@@ -34,7 +34,8 @@ class AppShell extends ConsumerWidget {
     final collapsed = ref.watch(sidebarCollapsedProvider);
 
     return _PaletteHotkey(
-      child: LayoutBuilder(
+      child: Stack(children: [
+        Positioned.fill(child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
           final phone = width < 700;
@@ -74,7 +75,9 @@ class AppShell extends ConsumerWidget {
             ),
           );
         },
-      ),
+        )),
+        Positioned.fill(child: AssistantDock(location: location)),
+      ]),
     );
   }
 }
@@ -384,7 +387,7 @@ class _TopBar extends ConsumerWidget {
             IconButton(tooltip: 'Search', onPressed: () => showCommandPalette(context), icon: const Icon(Icons.search_rounded))
           else
             _SearchButton(onTap: () => showCommandPalette(context)),
-          IconButton(tooltip: 'Ask the DEMPO assistant', onPressed: () => showAssistant(context, location), icon: const Icon(Icons.support_agent_rounded)),
+          IconButton(tooltip: 'Ask the DEMPO assistant', onPressed: () => ref.read(assistantOpenProvider.notifier).toggle(), icon: const Icon(Icons.support_agent_rounded)),
           const SizedBox(width: 4),
           if (!phone && me.branch != null)
             Padding(

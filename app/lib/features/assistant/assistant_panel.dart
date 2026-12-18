@@ -17,12 +17,27 @@ import 'assistant_api.dart';
 import 'voice_logic.dart';
 import 'voice_stub.dart' if (dart.library.js_interop) 'voice_web.dart' as voice;
 
-/// Opens the help assistant. [location] is the page the person is on, so answers can fit it.
-Future<void> showAssistant(BuildContext context, String location) => showDialog<void>(
-      context: context,
-      barrierColor: Colors.black26,
-      builder: (_) => AssistantPanel(location: location),
-    );
+/// Whether the assistant is open. The panel lives in the app shell, so its chat stays while the person moves between pages.
+class AssistantOpen extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+
+  void close() => state = false;
+}
+
+final assistantOpenProvider = NotifierProvider<AssistantOpen, bool>(AssistantOpen.new);
+
+/// Sits on top of every page in the shell. Closed means hidden, not destroyed: the chat and settings stay.
+class AssistantDock extends ConsumerWidget {
+  const AssistantDock({super.key, required this.location});
+
+  final String location;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Offstage(offstage: !ref.watch(assistantOpenProvider), child: AssistantPanel(location: location));
+}
 
 class _Msg {
   _Msg(this.mine, this.text, {this.actions = const [], this.mode});
@@ -34,7 +49,7 @@ class _Msg {
   final handled = <AssistantAction>{}; // each offered action is answered on its own
 }
 
-const _languages = {'English': 'en-US', 'اردو (Urdu)': 'ur-PK'};
+const _languages = {'English': 'en-US', 'اردو': 'ur-PK'};
 
 /// Text and voice help. Questions are answered from the DEMPO manuals; anything it offers to do needs the person's confirmation.
 class AssistantPanel extends ConsumerStatefulWidget {
@@ -63,6 +78,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
   String _spoken = '';
   String _style = 'Woman';
   String _voiceName = '';
+  bool _showVoice = false;
 
   String get _lang => _languages[_language]!;
 
@@ -135,13 +151,21 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
     }
   }
 
+  String _chosenVoice() {
+    if (_voiceName.isNotEmpty) return _voiceName;
+    final style = voiceStyles.firstWhere((s) => s.label == _style);
+    return pickVoiceName(voice.voiceNames(_lang), style) ?? '';
+  }
+
+  /// Reads a short, natural version of [text] (the full text stays on the screen).
   void _say(String text) {
     final style = voiceStyles.firstWhere((s) => s.label == _style);
-    _spoken = text;
+    final spoken = spokenVersion(text);
+    _spoken = spoken;
     _interrupted = false;
     setState(() => _speaking = true);
     if (_handsFree && voice.canListen()) voice.listenWhileSpeaking(_lang, _onCutIn);
-    voice.speak(text, _lang, _voiceName, style.pitch, style.rate, () {
+    voice.speak(spoken, _lang, _chosenVoice(), style.pitch, style.rate, () {
       if (_interrupted) return; // the person is already talking: that sentence is being taken as the next question
       voice.stopListeningWhileSpeaking();
       if (!mounted) return;
@@ -205,7 +229,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
         case 'navigate':
           final route = a.route;
           if (route != null) {
-            Navigator.of(context).pop();
+            if (MediaQuery.sizeOf(context).width < 700) ref.read(assistantOpenProvider.notifier).close(); // on a phone the panel would cover the page; the chat is kept
             GoRouter.of(context).go(route);
           }
           return;
@@ -279,16 +303,21 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                         onPressed: _messages.isEmpty ? null : () => setState(() => _messages.clear()),
                         icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                       ),
-                      IconButton(tooltip: 'Close', onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded, color: Colors.white)),
+                      IconButton(
+                        tooltip: 'Close (your chat is kept)',
+                        onPressed: () {
+                          voice.stopSpeaking();
+                          voice.stopListening();
+                          ref.read(assistantOpenProvider.notifier).close();
+                        },
+                        icon: const Icon(Icons.close_rounded, color: Colors.white),
+                      ),
                     ],
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  padding: const EdgeInsets.fromLTRB(12, 8, 8, 0),
+                  child: Row(
                     children: [
                       SegmentedButton<String>(
                         showSelectedIcon: false,
@@ -297,6 +326,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                         selected: {_level},
                         onSelectionChanged: (s) => setState(() => _level = s.first),
                       ),
+                      const SizedBox(width: 8),
                       DropdownButton<String>(
                         value: _language,
                         underline: const SizedBox.shrink(),
@@ -304,54 +334,17 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                         items: [for (final l in _languages.keys) DropdownMenuItem(value: l, child: Text(l))],
                         onChanged: (v) => setState(() => _language = v ?? _language),
                       ),
+                      const Spacer(),
                       if (voice.canSpeak())
-                        DropdownButton<String>(
-                          value: _style,
-                          underline: const SizedBox.shrink(),
-                          isDense: true,
-                          items: [for (final s in voiceStyles) DropdownMenuItem(value: s.label, child: Text('Voice: ${s.label}'))],
-                          onChanged: (v) => setState(() => _style = v ?? _style),
-                        ),
-                      if (voice.canSpeak() && voice.voiceNames(_lang).length > 1)
-                        DropdownButton<String>(
-                          value: voice.voiceNames(_lang).contains(_voiceName) ? _voiceName : null,
-                          hint: const Text('Device voice'),
-                          underline: const SizedBox.shrink(),
-                          isDense: true,
-                          items: [for (final n in voice.voiceNames(_lang)) DropdownMenuItem(value: n, child: Text(n.length > 26 ? n.substring(0, 26) : n))],
-                          onChanged: (v) => setState(() => _voiceName = v ?? ''),
-                        ),
-                      if (voice.canSpeak() && _lang.startsWith('ur') && voice.voiceNames(_lang).isEmpty)
-                        Text('No Urdu voice on this device: answers are read with the default voice.', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
-                      if (voice.canListen() && voice.canSpeak())
-                        Tooltip(
-                          message: 'Talk back and forth: it listens while it speaks, stops when you talk, and listens again after each answer. Use headphones for the best result.',
-                          child: FilterChip(
-                          label: const Text('Hands-free'),
-                          avatar: const Icon(Icons.record_voice_over_rounded, size: 16),
-                          selected: _handsFree,
-                          onSelected: (v) => setState(() {
-                            _handsFree = v;
-                            if (v) _readAloud = true;
-                          }),
-                        ),
-                        ),
-                      if (voice.canSpeak())
-                        FilterChip(
-                          label: const Text('Read answers aloud'),
-                          avatar: Icon(_speaking ? Icons.volume_up_rounded : Icons.volume_mute_rounded, size: 16),
-                          selected: _readAloud,
-                          onSelected: (v) {
-                            setState(() => _readAloud = v);
-                            if (!v) {
-                              voice.stopSpeaking();
-                              setState(() => _speaking = false);
-                            }
-                          },
+                        IconButton(
+                          tooltip: 'Voice settings',
+                          onPressed: () => setState(() => _showVoice = !_showVoice),
+                          icon: Icon(Icons.tune_rounded, color: _showVoice ? AppColors.primary : null),
                         ),
                     ],
                   ),
                 ),
+                if (_showVoice && voice.canSpeak()) _voiceSettings(context),
                 Expanded(
                   child: ListView(
                     controller: _scroll,
@@ -395,6 +388,18 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                           decoration: InputDecoration(hintText: 'Ask anything about DEMPO...', counterText: '', isDense: true, hintStyle: TextStyle(color: c.textMuted)),
                         ),
                       ),
+                      if (voice.canSpeak())
+                        IconButton(
+                          tooltip: _readAloud ? 'Reading answers aloud: tap to turn off' : 'Read answers aloud',
+                          onPressed: () {
+                            setState(() => _readAloud = !_readAloud);
+                            if (!_readAloud) {
+                              voice.stopSpeaking();
+                              setState(() => _speaking = false);
+                            }
+                          },
+                          icon: Icon(_readAloud ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: _readAloud ? AppColors.primary : null),
+                        ),
                       if (voice.canListen())
                         IconButton.filledTonal(
                           tooltip: _listening ? 'Stop listening' : 'Speak your question',
@@ -409,6 +414,63 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _voiceSettings(BuildContext context) {
+    final c = context.colors;
+    final names = voice.voiceNames(_lang);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(color: c.background, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(AppRadius.md)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Voice', style: TextStyle(fontWeight: FontWeight.w700, color: c.textPrimary)),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                  segments: [for (final s in voiceStyles) ButtonSegment(value: s.label, label: Text(s.label))],
+                  selected: {_style},
+                  onSelectionChanged: (v) => setState(() {
+                    _style = v.first;
+                    _voiceName = '';
+                  }),
+                ),
+              ),
+              TextButton(onPressed: () => _say('Hello, I am your DEMPO assistant. How can I help you?'), child: const Text('Hear it')),
+            ],
+          ),
+          if (names.length > 1)
+            DropdownButton<String>(
+              isExpanded: true,
+              value: names.contains(_voiceName) ? _voiceName : null,
+              hint: Text('Device voice (automatic: ${_chosenVoice().isEmpty ? 'default' : _chosenVoice()})', overflow: TextOverflow.ellipsis),
+              underline: const SizedBox.shrink(),
+              isDense: true,
+              items: [for (final n in names) DropdownMenuItem(value: n, child: Text(n, overflow: TextOverflow.ellipsis))],
+              onChanged: (v) => setState(() => _voiceName = v ?? ''),
+            ),
+          if (_lang.startsWith('ur') && names.isEmpty) Text('This device has no Urdu voice, so the default voice reads the answers.', style: TextStyle(fontSize: 12, color: c.textMuted)),
+          if (voice.canListen())
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              title: const Text('Hands-free conversation'),
+              subtitle: const Text('It listens while it talks, stops when you speak, and listens again after each answer. Headphones work best.'),
+              value: _handsFree,
+              onChanged: (v) => setState(() {
+                _handsFree = v;
+                if (v) _readAloud = true;
+              }),
+            ),
+        ],
       ),
     );
   }
@@ -433,6 +495,15 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
 
   Widget _actionCard(BuildContext context, _Msg m, AssistantAction a) {
     final c = context.colors;
+    if (a.type == 'navigate') {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: ActionChip(avatar: const Icon(Icons.arrow_forward_rounded, size: 16), label: Text(a.label), onPressed: () => _run(m, a)),
+        ),
+      );
+    }
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       padding: const EdgeInsets.all(12),
