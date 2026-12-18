@@ -7,6 +7,12 @@ void listen(String lang, void Function(String text, bool isFinal) onText, void F
 
 void stopListening() {}
 
-void speak(String text, String lang, void Function() onEnd) => onEnd();
+List<String> voiceNames(String lang) => const [];
+
+void speak(String text, String lang, String voiceName, double pitch, double rate, void Function() onEnd) => onEnd();
 
 void stopSpeaking() {}
+
+void listenWhileSpeaking(String lang, void Function(String text, bool isFinal) onHeard) {}
+
+void stopListeningWhileSpeaking() {}

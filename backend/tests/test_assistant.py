@@ -135,3 +135,80 @@ def test_knowledge_copy_matches_the_manuals():
         assert (docs / f"{name}.md").read_text(encoding="utf-8") == (kb.KB_DIR / f"{name.lower().replace('user-manual', 'user-manual').replace('admin-guide', 'admin-guide')}.md").read_text(encoding="utf-8"), (
             f"Copy docs/{name}.md to backend/app/assistant/kb/ again"
         )
+
+
+def test_free_gemini_engine_is_used_when_only_its_key_is_set(client, employee, monkeypatch):
+    monkeypatch.setattr(settings, "anthropic_api_key", None)
+    monkeypatch.setattr(settings, "gemini_api_key", "g-test")
+    seen = {}
+
+    def post(url, **kw):
+        seen["url"], seen["kw"] = url, kw
+        body = {"candidates": [{"content": {"parts": [{"text": '{"answer": "Open Leave.", "actions": [{"type": "navigate", "label": "Open Leave", "route": "/leave"}]}'}]}}]}
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(engine.httpx, "post", post)
+    assert client.get(f"{API}/assistant/status", headers=employee).json()["mode"] == "gemini"
+    out = ask(client, employee, "how do I request leave").json()
+    assert out["mode"] == "gemini" and out["answer"] == "Open Leave." and out["actions"][0]["route"] == "/leave"
+    assert "generativelanguage.googleapis.com" in seen["url"] and seen["kw"]["headers"]["x-goog-api-key"] == "g-test"
+    assert seen["kw"]["json"]["contents"][-1] == {"role": "user", "parts": [{"text": "how do I request leave"}]}
+    assert "MANUAL EXCERPTS" in seen["kw"]["json"]["systemInstruction"]["parts"][0]["text"]
+    # Claude wins when both keys are set, and the provider can be forced
+    monkeypatch.setattr(settings, "anthropic_api_key", "sk-test")
+    assert engine.mode() == "claude"
+    monkeypatch.setattr(settings, "assistant_provider", "gemini")
+    assert engine.mode() == "gemini"
+    monkeypatch.setattr(settings, "assistant_provider", "guide")
+    assert engine.mode() == "guide"
+
+
+def test_gemini_failure_or_odd_reply_falls_back_to_the_guide(client, employee, monkeypatch):
+    monkeypatch.setattr(settings, "anthropic_api_key", None)
+    monkeypatch.setattr(settings, "gemini_api_key", "g-test")
+    monkeypatch.setattr(engine.httpx, "post", lambda url, **kw: httpx.Response(200, json={"candidates": []}, request=httpx.Request("POST", url)))
+    out = ask(client, employee, "how do I request leave").json()
+    assert out["mode"] == "guide" and "built-in guide" in out["answer"]
+
+
+# ---------------------------------------------------------------- the per-page, per-role guides
+def guide(message, role, route=None, level="simple", routes=None):
+    return engine.guide_answer(ChatIn(message=message, current_route=route, level=level, visible_routes=routes or []), role in ("hr_manager", "super_admin"), role)
+
+
+def test_every_page_has_a_guide_with_all_four_roles():
+    from app.assistant.screens import SCREENS
+
+    chunks = kb.load()[0]
+    for screen in SCREENS:
+        parts = {c.part for c in chunks if c.source == "guide" and c.route == screen.route}
+        assert {"purpose", "Employee", "Branch Manager", "HR Manager", "Super Admin", "tips"} <= parts, f"{screen.route} guide is incomplete: {parts}"
+
+
+def test_what_can_i_do_here_uses_the_page_and_the_role():
+    employee = guide("what can I do here", "employee", "/leave").answer
+    manager = guide("what can I do here", "branch_manager", "/leave").answer
+    assert "As Employee you can" in employee and "Request leave" in employee
+    assert "As Branch Manager you can" in manager and "Approve" in manager and employee != manager
+
+
+def test_what_can_i_do_in_dempo_lists_the_role_and_menu():
+    out = guide("what can I do in DEMPO", "hr_manager", routes=["/dashboard", "/employees", "/leave"]).answer
+    assert "HR Manager" in out and "Employees" in out and "Live board" in out  # HR is told it has no live board
+
+
+def test_an_employee_asking_for_a_manager_task_is_told_who_does_it():
+    out = guide("how do I approve a leave request", "employee").answer
+    assert "ask your Branch Manager" in out or "ask your HR Manager" in out
+    assert "ask your" not in guide("how do I approve a leave request", "branch_manager").answer
+
+
+def test_super_admin_sees_camera_steps_but_employee_does_not_get_them_as_their_own():
+    assert "Add camera" in guide("how do I add a camera", "super_admin").answer
+    assert "Super Admin" in guide("how do I add a camera", "employee").answer  # pointed to the Super Admin
+
+
+def test_manual_has_no_attachment_claim_the_app_cannot_do():
+    from pathlib import Path
+
+    assert "attach a file" not in (Path(kb.KB_DIR) / "user-manual.md").read_text(encoding="utf-8")

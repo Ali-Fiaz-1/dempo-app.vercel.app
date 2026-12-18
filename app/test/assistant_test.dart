@@ -2,6 +2,7 @@ import 'package:dempo_app/core/models.dart';
 import 'package:dempo_app/core/theme.dart';
 import 'package:dempo_app/features/assistant/assistant_api.dart';
 import 'package:dempo_app/features/assistant/assistant_panel.dart';
+import 'package:dempo_app/features/assistant/voice_logic.dart';
 import 'package:dempo_app/features/auth/auth_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +40,7 @@ class _FakeApi implements AssistantApi {
 }
 
 void main() {
+  voiceTests();
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   test('actions explain themselves in plain words', () {
@@ -76,5 +78,29 @@ void main() {
     await tester.tap(find.text('Not now').last);
     await tester.pump();
     expect(find.text('Handled'), findsOneWidget);
+  });
+}
+
+void voiceTests() {
+  group('voice cut-in', () {
+    test('its own voice coming back through the speakers is not an interruption', () {
+      const spoken = 'Open Leave. Press Request leave, choose the type and the dates, then press Send request.';
+      expect(isEcho('press request leave choose the type', spoken), isTrue);
+      expect(isInterruption('press request leave choose the type', spoken), isFalse);
+    });
+
+    test('a different sentence stops it; a cough or one tiny word does not', () {
+      const spoken = 'Open Leave. Press Request leave, choose the type and the dates, then press Send request.';
+      expect(isInterruption('stop show me Karachi instead', spoken), isTrue);
+      expect(isInterruption('stop', spoken), isTrue);
+      expect(isInterruption('uh', spoken), isFalse);
+      expect(isInterruption('', spoken), isFalse);
+    });
+
+    test('three voice styles differ in pitch', () {
+      expect(voiceStyles.map((s) => s.label), ['Woman', 'Man', 'Girl']);
+      expect(voiceStyles[1].pitch, lessThan(voiceStyles[0].pitch));
+      expect(voiceStyles[2].pitch, greaterThan(voiceStyles[0].pitch));
+    });
   });
 }

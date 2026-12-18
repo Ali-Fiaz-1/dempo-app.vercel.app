@@ -58,6 +58,10 @@ class Settings(BaseSettings):
     # Help assistant: with a key the answers are written by Claude from the DEMPO manuals; without it the built-in guide answers.
     anthropic_api_key: str | None = None
     assistant_model: str = "claude-sonnet-5-5"
+    # Free engine: a Google AI Studio key (no card). The free tier may let Google use the text to improve its products: demo data only.
+    gemini_api_key: str | None = None
+    assistant_gemini_model: str = "gemini-flash-latest"
+    assistant_provider: str = "auto"  # auto = Claude if its key is set, else Gemini if its key is set, else the built-in guide; or claude | gemini | guide
     assistant_per_hour: int = 30  # questions one person may ask per hour (keeps the bill predictable)
     ai_service_token: str | None = None  # the AI service sends posture events with this token (POST-06)
     cron_secret: str | None = None  # the scheduler (Vercel Cron) closes the day with this secret (ATND-10)

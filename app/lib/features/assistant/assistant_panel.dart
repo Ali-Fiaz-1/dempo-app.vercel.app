@@ -12,6 +12,7 @@ import '../leave/leave_api.dart';
 import '../notifications/notifications_api.dart';
 import '../shell/navigation.dart';
 import 'assistant_api.dart';
+import 'voice_logic.dart';
 import 'voice_stub.dart' if (dart.library.js_interop) 'voice_web.dart' as voice;
 
 /// Opens the help assistant. [location] is the page the person is on, so answers can fit it.
@@ -54,6 +55,11 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
   bool _listening = false;
   bool _speaking = false;
   bool _readAloud = false;
+  bool _handsFree = false; // keeps listening while it talks, so you can cut in; and listens again after each answer
+  bool _interrupted = false;
+  String _spoken = '';
+  String _style = 'Woman';
+  String _voiceName = '';
 
   String get _lang => _languages[_language]!;
 
@@ -113,10 +119,34 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
   }
 
   void _say(String text) {
+    final style = voiceStyles.firstWhere((s) => s.label == _style);
+    _spoken = text;
+    _interrupted = false;
     setState(() => _speaking = true);
-    voice.speak(text, _lang, () {
-      if (mounted) setState(() => _speaking = false);
+    if (_handsFree && voice.canListen()) voice.listenWhileSpeaking(_lang, _onCutIn);
+    voice.speak(text, _lang, _voiceName, style.pitch, style.rate, () {
+      if (_interrupted) return; // the person is already talking: that sentence is being taken as the next question
+      voice.stopListeningWhileSpeaking();
+      if (!mounted) return;
+      setState(() => _speaking = false);
+      if (_handsFree && !_busy) _mic();
     });
+  }
+
+  /// The microphone heard something while the assistant was talking. Its own voice coming back is ignored; a real sentence stops it at once.
+  void _onCutIn(String heard, bool isFinal) {
+    if (!mounted) return;
+    if (!_interrupted) {
+      if (!isInterruption(heard, _spoken)) return;
+      _interrupted = true;
+      voice.stopSpeaking();
+      setState(() => _speaking = false);
+    }
+    setState(() => _input.text = heard);
+    if (isFinal) {
+      voice.stopListeningWhileSpeaking();
+      _send(heard);
+    }
   }
 
   void _mic() {
@@ -221,7 +251,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                           children: [
                             const Text('DEMPO assistant', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
                             Text(
-                              last?.mode == 'claude' ? 'Smart answers from the DEMPO manuals' : (last?.mode == 'guide' ? 'Built-in guide' : 'Ask in English, Urdu or Roman Urdu'),
+                              last == null ? 'Ask in English, Urdu or Roman Urdu' : (last.mode == 'guide' ? 'Built-in guide' : 'Smart answers from the DEMPO manuals'),
                               style: const TextStyle(color: Colors.white70, fontSize: 12),
                             ),
                           ],
@@ -257,6 +287,36 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                         items: [for (final l in _languages.keys) DropdownMenuItem(value: l, child: Text(l))],
                         onChanged: (v) => setState(() => _language = v ?? _language),
                       ),
+                      if (voice.canSpeak())
+                        DropdownButton<String>(
+                          value: _style,
+                          underline: const SizedBox.shrink(),
+                          isDense: true,
+                          items: [for (final s in voiceStyles) DropdownMenuItem(value: s.label, child: Text('Voice: ${s.label}'))],
+                          onChanged: (v) => setState(() => _style = v ?? _style),
+                        ),
+                      if (voice.canSpeak() && voice.voiceNames(_lang).length > 1)
+                        DropdownButton<String>(
+                          value: voice.voiceNames(_lang).contains(_voiceName) ? _voiceName : null,
+                          hint: const Text('Device voice'),
+                          underline: const SizedBox.shrink(),
+                          isDense: true,
+                          items: [for (final n in voice.voiceNames(_lang)) DropdownMenuItem(value: n, child: Text(n.length > 26 ? n.substring(0, 26) : n))],
+                          onChanged: (v) => setState(() => _voiceName = v ?? ''),
+                        ),
+                      if (voice.canListen() && voice.canSpeak())
+                        Tooltip(
+                          message: 'Talk back and forth: it listens while it speaks, stops when you talk, and listens again after each answer. Use headphones for the best result.',
+                          child: FilterChip(
+                          label: const Text('Hands-free'),
+                          avatar: const Icon(Icons.record_voice_over_rounded, size: 16),
+                          selected: _handsFree,
+                          onSelected: (v) => setState(() {
+                            _handsFree = v;
+                            if (v) _readAloud = true;
+                          }),
+                        ),
+                        ),
                       if (voice.canSpeak())
                         FilterChip(
                           label: const Text('Read answers aloud'),

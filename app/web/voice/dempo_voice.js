@@ -4,10 +4,17 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null;
 
-  function pickVoice(lang) {
+  var barge = null;
+
+  function voicesFor(lang) {
     var voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
     var base = lang.split('-')[0];
-    return voices.find(function (v) { return v.lang === lang; }) || voices.find(function (v) { return v.lang.indexOf(base) === 0; }) || null;
+    return voices.filter(function (v) { return v.lang === lang || v.lang.indexOf(base) === 0; });
+  }
+
+  function pickVoice(lang, name) {
+    var list = voicesFor(lang);
+    return list.find(function (v) { return v.name === name; }) || list[0] || null;
   }
 
   window.DempoVoice = {
@@ -36,18 +43,42 @@
       try { rec.start(); } catch (e) { onEnd('error'); }
     },
     stopListening: function () { try { if (rec) rec.stop(); } catch (e) {} },
-    speak: function (text, lang, onEnd) {
+    // The names of the voices this device has for the language, as JSON text.
+    voiceNames: function (lang) { return JSON.stringify(voicesFor(lang).map(function (v) { return v.name; })); },
+    // pitch/rate make the three styles (woman, man, girl) on any voice; a named voice changes the real voice.
+    speak: function (text, lang, voiceName, pitch, rate, onEnd) {
       if (!('speechSynthesis' in window)) { onEnd(); return; }
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
-      var voice = pickVoice(lang);
+      var voice = pickVoice(lang, voiceName);
       if (voice) u.voice = voice;
-      u.rate = 0.95;
+      u.pitch = pitch;
+      u.rate = rate;
       u.onend = function () { onEnd(); };
       u.onerror = function () { onEnd(); };
       window.speechSynthesis.speak(u);
     },
-    stopSpeaking: function () { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+    stopSpeaking: function () { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); },
+    // Listens while the assistant is talking, so the person can cut in. onHeard(text) fires for every guess; the app decides if it is an interruption.
+    listenWhileSpeaking: function (lang, onHeard) {
+      if (!SR) return;
+      try { if (barge) barge.abort(); } catch (e) {}
+      barge = new SR();
+      barge.lang = lang;
+      barge.interimResults = true;
+      barge.continuous = true;
+      barge.onresult = function (event) {
+        var text = '', final = false;
+        for (var i = event.resultIndex; i < event.results.length; i++) {
+          text += event.results[i][0].transcript;
+          if (event.results[i].isFinal) final = true;
+        }
+        onHeard(text, final);
+      };
+      barge.onend = function () { barge = null; };
+      try { barge.start(); } catch (e) { barge = null; }
+    },
+    stopListeningWhileSpeaking: function () { try { if (barge) barge.abort(); } catch (e) {} barge = null; }
   };
 })();

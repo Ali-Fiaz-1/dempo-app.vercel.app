@@ -33,12 +33,12 @@ class Action(BaseModel):
 class ChatOut(BaseModel):
     answer: str
     actions: list[Action] = []
-    mode: Literal["claude", "guide"]
+    mode: Literal["claude", "gemini", "guide"]
     suggestions: list[str] = []
 
 
 class AssistantStatus(BaseModel):
-    mode: Literal["claude", "guide"]
+    mode: Literal["claude", "gemini", "guide"]
     per_hour: int
     used_this_hour: int
 

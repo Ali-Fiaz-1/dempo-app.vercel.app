@@ -53,7 +53,15 @@ def used_this_hour(db, user: User) -> int:
 
 
 def mode() -> str:
-    return "claude" if settings.anthropic_api_key else "guide"
+    """Which engine answers: claude, gemini (free) or the built-in guide."""
+    wanted = settings.assistant_provider.lower()
+    if wanted == "guide":
+        return "guide"
+    if wanted in ("auto", "claude") and settings.anthropic_api_key:
+        return "claude"
+    if wanted in ("auto", "gemini") and settings.gemini_api_key:
+        return "gemini"
+    return "guide"
 
 
 def _allowed_routes(body: ChatIn) -> set[str]:
@@ -86,17 +94,74 @@ COMMANDS = (
     (re.compile(r"\b(check me out|check out now|clock me out)\b", re.I), Action(type="check_out", label="Check me out now")),
     (re.compile(r"\b(mark|set)\b.*\b(notification|alert)s?\b.*\b(read|seen)\b|\bread all notifications\b", re.I), Action(type="mark_notifications_read", label="Mark all my notifications as read")),
 )
+MANAGER_TASK = re.compile(r"\b(approve|reject|acknowledge|assign|deactivate|reactivate|delete|erase|import|configure|set up|setup|create (a )?(user|account|task|branch|role)|add (a |an |new )?(employee|camera|zone|user|branch|shift|holiday)|change (the )?(role|permission|setting)|reset (a |the )?face|turn off two)\b", re.I)
 OPEN = re.compile(r"\b(open|go to|take me|show me|where is|where do i find|where can i find|navigate)\b", re.I)
 
 
+ROLE_LABEL = {"employee": "Employee", "branch_manager": "Branch Manager", "hr_manager": "HR Manager", "super_admin": "Super Admin"}
+HERE = re.compile(r"\b(this page|this screen|this section|current page|what is this|where am i)\b|\b(explain|guide|help)\b.*\b(here|page|screen)\b|\bwhat can i do here\b", re.I)
+WHAT_CAN_I = re.compile(r"\bwhat (can|do) (i|you) (do|have)|\bwhat are my (features|duties|tasks|options)\b|\bwhat can you do\b|\bguide me\b|\bgive me a tour\b|\bwhere do i start\b|\bwhat features\b|\bwhat should i do\b|\bshow me everything\b", re.I)
+
+
+def _bullets(text: str) -> str:
+    return "\n".join("• " + re.sub(r"^\s*(?:[-•]|\d+[.)])\s*", "", line) if re.match(r"\s*(?:[-•]|\d+[.)])\s+", line) else line for line in text.splitlines())
+
+
+def _block(title: str, text: str) -> str:
+    return f"{title}:\n{_bullets(text)}"
+
+
+def page_overview(body: ChatIn, role_label: str, role: str | None) -> ChatOut | None:
+    """What the page the person is on is for, and exactly what their role does there."""
+    route = body.current_route
+    chunks = [c for c in kb.load()[0] if c.source == "guide" and c.route == route]
+    if not chunks or route not in BY_ROUTE:
+        return None
+    page = BY_ROUTE[route].label
+    purpose = [c.text for c in chunks if c.part == "purpose"]
+    own = [c.text for c in chunks if c.part == role_label] or [c.text for c in chunks if c.part == "Employee"]
+    tips = [c.text for c in chunks if c.part == "tips"]
+    parts = [f"{page}: {purpose[0]}" if purpose else page, _block(f"As {role_label} you can", "\n".join(own[:2] if body.level == "detailed" else own[:1]))]
+    if body.level == "detailed" and tips:
+        parts.append(_block("Common problems", tips[0]))
+    return ChatOut(answer="\n\n".join(parts)[:3500], actions=[], mode="guide", suggestions=starters(body))
+
+
+def role_overview(body: ChatIn, role_label: str) -> ChatOut:
+    chunks = [c for c in kb.load()[0] if c.source == "guide" and c.route == "/roles" and c.part == role_label]
+    names = [BY_ROUTE[r].label for r in body.visible_routes if r in BY_ROUTE]
+    parts = [_block(f"As {role_label}, this is what DEMPO lets you do", "\n".join(c.text for c in chunks))] if chunks else []
+    if names:
+        parts.append("Pages in your menu: " + ", ".join(names) + ".\nAsk me about any of them, for example: What can I do in Leave?")
+    return ChatOut(answer="\n\n".join(parts)[:3500] or "Ask me about any page of DEMPO.", actions=[], mode="guide", suggestions=starters(body))
+
+
 def guide_answer(body: ChatIn, admin: bool, role: str | None = None) -> ChatOut:
+    role_label = ROLE_LABEL.get(role or "", "Employee")
     actions: list[Action] = [a.model_copy() for rx, a in COMMANDS if rx.search(body.message)]
     commands = list(actions)
+    if not commands:
+        if HERE.search(body.message):
+            out = page_overview(body, role_label, role)
+            if out:
+                return out
+        if WHAT_CAN_I.search(body.message):
+            return role_overview(body, role_label)
     allowed = _allowed_routes(body)
-    scored = kb.search_scored(body.message, admin=admin, limit=6, role=role)
+    scored = kb.search_scored(body.message, admin=admin, limit=8, role=role)
     best = scored[0][1] if scored else 0.0
     found = [c for c, s in scored if s >= best * 0.5]
+    # A better answer exists but is written for a higher role: say who does it instead of hiding it.
+    note = ""
+    if MANAGER_TASK.search(body.message):
+        for c, sc in kb.search_scored(body.message, admin=True, limit=6):
+            if c.role and not kb.role_allowed(c.role, role) and sc >= best * 0.5:
+                note = f"This is done by a {c.role}. Your role is {role_label}, so please ask your {c.role}.\n\n"
+                break
     pages = [BY_ROUTE[c.text.split("(")[1].split(")")[0]] for c in found if c.source == "screens" and "(" in c.text]
+    for c in found:
+        if c.source == "guide" and c.route in BY_ROUTE and BY_ROUTE[c.route] not in pages:
+            pages.append(BY_ROUTE[c.route])
     asks_open = bool(OPEN.search(body.message))
     for s in pages[:2]:
         if s.route in allowed and (asks_open or len(actions) == 0) and s.route != body.current_route:
@@ -104,26 +169,55 @@ def guide_answer(body: ChatIn, admin: bool, role: str | None = None) -> ChatOut:
     text_chunks = [c for c in found if c.source != "screens"][: 3 if body.level == "detailed" else 2]
     if commands:
         text_chunks, actions = [], actions[: len(commands)]  # a plain command: no long explanation, just the confirm button
-    if actions and not text_chunks:
+    if actions and not text_chunks and not note:
         answer = "Sure. Please confirm with the button below."
-    elif text_chunks:
-        lead = "Here is what the DEMPO guide says:" if body.level == "detailed" else "This is what I found in the guide:"
-        answer = lead + "\n\n" + "\n\n".join(f"{c.title.split(' > ')[0]}: {_clean(c.text)}" for c in text_chunks)
+    elif text_chunks or note:
+        shown = "\n\n".join(_block(c.title.replace(" > ", " - "), c.text) if c.source == "guide" else f"{c.title.split(' > ')[0]}: {_clean(c.text)}" for c in text_chunks)
+        answer = note + shown
     elif pages:
         s = pages[0]
         answer = f"{s.label}: {s.what} Who sees it: {s.who}."
     else:
         answer = ("I could not find that in the guide. Try other words, for example: leave, check in, salary, tasks, face, reports. "
-                  "If you still need help, ask your HR or the Super Admin.")
+                  "Or ask: What can I do here? If you still need help, ask your HR or the Super Admin.")
     return ChatOut(answer=answer[:3500], actions=actions[:3], mode="guide", suggestions=starters(body))
 
 
 def starters(body: ChatIn) -> list[str]:
-    return ["How do I check in?", "How do I request leave?", "Where is my salary shown?", "What does my score mean?"]
+    return ["What can I do here?", "What can I do in DEMPO?", "How do I request leave?", "How do I check in?"]
 
 
-# ---------------------------------------------------------------- Claude
-def claude_answer(db, user: User, body: ChatIn, admin: bool, role: str | None = None) -> ChatOut | None:
+# ---------------------------------------------------------------- the language model (Claude or Gemini)
+GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+
+def call_model(engine_name: str, system: str, messages: list[dict]) -> str | None:
+    """The model's text, or None when it cannot be reached (the guide then answers). Keys and questions are never logged."""
+    try:
+        if engine_name == "claude":
+            response = httpx.post(
+                API, timeout=24,
+                headers={"x-api-key": settings.anthropic_api_key or "", "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                json={"model": settings.assistant_model, "max_tokens": 900, "system": system, "messages": messages},
+            )
+            response.raise_for_status()
+            return "".join(part.get("text", "") for part in response.json().get("content", []) if part.get("type") == "text").strip()
+        response = httpx.post(
+            GEMINI.format(model=settings.assistant_gemini_model), timeout=24,
+            headers={"x-goog-api-key": settings.gemini_api_key or "", "content-type": "application/json"},
+            json={
+                "systemInstruction": {"parts": [{"text": system}]},
+                "contents": [{"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["content"]}]} for m in messages],
+                "generationConfig": {"maxOutputTokens": 900, "temperature": 0.2, "responseMimeType": "application/json"},
+            },
+        )
+        response.raise_for_status()
+        parts = response.json()["candidates"][0]["content"]["parts"]
+        return "".join(p.get("text", "") for p in parts).strip()
+    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as error:
+        log.warning("%s call failed: %s", engine_name, type(error).__name__)
+        return None
+def model_answer(engine_name: str, user: User, body: ChatIn, admin: bool, role: str | None = None) -> ChatOut | None:
     chunks = kb.search(body.message + " " + " ".join(t.text for t in body.history[-2:] if t.role == "user"), admin=admin, limit=8)  # all roles: Claude is told the user's role and explains who can do what
     excerpts = "\n\n".join(f"[{c.title}]\n{c.text}" for c in chunks if c.source != "screens") or "(nothing found)"
     visible = _allowed_routes(body)
@@ -135,16 +229,8 @@ def claude_answer(db, user: User, body: ChatIn, admin: bool, role: str | None = 
     messages = [{"role": t.role, "content": t.text} for t in body.history[-6:]] + [{"role": "user", "content": body.message}]
     while messages and messages[0]["role"] != "user":
         messages.pop(0)
-    try:
-        response = httpx.post(
-            API, timeout=24,
-            headers={"x-api-key": settings.anthropic_api_key or "", "anthropic-version": "2023-06-01", "content-type": "application/json"},
-            json={"model": settings.assistant_model, "max_tokens": 900, "system": system, "messages": messages},
-        )
-        response.raise_for_status()
-        text = "".join(part.get("text", "") for part in response.json().get("content", []) if part.get("type") == "text").strip()
-    except (httpx.HTTPError, ValueError) as error:
-        log.warning("Claude call failed: %s", type(error).__name__)  # never log the key or the question
+    text = call_model(engine_name, system, messages)
+    if text is None:
         return None
     answer, raw_actions = text, []
     start, end = text.find("{"), text.rfind("}")
@@ -154,14 +240,15 @@ def claude_answer(db, user: User, body: ChatIn, admin: bool, role: str | None = 
             answer, raw_actions = str(data.get("answer", "")).strip() or text, data.get("actions") or []
         except ValueError:
             pass
-    return ChatOut(answer=answer[:3500], actions=clean_actions(raw_actions if isinstance(raw_actions, list) else [], body), mode="claude", suggestions=starters(body))
+    return ChatOut(answer=answer[:3500], actions=clean_actions(raw_actions if isinstance(raw_actions, list) else [], body), mode=engine_name, suggestions=starters(body))
 
 
 def respond(db, user: User, body: ChatIn) -> ChatOut:
     role = user.role.key if user.role else None
     admin = role in ("super_admin", "hr_manager")
-    if settings.anthropic_api_key:
-        out = claude_answer(db, user, body, admin, role)
+    engine_name = mode()
+    if engine_name != "guide":
+        out = model_answer(engine_name, user, body, admin, role)
         if out is not None:
             return out
         out = guide_answer(body, admin, role)
