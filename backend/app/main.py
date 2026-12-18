@@ -10,6 +10,7 @@ from sqlalchemy import text
 from app.api.routes import (
     alerts,
     announcements,
+    assistant,
     attendance,
     auth,
     branches,
@@ -102,7 +103,7 @@ app.add_middleware(
 for router in (
     auth.router, users.router, roles.router, settings_routes.router, branches.router, departments.router, employee_import.router, employees.router,
     face.router, shifts.router, holidays.router, camera_live.router, cameras.router, attendance.router, corrections.router, leave.router, documents.router,
-    posture.router, roster.router, wallet.router, chat.router, games.router,
+    posture.router, roster.router, wallet.router, chat.router, games.router, assistant.router,
     tasks.router, announcements.router, notifications.router, live.router, view_sessions.router, threshold_profiles.router,
     scores.router, alerts.router, reports.router, suggestions.router, push.router, photos.router, system.router, misc.router,
 ):

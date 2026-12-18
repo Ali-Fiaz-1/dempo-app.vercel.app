@@ -1,0 +1,382 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api_client.dart';
+import '../../core/models.dart';
+import '../../core/theme.dart';
+import '../../shared/widgets.dart';
+import '../attendance/attendance_api.dart';
+import '../auth/auth_controller.dart';
+import '../leave/leave_api.dart';
+import '../notifications/notifications_api.dart';
+import '../shell/navigation.dart';
+import 'assistant_api.dart';
+import 'voice_stub.dart' if (dart.library.js_interop) 'voice_web.dart' as voice;
+
+/// Opens the help assistant. [location] is the page the person is on, so answers can fit it.
+Future<void> showAssistant(BuildContext context, String location) => showDialog<void>(
+      context: context,
+      barrierColor: Colors.black26,
+      builder: (_) => AssistantPanel(location: location),
+    );
+
+class _Msg {
+  _Msg(this.mine, this.text, {this.actions = const [], this.mode});
+
+  final bool mine;
+  final String text;
+  final List<AssistantAction> actions;
+  final String? mode;
+  final handled = <AssistantAction>{}; // each offered action is answered on its own
+}
+
+const _languages = {'English': 'en-US', 'اردو (Urdu)': 'ur-PK'};
+
+/// Text and voice help. Questions are answered from the DEMPO manuals; anything it offers to do needs the person's confirmation.
+class AssistantPanel extends ConsumerStatefulWidget {
+  const AssistantPanel({super.key, required this.location});
+
+  final String location;
+
+  @override
+  ConsumerState<AssistantPanel> createState() => _AssistantPanelState();
+}
+
+class _AssistantPanelState extends ConsumerState<AssistantPanel> {
+  final _input = TextEditingController();
+  final _scroll = ScrollController();
+  final _messages = <_Msg>[];
+  List<String> _suggestions = const ['How do I check in?', 'How do I request leave?', 'Where is my salary shown?', 'What does my score mean?'];
+  String _level = 'simple';
+  String _language = 'English';
+  bool _busy = false;
+  bool _listening = false;
+  bool _speaking = false;
+  bool _readAloud = false;
+
+  String get _lang => _languages[_language]!;
+
+  @override
+  void dispose() {
+    voice.stopListening();
+    voice.stopSpeaking();
+    _input.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Me? get _me {
+    final auth = ref.read(authControllerProvider);
+    return auth is Authenticated ? auth.me : null;
+  }
+
+  List<String> _routes() {
+    final me = _me;
+    if (me == null) return const [];
+    return [for (final i in allNavItems) if (i.ready && i.visibleFor(me)) i.path];
+  }
+
+  void _toEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+      });
+
+  Future<void> _send([String? text]) async {
+    final message = (text ?? _input.text).trim();
+    if (message.isEmpty || _busy) return;
+    voice.stopSpeaking();
+    voice.stopListening();
+    final history = [
+      for (final m in _messages.where((m) => m.text.isNotEmpty).toList().reversed.take(6).toList().reversed) {'role': m.mine ? 'user' : 'assistant', 'text': m.text.length > 1500 ? m.text.substring(0, 1500) : m.text},
+    ];
+    setState(() {
+      _messages.add(_Msg(true, message));
+      _input.clear();
+      _busy = true;
+      _listening = false;
+    });
+    _toEnd();
+    try {
+      final reply = await ref.read(assistantApiProvider).ask(message, history: history, level: _level, routes: _routes(), current: widget.location);
+      if (!mounted) return;
+      setState(() {
+        _messages.add(_Msg(false, reply.answer, actions: reply.actions, mode: reply.mode));
+        _suggestions = reply.suggestions;
+      });
+      if (_readAloud && voice.canSpeak()) _say(reply.answer);
+    } catch (e) {
+      if (mounted) setState(() => _messages.add(_Msg(false, friendlyError(e))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      _toEnd();
+    }
+  }
+
+  void _say(String text) {
+    setState(() => _speaking = true);
+    voice.speak(text, _lang, () {
+      if (mounted) setState(() => _speaking = false);
+    });
+  }
+
+  void _mic() {
+    if (_listening) {
+      voice.stopListening();
+      return;
+    }
+    voice.stopSpeaking();
+    setState(() {
+      _listening = true;
+      _speaking = false;
+    });
+    voice.listen(
+      _lang,
+      (text, isFinal) {
+        if (!mounted) return;
+        setState(() => _input.text = text);
+        if (isFinal) _send(text);
+      },
+      (error) {
+        if (!mounted) return;
+        setState(() => _listening = false);
+        final problem = switch (error) {
+          '' || 'aborted' => null,
+          'not-allowed' || 'service-not-allowed' => 'The microphone is blocked. Allow it in the browser address bar, then try again.',
+          'no-speech' => 'I did not hear anything. Press the microphone and speak.',
+          'unsupported' => 'Voice typing is not available in this browser. Use Chrome or Edge, or type your question.',
+          _ => 'The microphone did not work ($error). You can type your question.',
+        };
+        if (problem != null) showMessage(context, problem, error: true);
+      },
+    );
+  }
+
+  Future<void> _run(_Msg msg, AssistantAction a) async {
+    setState(() => msg.handled.add(a));
+    try {
+      switch (a.type) {
+        case 'navigate':
+          final route = a.route;
+          if (route != null) {
+            Navigator.of(context).pop();
+            GoRouter.of(context).go(route);
+          }
+          return;
+        case 'apply_leave':
+          await ref.read(leaveApiProvider).create(type: a.leaveType!, start: a.start!, end: a.end!, reason: a.reason);
+          _note('Done. Your leave request was sent. You can see it on the Leave page.');
+        case 'check_in':
+          await ref.read(attendanceApiProvider).checkIn();
+          _note('Done. You are checked in.');
+        case 'check_out':
+          await ref.read(attendanceApiProvider).checkOut();
+          _note('Done. You are checked out.');
+        case 'mark_notifications_read':
+          await ref.read(notificationsApiProvider).markAllRead();
+          _note('Done. All notifications are marked as read.');
+      }
+    } catch (e) {
+      _note('That did not work: ${friendlyError(e)}');
+    }
+  }
+
+  void _note(String text) {
+    if (!mounted) return;
+    setState(() => _messages.add(_Msg(false, text)));
+    _toEnd();
+    if (_readAloud && voice.canSpeak()) _say(text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final size = MediaQuery.sizeOf(context);
+    final phone = size.width < 700;
+    final first = (_me?.fullName ?? '').split(' ').first;
+    final last = _messages.where((m) => !m.mine && m.mode != null).lastOrNull;
+    return Align(
+      alignment: phone ? Alignment.center : Alignment.bottomRight,
+      child: Padding(
+        padding: EdgeInsets.all(phone ? 8 : 20),
+        child: Material(
+          color: c.surface,
+          elevation: 12,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          clipBehavior: Clip.antiAlias,
+          child: SizedBox(
+            width: phone ? size.width : 440,
+            height: phone ? size.height * 0.92 : (size.height * 0.82).clamp(420.0, 700.0),
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+                  color: AppColors.primary,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.support_agent_rounded, color: Colors.white),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('DEMPO assistant', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
+                            Text(
+                              last?.mode == 'claude' ? 'Smart answers from the DEMPO manuals' : (last?.mode == 'guide' ? 'Built-in guide' : 'Ask in English, Urdu or Roman Urdu'),
+                              style: const TextStyle(color: Colors.white70, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'New chat',
+                        onPressed: _messages.isEmpty ? null : () => setState(() => _messages.clear()),
+                        icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                      ),
+                      IconButton(tooltip: 'Close', onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded, color: Colors.white)),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      SegmentedButton<String>(
+                        showSelectedIcon: false,
+                        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                        segments: const [ButtonSegment(value: 'simple', label: Text('Simple')), ButtonSegment(value: 'detailed', label: Text('Detailed'))],
+                        selected: {_level},
+                        onSelectionChanged: (s) => setState(() => _level = s.first),
+                      ),
+                      DropdownButton<String>(
+                        value: _language,
+                        underline: const SizedBox.shrink(),
+                        isDense: true,
+                        items: [for (final l in _languages.keys) DropdownMenuItem(value: l, child: Text(l))],
+                        onChanged: (v) => setState(() => _language = v ?? _language),
+                      ),
+                      if (voice.canSpeak())
+                        FilterChip(
+                          label: const Text('Read answers aloud'),
+                          avatar: Icon(_speaking ? Icons.volume_up_rounded : Icons.volume_mute_rounded, size: 16),
+                          selected: _readAloud,
+                          onSelected: (v) {
+                            setState(() => _readAloud = v);
+                            if (!v) {
+                              voice.stopSpeaking();
+                              setState(() => _speaking = false);
+                            }
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView(
+                    controller: _scroll,
+                    padding: const EdgeInsets.all(12),
+                    children: [
+                      _bubble(
+                        context,
+                        _Msg(false, 'Hello${first.isEmpty ? '' : ' $first'}! I can explain every page of DEMPO, step by step. You can type or press the microphone and speak. '
+                            'I can also open pages, send a leave request, or check you in or out. I always ask you to confirm first.'),
+                      ),
+                      for (final m in _messages) ...[_bubble(context, m), for (final a in m.actions) _actionCard(context, m, a)],
+                      if (_busy) const Padding(padding: EdgeInsets.all(8), child: Align(alignment: Alignment.centerLeft, child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)))),
+                      if (!_busy && _suggestions.isNotEmpty && _messages.length < 2)
+                        Wrap(spacing: 8, runSpacing: 4, children: [for (final s in _suggestions) ActionChip(label: Text(s), onPressed: () => _send(s))]),
+                    ],
+                  ),
+                ),
+                if (_listening)
+                  const Padding(padding: EdgeInsets.only(bottom: 4), child: Text('Listening... speak now', style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600))),
+                if (_speaking)
+                  TextButton.icon(
+                    onPressed: () {
+                      voice.stopSpeaking();
+                      setState(() => _speaking = false);
+                    },
+                    icon: const Icon(Icons.stop_circle_outlined, size: 18),
+                    label: const Text('Stop reading'),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _input,
+                          minLines: 1,
+                          maxLines: 3,
+                          maxLength: 1000,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _send(),
+                          decoration: InputDecoration(hintText: 'Ask anything about DEMPO...', counterText: '', isDense: true, hintStyle: TextStyle(color: c.textMuted)),
+                        ),
+                      ),
+                      if (voice.canListen())
+                        IconButton.filledTonal(
+                          tooltip: _listening ? 'Stop listening' : 'Speak your question',
+                          onPressed: _busy ? null : _mic,
+                          icon: Icon(_listening ? Icons.stop_rounded : Icons.mic_rounded, color: _listening ? AppColors.danger : null),
+                        ),
+                      IconButton.filled(tooltip: 'Send', onPressed: _busy ? null : _send, icon: const Icon(Icons.send_rounded)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _bubble(BuildContext context, _Msg m) {
+    final c = context.colors;
+    return Align(
+      alignment: m.mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        constraints: const BoxConstraints(maxWidth: 360),
+        decoration: BoxDecoration(
+          color: m.mine ? AppColors.primary : c.background,
+          border: m.mine ? null : Border.all(color: c.border),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: Text(m.text, style: TextStyle(color: m.mine ? Colors.white : c.textPrimary, height: 1.35)),
+      ),
+    );
+  }
+
+  Widget _actionCard(BuildContext context, _Msg m, AssistantAction a) {
+    final c = context.colors;
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)), borderRadius: BorderRadius.circular(AppRadius.md)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(a.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 2),
+          Text(a.summary, style: TextStyle(color: c.textSecondary)),
+          const SizedBox(height: 8),
+          if (m.handled.contains(a))
+            Text('Handled', style: TextStyle(color: c.textMuted))
+          else
+            Row(
+              children: [
+                FilledButton(onPressed: () => _run(m, a), child: Text(a.type == 'navigate' ? 'Open' : 'Confirm')),
+                const SizedBox(width: 8),
+                TextButton(onPressed: () => setState(() => m.handled.add(a)), child: const Text('Not now')),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}

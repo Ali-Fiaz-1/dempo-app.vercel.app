@@ -17,6 +17,17 @@ side is in `ADMIN-GUIDE.md`. What you see depends on your role: **Employee**, **
 The menu is on the left on a computer and at the bottom on a phone (*More* holds the rest). The search icon finds any page. The bell shows
 unread notifications. The sun/moon icon switches dark and light.
 
+## 1b. The DEMPO assistant (help by typing or talking)
+
+Press the **headset icon** at the top of any page. Ask in plain words, in English, Urdu or Roman Urdu, for example "How do I request leave?", "Where is my salary?" or "Why was I marked late?".
+
+- **Type or speak.** Type in the box, or press the **microphone** and talk (Chrome, Edge or Safari; the browser asks to use the microphone the first time). Choose *English* or *Urdu* for what you say and what is read back. Turn on **Read answers aloud** to hear the answers.
+- **Simple or Detailed.** *Simple* gives short steps without technical words. *Detailed* gives every step, the reason and what to do if it fails.
+- **It can do things for you, but only after you confirm.** It can open a page, fill and send a leave request ("take sick leave on 21 and 22 December"), check you in or out, and mark all notifications as read. A card shows exactly what will happen; press *Confirm* or *Not now*. Nothing happens by itself. Face check-in cannot be done by the assistant: use the Attendance page.
+- **It only tells what is in the DEMPO manuals.** If it does not know, it says so and tells you who to ask (HR or the Super Admin). It never asks for your password.
+- **Privacy.** Your questions are not saved (only that a question was asked, for the hourly limit of 30 questions). When the smart mode is on, the question and the current page name go to Claude (Anthropic) to write the answer; your name, email, salary, attendance and other records are never sent. The built-in guide mode sends nothing outside.
+- Without the smart mode the assistant still answers, using the built-in guide, in English only.
+
 ## 2. Employee
 
 | Page | What you do |

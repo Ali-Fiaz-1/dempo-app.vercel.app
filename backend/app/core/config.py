@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     timezone: str = "Asia/Karachi"
 
     # Secrets for machine callers. Leave empty to switch the endpoint off.
+    # Help assistant: with a key the answers are written by Claude from the DEMPO manuals; without it the built-in guide answers.
+    anthropic_api_key: str | None = None
+    assistant_model: str = "claude-sonnet-5-5"
+    assistant_per_hour: int = 30  # questions one person may ask per hour (keeps the bill predictable)
     ai_service_token: str | None = None  # the AI service sends posture events with this token (POST-06)
     cron_secret: str | None = None  # the scheduler (Vercel Cron) closes the day with this secret (ATND-10)
     scheduler_enabled: bool = False  # run the nightly and 5-minute jobs inside the API process (the VPS; Vercel uses its own cron)

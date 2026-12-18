@@ -57,6 +57,15 @@ for people at a computer.
 
 Live screen and webcam viewing between browsers needs a relay on most networks: set the Cloudflare TURN key (or your own TURN server) in the server settings (`.env.prod`).
 
+## 4b. The help assistant (Settings by environment, no screen)
+
+Every user has the headset icon (top bar): text and voice help, answers from `USER-MANUAL.md` and this guide (the admin guide is only used for HR and the Super Admin), and confirmed actions (open a page, send a leave request, check in or out, mark notifications read).
+
+- **Smart mode:** set `ANTHROPIC_API_KEY` on the server (Vercel: project settings, Environment Variables, then redeploy). Optional: `ASSISTANT_MODEL` (default `claude-sonnet-5-5`) and `ASSISTANT_PER_HOUR` (default 30 questions per person per hour; it keeps the bill predictable). Each answer is billed by Anthropic per use. Without the key, or if Claude cannot be reached, the built-in guide answers (English only), so the feature never breaks.
+- **What leaves the server:** the question, the last few chat lines, the person's role name, the page they are on, today's date, the pages they may open, and the matching manual excerpts. No names, emails, salaries or records. Questions are not stored; the audit log shows only "assistant_question" with the mode.
+- **Keeping it correct:** the assistant's knowledge is a copy of `docs/USER-MANUAL.md` and `docs/ADMIN-GUIDE.md` in `backend/app/assistant/kb/`. After changing either manual, copy it there again (a test fails until you do). New pages must be added to `backend/app/assistant/screens.py`.
+- **Voice** uses the browser's own speech features. Chrome and Edge send the audio to their speech service; it is not sent to DEMPO. The microphone needs HTTPS (the staging and live sites have it).
+
 ## 5. Alerts, suggestions and the nightly job
 
 - Alerts come from rules (inactivity, posture, score drop, camera offline, restricted zone, lateness, overwork). The same alert is not repeated inside the repeat limit.

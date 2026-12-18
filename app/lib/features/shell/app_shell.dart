@@ -7,6 +7,7 @@ import '../../core/models.dart';
 import '../../core/preferences.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
+import '../assistant/assistant_panel.dart';
 import '../auth/auth_controller.dart';
 import '../monitoring/view_banner.dart';
 import '../notifications/notification_bell.dart';
@@ -39,7 +40,7 @@ class AppShell extends ConsumerWidget {
           final phone = width < 700;
           final content = Column(
             children: [
-              _TopBar(me: me, current: current, phone: phone),
+              _TopBar(me: me, current: current, phone: phone, location: location),
               const ViewBanner(),
               Expanded(
                 child: AnimatedSwitcher(
@@ -345,8 +346,9 @@ class _UserCard extends StatelessWidget {
 }
 
 class _TopBar extends ConsumerWidget {
-  const _TopBar({required this.me, required this.current, required this.phone});
+  const _TopBar({required this.me, required this.current, required this.phone, required this.location});
 
+  final String location;
   final Me me;
   final NavItem current;
   final bool phone;
@@ -382,6 +384,7 @@ class _TopBar extends ConsumerWidget {
             IconButton(tooltip: 'Search', onPressed: () => showCommandPalette(context), icon: const Icon(Icons.search_rounded))
           else
             _SearchButton(onTap: () => showCommandPalette(context)),
+          IconButton(tooltip: 'Ask the DEMPO assistant', onPressed: () => showAssistant(context, location), icon: const Icon(Icons.support_agent_rounded)),
           const SizedBox(width: 4),
           if (!phone && me.branch != null)
             Padding(
