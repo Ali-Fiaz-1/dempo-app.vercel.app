@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,7 +50,8 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
   final _messages = <_Msg>[];
-  List<String> _suggestions = const ['How do I check in?', 'How do I request leave?', 'Where is my salary shown?', 'What does my score mean?'];
+  final _timers = <Timer>[];
+  List<String> _suggestions = const ['What can I do here?', 'What can I do in DEMPO?', 'How do I request leave?', 'How do I check in?'];
   String _level = 'simple';
   String _language = 'English';
   bool _busy = false;
@@ -64,7 +67,21 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
   String get _lang => _languages[_language]!;
 
   @override
+  void initState() {
+    super.initState();
+    // Browsers load their voice list a moment after the page opens: look again so the voice picker appears.
+    for (final ms in [400, 1500]) {
+      _timers.add(Timer(Duration(milliseconds: ms), () {
+        if (mounted) setState(() {});
+      }));
+    }
+  }
+
+  @override
   void dispose() {
+    for (final t in _timers) {
+      t.cancel();
+    }
     voice.stopListening();
     voice.stopSpeaking();
     _input.dispose();
@@ -304,6 +321,8 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                           items: [for (final n in voice.voiceNames(_lang)) DropdownMenuItem(value: n, child: Text(n.length > 26 ? n.substring(0, 26) : n))],
                           onChanged: (v) => setState(() => _voiceName = v ?? ''),
                         ),
+                      if (voice.canSpeak() && _lang.startsWith('ur') && voice.voiceNames(_lang).isEmpty)
+                        Text('No Urdu voice on this device: answers are read with the default voice.', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                       if (voice.canListen() && voice.canSpeak())
                         Tooltip(
                           message: 'Talk back and forth: it listens while it speaks, stops when you talk, and listens again after each answer. Use headphones for the best result.',
