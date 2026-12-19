@@ -157,6 +157,18 @@ def _title(c) -> str:
     return f"About {page}" if c.part == "purpose" else f"Common problems on {page}" if c.part == "tips" else page
 
 
+def rank(body: ChatIn, admin: bool, role: str | None) -> list:
+    """Matching guide pieces, best first. Pages the person cannot open count less; the page they are on counts more."""
+    allowed = _allowed_routes(body)
+    scored = kb.search_scored(body.message, admin=admin, limit=8, role=role)
+    if allowed:
+        scored = sorted(
+            ((c, sc * (0.55 if c.source == "guide" and c.route not in allowed and c.route != "/roles" else 1.25 if c.route and c.route == body.current_route else 1.0)) for c, sc in scored),
+            key=lambda x: -x[1],
+        )
+    return scored
+
+
 def guide_answer(body: ChatIn, admin: bool, role: str | None = None) -> ChatOut:
     role_label = ROLE_LABEL.get(role or "", "Employee")
     actions: list[Action] = [a.model_copy() for rx, a in COMMANDS if rx.search(body.message)]
@@ -172,7 +184,7 @@ def guide_answer(body: ChatIn, admin: bool, role: str | None = None) -> ChatOut:
         if WHAT_CAN_I.search(body.message):
             return role_overview(body, role_label)
     allowed = _allowed_routes(body)
-    scored = kb.search_scored(body.message, admin=admin, limit=8, role=role)
+    scored = rank(body, admin, role)
     best = scored[0][1] if scored else 0.0
     found = [c for c, s in scored if s >= best * 0.5]
     # A better answer exists but is written for a higher role: say who does it instead of hiding it.
@@ -203,13 +215,19 @@ def guide_answer(body: ChatIn, admin: bool, role: str | None = None) -> ChatOut:
         return 4 if c.part == "tips" else 3 if c.part in kb.ROLES else 2
 
     text_chunks.sort(key=order)
-    text_chunks = text_chunks[: 3 if body.level == "detailed" else 2]
+    text_chunks = text_chunks[:3] if body.level == "detailed" else text_chunks[:1]  # Short: the single best block
     if commands:
         text_chunks, actions = [], actions[: len(commands)]  # a plain command: no long explanation, just the confirm button
     if actions and not text_chunks and not note:
         answer = "Sure. Please confirm with the button below."
     elif text_chunks or note:
-        shown = "\n\n".join(_block(_title(c), c.text) if c.source == "guide" else f"{c.title.split(' > ')[0]}: {_clean(c.text)}" for c in text_chunks)
+        def body_of(c) -> str:
+            text = c.text if body.level == "detailed" else "\n".join(c.text.splitlines()[:3])  # Short: the first three points only
+            return text
+
+        shown = "\n\n".join(_block(_title(c), body_of(c)) if c.source == "guide" else f"{c.title.split(' > ')[0]}: {_clean(c.text)}" for c in text_chunks)
+        if body.level != "detailed" and any(len(c.text.splitlines()) > 3 for c in text_chunks):
+            shown += "\n\nThat is the short version. Switch to Detailed for every step."
         answer = note + ("Sure, here is what I found.\n\n" if not note else "") + shown
         if actions and actions[0].type == "navigate":
             answer += f"\n\nI can take you there: just press \"{actions[0].label}\" below."

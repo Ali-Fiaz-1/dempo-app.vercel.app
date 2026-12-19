@@ -1,34 +1,20 @@
 /// Pure helpers for the voice features (tested without a browser).
 library;
 
-/// The three voice styles. Each one prefers a real voice of that kind on the device and keeps the pitch natural
-/// (a high pitch sounds like a cartoon), so the difference comes from the voice itself.
-class VoiceStyle {
-  const VoiceStyle(this.label, this.pitch, this.rate, {required this.female});
+/// One voice, at a normal pitch and speed. The device's best natural voice for the language is used when it has one.
+const voicePitch = 1.0;
+const voiceRate = 1.0;
 
-  final String label;
-  final double pitch;
-  final double rate;
-  final bool female;
-}
+const _preferred = ['natural', 'neural', 'online', 'aria', 'jenny', 'zira', 'samantha', 'google uk english female', 'google us english', 'hazel'];
 
-const voiceStyles = [
-  VoiceStyle('Woman', 1.0, 1.0, female: true),
-  VoiceStyle('Man', 0.95, 0.97, female: false),
-  VoiceStyle('Girl', 1.12, 1.04, female: true),
-];
-
-const _femaleHints = ['female', 'woman', 'zira', 'samantha', 'hazel', 'susan', 'jenny', 'aria', 'karen', 'victoria', 'heera', 'sara', 'linda', 'catherine', 'moira', 'tessa', 'fiona', 'ava', 'emma', 'libby', 'sonia', 'natasha', 'allison', 'joanna', 'salli', 'kendra'];
-const _maleHints = ['male', 'david', 'mark', 'guy', 'daniel', 'alex', 'george', 'james', 'ryan', 'richard', 'fred', 'tom', 'thomas', 'ravi', 'brian', 'eric', 'joey', 'matthew', 'justin', 'liam', 'oliver'];
-
-/// The device voice that best fits a style, or null when the device has none of that kind (the browser's default is used).
-String? pickVoiceName(List<String> names, VoiceStyle style) {
-  bool isFemale(String n) => _femaleHints.any(n.toLowerCase().contains);
-  bool isMale(String n) => !n.toLowerCase().contains('female') && _maleHints.any(n.toLowerCase().contains);
-  for (final n in names) {
-    if (style.female ? isFemale(n) : isMale(n)) return n;
+/// The clearest voice on the device for the language: natural/neural ones first, then the familiar clear ones, else the first.
+String? pickVoiceName(List<String> names) {
+  for (final hint in _preferred) {
+    for (final n in names) {
+      if (n.toLowerCase().contains(hint)) return n;
+    }
   }
-  return null;
+  return names.isEmpty ? null : names.first;
 }
 
 /// What is read aloud: a short, natural version of the answer. The full text stays on the screen.

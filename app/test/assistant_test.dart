@@ -59,7 +59,7 @@ void main() {
       child: MaterialApp(theme: buildLightTheme(), home: const Scaffold(body: AssistantPanel(location: '/attendance'))),
     ));
     expect(find.textContaining('Hello Hira'), findsOneWidget);
-    expect(find.text('Simple'), findsOneWidget);
+    expect(find.text('Short'), findsOneWidget);
     expect(find.text('Detailed'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'how do I request leave');
@@ -139,15 +139,13 @@ void voiceTests() {
       expect(isInterruption('', spoken), isFalse);
     });
 
-    test('voices are chosen by kind and the pitch stays natural', () {
-      const names = ['Microsoft David - English (United States)', 'Microsoft Mark - English (United States)', 'Microsoft Zira - English (United States)'];
-      expect(pickVoiceName(names, voiceStyles[0]), contains('Zira'));
-      expect(pickVoiceName(names, voiceStyles[1]), contains('David'));
-      expect(pickVoiceName(const ['Google UK English Female', 'Google UK English Male'], voiceStyles[1]), 'Google UK English Male');
-      expect(pickVoiceName(const ['Alex'], voiceStyles[0]), isNull);
-      for (final s in voiceStyles) {
-        expect(s.pitch, inInclusiveRange(0.9, 1.15));
-      }
+    test('one clear voice is chosen, natural ones first, at a normal pitch', () {
+      expect(pickVoiceName(const ['Microsoft David - English (United States)', 'Microsoft Zira - English (United States)']), contains('Zira'));
+      expect(pickVoiceName(const ['Microsoft David', 'Microsoft Aria Online (Natural)']), contains('Aria'));
+      expect(pickVoiceName(const ['Alex']), 'Alex');
+      expect(pickVoiceName(const []), isNull);
+      expect(voicePitch, 1.0);
+      expect(voiceRate, 1.0);
     });
 
     test('what is read aloud is short and natural, not the whole list', () {
@@ -157,12 +155,6 @@ void voiceTests() {
       expect(spoken, isNot(contains('•')));
       expect(spoken, endsWith('The rest is on your screen.'));
       expect(spokenVersion('Hello there'), 'Hello there.');
-    });
-
-    test('three voice styles differ in pitch', () {
-      expect(voiceStyles.map((s) => s.label), ['Woman', 'Man', 'Girl']);
-      expect(voiceStyles[1].pitch, lessThan(voiceStyles[0].pitch));
-      expect(voiceStyles[2].pitch, greaterThan(voiceStyles[0].pitch));
     });
   });
 }

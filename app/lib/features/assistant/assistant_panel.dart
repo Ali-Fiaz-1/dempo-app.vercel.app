@@ -76,8 +76,6 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
   bool _handsFree = false; // keeps listening while it talks, so you can cut in; and listens again after each answer
   bool _interrupted = false;
   String _spoken = '';
-  String _style = 'Woman';
-  String _voiceName = '';
   bool _showVoice = false;
 
   String get _lang => _languages[_language]!;
@@ -151,21 +149,16 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
     }
   }
 
-  String _chosenVoice() {
-    if (_voiceName.isNotEmpty) return _voiceName;
-    final style = voiceStyles.firstWhere((s) => s.label == _style);
-    return pickVoiceName(voice.voiceNames(_lang), style) ?? '';
-  }
+  String _chosenVoice() => pickVoiceName(voice.voiceNames(_lang)) ?? '';
 
   /// Reads a short, natural version of [text] (the full text stays on the screen).
   void _say(String text) {
-    final style = voiceStyles.firstWhere((s) => s.label == _style);
     final spoken = spokenVersion(text);
     _spoken = spoken;
     _interrupted = false;
     setState(() => _speaking = true);
     if (_handsFree && voice.canListen()) voice.listenWhileSpeaking(_lang, _onCutIn);
-    voice.speak(spoken, _lang, _chosenVoice(), style.pitch, style.rate, () {
+    voice.speak(spoken, _lang, _chosenVoice(), voicePitch, voiceRate, () {
       if (_interrupted) return; // the person is already talking: that sentence is being taken as the next question
       voice.stopListeningWhileSpeaking();
       if (!mounted) return;
@@ -322,7 +315,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                       SegmentedButton<String>(
                         showSelectedIcon: false,
                         style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                        segments: const [ButtonSegment(value: 'simple', label: Text('Simple')), ButtonSegment(value: 'detailed', label: Text('Detailed'))],
+                        segments: const [ButtonSegment(value: 'simple', label: Text('Short')), ButtonSegment(value: 'detailed', label: Text('Detailed'))],
                         selected: {_level},
                         onSelectionChanged: (s) => setState(() => _level = s.first),
                       ),
@@ -420,7 +413,6 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
 
   Widget _voiceSettings(BuildContext context) {
     final c = context.colors;
-    final names = voice.voiceNames(_lang);
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
       padding: const EdgeInsets.all(10),
@@ -428,36 +420,13 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Voice', style: TextStyle(fontWeight: FontWeight.w700, color: c.textPrimary)),
-          const SizedBox(height: 6),
           Row(
             children: [
-              Expanded(
-                child: SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                  segments: [for (final s in voiceStyles) ButtonSegment(value: s.label, label: Text(s.label))],
-                  selected: {_style},
-                  onSelectionChanged: (v) => setState(() {
-                    _style = v.first;
-                    _voiceName = '';
-                  }),
-                ),
-              ),
+              Expanded(child: Text('Voice: ${_chosenVoice().isEmpty ? 'device default' : _chosenVoice()}', overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w600, color: c.textPrimary))),
               TextButton(onPressed: () => _say('Hello, I am your DEMPO assistant. How can I help you?'), child: const Text('Hear it')),
             ],
           ),
-          if (names.length > 1)
-            DropdownButton<String>(
-              isExpanded: true,
-              value: names.contains(_voiceName) ? _voiceName : null,
-              hint: Text('Device voice (automatic: ${_chosenVoice().isEmpty ? 'default' : _chosenVoice()})', overflow: TextOverflow.ellipsis),
-              underline: const SizedBox.shrink(),
-              isDense: true,
-              items: [for (final n in names) DropdownMenuItem(value: n, child: Text(n, overflow: TextOverflow.ellipsis))],
-              onChanged: (v) => setState(() => _voiceName = v ?? ''),
-            ),
-          if (_lang.startsWith('ur') && names.isEmpty) Text('This device has no Urdu voice, so the default voice reads the answers.', style: TextStyle(fontSize: 12, color: c.textMuted)),
+          if (_lang.startsWith('ur') && voice.voiceNames(_lang).isEmpty) Text('This device has no Urdu voice, so the default voice reads the answers.', style: TextStyle(fontSize: 12, color: c.textMuted)),
           if (voice.canListen())
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

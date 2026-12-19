@@ -212,3 +212,51 @@ def test_manual_has_no_attachment_claim_the_app_cannot_do():
     from pathlib import Path
 
     assert "attach a file" not in (Path(kb.KB_DIR) / "user-manual.md").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- accuracy: a real question gets the right page first
+QUESTIONS = [
+("how do I request leave","employee","/leave"),("I want a day off","employee","/leave"),("how many leave days do I have left","employee","/leave"),
+("how do I approve leave","branch_manager","/leave"),("cancel my leave request","employee","/leave"),
+("how do I check in","employee","/attendance"),("I forgot to check out","employee","/attendance"),("fix my attendance mistake","employee","/attendance"),
+("what is my salary","employee","/wallet"),("how do I change my password","employee","/profile"),("set up two step login","employee","/profile"),
+("how do I add a new employee","hr_manager","/employees"),("import employees from a file","hr_manager","/employees"),("deactivate an employee","hr_manager","/employees"),
+("enrol my face","employee","/faces"),("face check in is not working","employee","/faces"),("reset an employee's face","hr_manager","/faces"),
+("how do I create a task","branch_manager","/tasks"),("move a task to done","employee","/tasks"),
+("what does my score mean","employee","/scores"),("how is the score calculated","super_admin","/scores"),
+("how do I add a camera","super_admin","/cameras"),("draw a zone on the camera","super_admin","/cameras"),
+("who is working right now","branch_manager","/live"),("watch an employee's screen","branch_manager","/live"),
+("what is the wall display","branch_manager","/wall"),("show the kiosk","branch_manager","/kiosk"),
+("how do I post an announcement","hr_manager","/announcements"),("send a message to a colleague","employee","/chat"),
+("where is my wallet balance","employee","/wallet"),("play a game","employee","/games"),
+("what are alerts","branch_manager","/alerts"),("acknowledge an alert","branch_manager","/alerts"),
+("create a new branch","super_admin","/branches"),("add a shift","hr_manager","/shifts"),("add a public holiday","hr_manager","/shifts"),
+("export a report","branch_manager","/reports"),("who changed this record","super_admin","/audit"),
+("change the scoring rules","super_admin","/settings"),("create a user account","super_admin","/users"),("change what a role can do","super_admin","/roles"),
+("what are AI suggestions","hr_manager","/suggestions"),("use the webcam mode","employee","/webcam"),("how do I read my notifications","employee","/notifications"),
+("what is the dashboard","employee","/dashboard"),("I cannot see a page in my menu","employee","/roles"),
+]
+EMPLOYEE_MENU =['/dashboard','/attendance','/leave','/tasks','/wallet','/chat','/games','/announcements','/webcam','/alerts','/scores','/reports','/notifications','/profile','/faces']
+MENUS ={'employee': EMPLOYEE_MENU,'branch_manager':EMPLOYEE_MENU + ['/live','/employees','/branches','/kiosk','/cameras','/wall','/suggestions'],'hr_manager':EMPLOYEE_MENU + ['/employees','/branches','/users','/kiosk','/shifts','/suggestions'],'super_admin':EMPLOYEE_MENU + ['/live','/employees','/branches','/kiosk','/cameras','/wall','/suggestions','/users','/shifts','/settings','/audit']}
+
+
+def test_everyday_questions_find_the_right_page_for_the_role():
+    wrong = []
+    for question, role, route in QUESTIONS:
+        pieces = engine.rank(ChatIn(message=question, visible_routes=MENUS[role]), role in ("hr_manager", "super_admin"), role)
+        first = next((c.route for c, _ in pieces if c.source == "guide"), None)
+        if first != route:
+            wrong.append((question, role, route, first))
+    assert len(wrong) <= 2, wrong  # 46 questions; at most a couple of near misses
+
+
+def test_short_is_shorter_than_detailed():
+    short = guide("how do I request leave", "employee", level="simple").answer
+    detailed = guide("how do I request leave", "employee", level="detailed").answer
+    assert len(short) < len(detailed) and "Switch to Detailed" in short
+    assert short.count("•") <= 3
+
+
+def test_small_talk_gets_a_friendly_reply():
+    assert "DEMPO assistant" in guide("hello", "employee").answer
+    assert "welcome" in guide("thanks", "employee").answer.lower()

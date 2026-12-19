@@ -12,6 +12,10 @@ from app.assistant.screens import SCREENS
 KB_DIR = Path(__file__).parent / "kb"
 STOP = set("a an the is are was were be to of in on at for and or i you my me do does how what when where why can could should it this that with from as by if not no yes your our we they he she please tell about want need get make let us new".split())
 
+# Everyday words people use for the words the guides use (applied to questions and guides alike).
+SYNONYMS = {"create": "add", "register": "add", "insert": "add", "remove": "delete", "erase": "delete", "vacation": "leave", "supervisor": "manager", "boss": "manager",
+            "signin": "login", "logon": "login", "pwd": "password", "passcode": "password", "pay": "salary", "wage": "salary", "payslip": "salary"}
+
 
 @dataclass(frozen=True)
 class Chunk:
@@ -30,11 +34,14 @@ def tokens(text: str) -> list[str]:
     for word in re.findall(r"[a-z0-9]+", text.lower()):
         if word in STOP or len(word) < 2:
             continue
+        word = SYNONYMS.get(word, word)
         for suffix in ("ing", "ed", "s"):
             if word.endswith(suffix) and not word.endswith("ss") and len(word) - len(suffix) >= 3:
                 word = word[: -len(suffix)]
                 break
-        out.append(word)
+        if len(word) > 4 and word.endswith("e"):
+            word = word[:-1]  # change / changed / changing all become chang
+        out.append(SYNONYMS.get(word, word))
     return out
 
 
