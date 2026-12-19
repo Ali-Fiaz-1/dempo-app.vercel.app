@@ -59,22 +59,24 @@ final myDashboardProvider = FutureProvider.autoDispose<MyDashboardData>((ref) as
 
 /// Today's attendance, pending leave and late arrivals for HR and managers (DASH-03).
 class TodaySection extends ConsumerWidget {
-  const TodaySection({super.key});
+  const TodaySection({super.key, this.leading = const []});
+
+  /// Company cards shown first, in the same grid as today's numbers, so the whole block lines up.
+  final List<Widget> leading;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(hrDashboardProvider);
     final c = context.colors;
     return data.when(
-      loading: () => const SkeletonList(rows: 3),
-      error: (e, _) => ErrorView(message: friendlyError(e), onRetry: () => ref.invalidate(hrDashboardProvider)),
+      loading: () => Column(children: [CardGrid(children: leading), const SizedBox(height: 16), const SkeletonList(rows: 3)]),
+      error: (e, _) => Column(children: [CardGrid(children: leading), const SizedBox(height: 16), ErrorView(message: friendlyError(e), onRetry: () => ref.invalidate(hrDashboardProvider))]),
       data: (d) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: 14,
-            runSpacing: 14,
+          CardGrid(
             children: [
+              ...leading,
               _tile(context, 'Present today', '${(d.today['present'] ?? 0) + (d.today['late'] ?? 0)}', Icons.how_to_reg_outlined, AppColors.accent, () => context.go('/attendance')),
               _tile(context, 'Late', '${d.today['late'] ?? 0}', Icons.schedule, AppColors.warning, () => context.go('/attendance')),
               _tile(context, 'Absent or not marked', '${(d.today['absent'] ?? 0) + (d.today['not_marked'] ?? 0)}', Icons.person_off_outlined, AppColors.danger, () => context.go('/attendance')),
@@ -113,7 +115,7 @@ class TodaySection extends ConsumerWidget {
   }
 
   Widget _tile(BuildContext context, String label, String value, IconData icon, Color color, VoidCallback onTap) =>
-      SizedBox(width: 220, child: StatCard(label: label, value: value, icon: icon, color: color, onTap: onTap));
+      StatCard(label: label, value: value, icon: icon, color: color, onTap: onTap);
 }
 
 /// The employee's own dashboard (DASH-02): my day, tasks, leave and news.
@@ -133,12 +135,9 @@ class MyDaySection extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: 14,
-              runSpacing: 14,
+            CardGrid(
               children: [
                 SizedBox(
-                  width: 240,
                   child: StatCard(
                     label: 'Today',
                     value: dayLabel(d.status),
@@ -148,21 +147,19 @@ class MyDaySection extends ConsumerWidget {
                     onTap: () => context.go('/attendance'),
                   ),
                 ),
-                SizedBox(width: 240, child: StatCard(label: 'Open tasks', value: '$open', icon: Icons.task_alt_rounded, color: AppColors.warning, caption: '${d.taskStats['overdue'] ?? 0} overdue', onTap: () => context.go('/tasks'))),
+                SizedBox(child: StatCard(label: 'Open tasks', value: '$open', icon: Icons.task_alt_rounded, color: AppColors.warning, caption: '${d.taskStats['overdue'] ?? 0} overdue', onTap: () => context.go('/tasks'))),
                 SizedBox(
-                  width: 240,
                   child: StatCard(label: 'Tasks on time', value: onTimePct == null ? '—' : '${(onTimePct as num).round()}%', icon: Icons.timer_outlined, color: AppColors.accent, caption: '${d.taskStats['completed'] ?? 0} completed'),
                 ),
-                SizedBox(width: 240, child: StatCard(label: 'Unread', value: '${d.unread}', icon: Icons.notifications_none_rounded, color: AppColors.info, onTap: () => context.go('/notifications'))),
+                SizedBox(child: StatCard(label: 'Unread', value: '${d.unread}', icon: Icons.notifications_none_rounded, color: AppColors.info, onTap: () => context.go('/notifications'))),
               ],
             ),
             const SizedBox(height: 20),
-            Wrap(
-              spacing: 16,
-              runSpacing: 16,
+            CardGrid(
+              minTileWidth: 340,
+              maxColumns: 2,
               children: [
                 SizedBox(
-                  width: 440,
                   child: SectionCard(
                     title: 'Coming up',
                     trailing: TextButton(onPressed: () => context.go('/tasks'), child: const Text('Open board')),
@@ -185,7 +182,6 @@ class MyDaySection extends ConsumerWidget {
                   ),
                 ),
                 SizedBox(
-                  width: 440,
                   child: SectionCard(
                     title: 'Leave left',
                     trailing: TextButton(onPressed: () => context.go('/leave'), child: const Text('Request leave')),

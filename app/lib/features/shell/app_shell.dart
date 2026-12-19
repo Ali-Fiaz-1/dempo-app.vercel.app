@@ -138,20 +138,35 @@ class _Sidebar extends ConsumerWidget {
       duration: AppMotion.normal,
       curve: AppMotion.curve,
       width: collapsed ? 76 : 260,
-      decoration: BoxDecoration(color: c.sidebar, border: Border(right: BorderSide(color: c.border))),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [c.sidebar, Color.lerp(c.sidebar, AppColors.primary, context.isDark ? 0.07 : 0.035)!], begin: Alignment.topCenter, end: Alignment.bottomCenter),
+        border: Border(right: BorderSide(color: c.border)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
             height: 64,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 20),
-              child: Align(
-                alignment: collapsed ? Alignment.center : Alignment.centerLeft,
-                child: BrandMark(size: 34, showName: !collapsed),
+              padding: EdgeInsets.only(left: collapsed ? 0 : 18, right: collapsed ? 0 : 10),
+              child: Row(
+                mainAxisAlignment: collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+                children: [
+                  BrandMark(size: 34, showName: !collapsed),
+                  if (!collapsed && canExpand) ...[
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Collapse menu',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => ref.read(sidebarCollapsedProvider.notifier).toggle(),
+                      icon: Icon(Icons.menu_open_rounded, size: 20, color: c.textMuted),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
+          Divider(height: 1, indent: collapsed ? 14 : 18, endIndent: collapsed ? 14 : 18),
           Expanded(
             child: ListView(
               padding: EdgeInsets.symmetric(horizontal: collapsed ? 12 : 12, vertical: 8),
@@ -159,28 +174,26 @@ class _Sidebar extends ConsumerWidget {
                 for (final section in sections) ...[
                   if (!collapsed)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
-                      child: Text(
-                        section.title.toUpperCase(),
-                        style: TextStyle(color: c.textMuted, fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w600),
+                      padding: const EdgeInsets.fromLTRB(10, 18, 10, 8),
+                      child: Row(
+                        children: [
+                          Text(section.title.toUpperCase(), style: TextStyle(color: c.textMuted, fontSize: 10.5, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+                          const SizedBox(width: 10),
+                          Expanded(child: Container(height: 1, color: c.border.withValues(alpha: 0.6))),
+                        ],
                       ),
                     )
                   else
-                    const SizedBox(height: 10),
+                    Padding(padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14), child: Container(height: 1, color: c.border.withValues(alpha: 0.6))),
                   for (final item in section.items) _SidebarTile(item: item, selected: item.path == current.path, collapsed: collapsed),
                 ],
               ],
             ),
           ),
-          if (canExpand)
+          if (canExpand && collapsed)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: _SidebarButton(
-                icon: collapsed ? Icons.keyboard_double_arrow_right_rounded : Icons.keyboard_double_arrow_left_rounded,
-                label: 'Collapse menu',
-                collapsed: collapsed,
-                onTap: () => ref.read(sidebarCollapsedProvider.notifier).toggle(),
-              ),
+              child: _SidebarButton(icon: Icons.menu_rounded, label: 'Expand menu', collapsed: true, onTap: () => ref.read(sidebarCollapsedProvider.notifier).toggle()),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
@@ -231,14 +244,23 @@ class _SidebarTileState extends State<_SidebarTile> {
             borderRadius: BorderRadius.circular(AppRadius.md),
             onTap: () => context.go(item.path),
             child: SizedBox(
-              height: 42,
+              height: 44,
               child: Row(
                 mainAxisAlignment: widget.collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
                 children: [
-                  if (!widget.collapsed) const SizedBox(width: 12),
-                  Icon(selected ? item.selectedIcon : item.icon, color: color, size: 20),
+                  if (!widget.collapsed) const SizedBox(width: 7),
+                  AnimatedContainer(
+                    duration: AppMotion.fast,
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: selected ? Colors.white.withValues(alpha: 0.20) : (_hover ? AppColors.primary.withValues(alpha: 0.14) : c.surfaceHigh.withValues(alpha: context.isDark ? 0.7 : 1)),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Icon(selected ? item.selectedIcon : item.icon, color: selected ? Colors.white : (_hover ? AppColors.primary : c.textSecondary), size: 17),
+                  ),
                   if (!widget.collapsed) ...[
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 11),
                     Expanded(
                       child: Text(
                         item.label,
@@ -320,30 +342,40 @@ class _UserCard extends StatelessWidget {
         ),
       );
     }
-    return Material(
-      color: c.surfaceHigh,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: () => context.go('/profile'),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              AppAvatar(name: me.fullName, url: me.avatarUrl, size: 34),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(me.fullName,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                    Text(me.role.name,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textSecondary, fontSize: 12)),
-                  ],
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: c.border),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          onTap: () => context.go('/profile'),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.brand),
+                  child: AppAvatar(name: me.fullName, url: me.avatarUrl, size: 34),
                 ),
-              ),
-            ],
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(me.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                      const SizedBox(height: 2),
+                      Text(me.role.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.primary, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, size: 18, color: c.textMuted),
+              ],
+            ),
           ),
         ),
       ),

@@ -109,28 +109,27 @@ class _ManagerDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cards = [
-      StatCard(label: 'Total employees', value: '${data.totalEmployees}', icon: Icons.groups_rounded, caption: '${data.departments} departments'),
-      StatCard(label: 'Active employees', value: '${data.activeEmployees}', icon: Icons.verified_user_outlined, color: AppColors.accent),
-      StatCard(label: 'On leave', value: '${data.onLeave}', icon: Icons.beach_access_outlined, color: AppColors.warning),
-      StatCard(
-        label: data.scope == 'all' ? 'Active branches' : 'My branch',
-        value: data.scope == 'all' ? '${data.branches}' : (me.branch?.name ?? '—'),
-        icon: Icons.apartment_rounded,
-        color: AppColors.purple,
-      ),
-    ];
+    final total = StatCard(label: 'Total employees', value: '${data.totalEmployees}', icon: Icons.groups_rounded, caption: '${data.departments} departments');
+    final active = StatCard(label: 'Active employees', value: '${data.activeEmployees}', icon: Icons.verified_user_outlined, color: AppColors.accent);
+    final onLeave = StatCard(label: 'On leave', value: '${data.onLeave}', icon: Icons.beach_access_outlined, color: AppColors.warning);
+    final branches = StatCard(
+      label: data.scope == 'all' ? 'Active branches' : 'My branch',
+      value: data.scope == 'all' ? '${data.branches}' : (me.branch?.name ?? '—'),
+      icon: Icons.apartment_rounded,
+      color: AppColors.purple,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ResponsiveGrid(minTileWidth: 240, children: cards),
-        if (me.can(Perm.attendanceManage)) ...[const SizedBox(height: 20), const TodaySection()],
+        // With today's numbers the company cards join the same grid (8 cards: 4+4), and "On leave" is shown once, for today.
+        if (me.can(Perm.attendanceManage)) TodaySection(leading: [total, active, branches]) else CardGrid(children: [total, active, onLeave, branches]),
         if (me.can(Perm.scoresView)) ...[const SizedBox(height: 20), TeamScoreCard(onOpen: () => context.go('/scores'))],
         if (me.can(Perm.alertsView)) ...[const SizedBox(height: 20), OpenAlertsCard(onOpen: () => context.go('/alerts'))],
         const SizedBox(height: 20),
-        _ResponsiveGrid(
+        CardGrid(
           minTileWidth: 360,
+          maxColumns: 1,
           children: [
             SectionCard(
               title: 'Quick actions',
@@ -176,31 +175,6 @@ class _EmployeeDashboard extends StatelessWidget {
         ],
       );
 }
-
-/// Lays children out in equal columns that wrap on narrow screens.
-class _ResponsiveGrid extends StatelessWidget {
-  const _ResponsiveGrid({required this.children, required this.minTileWidth});
-
-  final List<Widget> children;
-  final double minTileWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const gap = 16.0;
-        final columns = (constraints.maxWidth / minTileWidth).floor().clamp(1, children.length);
-        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [for (final child in children) SizedBox(width: width, child: child)],
-        );
-      },
-    );
-  }
-}
-
 
 /// "What do you want to do?": big plain buttons for the everyday jobs of this role, so nobody has to learn the menu first.
 class _QuickStart extends ConsumerWidget {

@@ -116,13 +116,10 @@ class _LeaveScreenState extends ConsumerState<LeaveScreen> {
           ),
           const SizedBox(height: 16),
           if (_balances != null)
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
+            CardGrid(
               children: [
                 for (final b in _balances!)
                   SizedBox(
-                    width: 200,
                     child: StatCard(
                       label: '${leaveTypeLabel(b.type)} leave',
                       value: '${b.remaining}',

@@ -208,6 +208,47 @@ class StatCard extends StatelessWidget {
   }
 }
 
+/// Cards in equal columns and equal heights. The number of columns follows the width, and a single card is never
+/// left alone on the last row. Use it for every row of stat cards so pages line up the same way.
+class CardGrid extends StatelessWidget {
+  const CardGrid({super.key, required this.children, this.minTileWidth = 210, this.maxColumns = 4, this.gap = 16});
+
+  final List<Widget> children;
+  final double minTileWidth;
+  final int maxColumns;
+  final double gap;
+
+  /// How many columns fit [width] for [count] cards.
+  static int columnsFor(double width, int count, {double minTileWidth = 210, int maxColumns = 4, double gap = 16}) {
+    if (count <= 1) return 1;
+    var cols = ((width + gap) / (minTileWidth + gap)).floor().clamp(1, maxColumns).clamp(1, count);
+    if (cols > 1 && count % cols != 0 && count % (cols - 1) == 0) cols--; // 8 cards: 4+4 or 2+2+2+2, never 3+3+2
+    if (cols > 2 && count > cols && count % cols == 1) cols--; // never one card alone on the last row
+    return cols;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (children.isEmpty) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (context, box) {
+        final cols = columnsFor(box.maxWidth, children.length, minTileWidth: minTileWidth, maxColumns: maxColumns, gap: gap);
+        final rows = <Widget>[];
+        for (var i = 0; i < children.length; i += cols) {
+          final cells = <Widget>[];
+          for (var j = 0; j < cols; j++) {
+            if (j > 0) cells.add(SizedBox(width: gap));
+            cells.add(Expanded(child: i + j < children.length ? children[i + j] : const SizedBox.shrink()));
+          }
+          if (rows.isNotEmpty) rows.add(SizedBox(height: gap));
+          rows.add(IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells)));
+        }
+        return Column(children: rows);
+      },
+    );
+  }
+}
+
 /// A whole number counts up to its value when the card arrives; any other text is shown as it is.
 class _CountUp extends StatelessWidget {
   const _CountUp({required this.value, this.style});
