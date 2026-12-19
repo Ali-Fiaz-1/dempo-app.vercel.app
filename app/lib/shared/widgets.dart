@@ -112,15 +112,26 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heading = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.6)),
-        if (subtitle != null) ...[
-          const SizedBox(height: 4),
-          Text(subtitle!, style: context.text.bodyMedium?.copyWith(color: context.colors.textSecondary)),
+    final heading = IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(width: 5, margin: const EdgeInsets.symmetric(vertical: 3), decoration: BoxDecoration(gradient: AppColors.brand, borderRadius: BorderRadius.circular(4))),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.6)),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(subtitle!, style: context.text.bodyMedium?.copyWith(color: context.colors.textSecondary)),
+                ],
+              ],
+            ),
+          ),
         ],
-      ],
+      ),
     );
     return Appear(
       child: LayoutBuilder(
@@ -175,6 +186,11 @@ class StatCard extends StatelessWidget {
     return Appear(
       child: HoverCard(
       onTap: onTap,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          gradient: RadialGradient(center: const Alignment(1.1, -1.4), radius: 1.3, colors: [color.withValues(alpha: context.isDark ? 0.16 : 0.09), color.withValues(alpha: 0)]),
+        ),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Row(
@@ -200,8 +216,10 @@ class StatCard extends StatelessWidget {
                 ],
               ),
             ),
+            if (onTap != null) Icon(Icons.arrow_outward_rounded, size: 16, color: c.textMuted),
           ],
         ),
+      ),
       ),
       ),
     );
@@ -222,7 +240,15 @@ class CardGrid extends StatelessWidget {
   static int columnsFor(double width, int count, {double minTileWidth = 210, int maxColumns = 4, double gap = 16}) {
     if (count <= 1) return 1;
     var cols = ((width + gap) / (minTileWidth + gap)).floor().clamp(1, maxColumns).clamp(1, count);
-    if (cols > 1 && count % cols != 0 && count % (cols - 1) == 0) cols--; // 8 cards: 4+4 or 2+2+2+2, never 3+3+2
+    if (count % cols != 0) {
+      // Prefer full rows: 8 cards sit 4+4 (not 6+2 or 3+3+2).
+      for (var k = cols - 1; k >= 2 && k >= cols - 2; k--) {
+        if (count % k == 0) {
+          cols = k;
+          break;
+        }
+      }
+    }
     if (cols > 2 && count > cols && count % cols == 1) cols--; // never one card alone on the last row
     return cols;
   }
@@ -339,6 +365,7 @@ class SectionCard extends StatelessWidget {
           children: [
             Row(
               children: [
+                Container(width: 8, height: 8, margin: const EdgeInsets.only(right: 10), decoration: const BoxDecoration(gradient: AppColors.brand, shape: BoxShape.circle)),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,13 +421,20 @@ class EmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: compact ? 48 : 64,
-                height: compact ? 48 : 64,
-                decoration: BoxDecoration(color: tint.withValues(alpha: 0.12), shape: BoxShape.circle),
-                child: Icon(icon, size: compact ? 24 : 30, color: tint),
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: tint.withValues(alpha: 0.18))),
+                child: Container(
+                  width: compact ? 48 : 64,
+                  height: compact ? 48 : 64,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [tint.withValues(alpha: 0.26), tint.withValues(alpha: 0.08)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: compact ? 24 : 30, color: tint),
+                ),
               ),
               const SizedBox(height: AppSpace.lg),
-              Text(title, textAlign: TextAlign.center, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+              Text(title, textAlign: TextAlign.center, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               if (message != null) ...[
                 const SizedBox(height: 6),
                 Text(message!, textAlign: TextAlign.center, style: TextStyle(color: c.textSecondary, height: 1.4)),
@@ -529,15 +563,16 @@ class _LogoPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final u = size.width;
     final paint = Paint()..color = Colors.white;
-    final w = u * 0.15, gap = u * 0.09, base = u * 0.77;
+    // The mark (bars + dot) is centred: the same space above the dot as below the bars.
+    final w = u * 0.15, gap = u * 0.09, base = u * 0.806;
     final left = (u - (3 * w + 2 * gap)) / 2;
-    const heights = [0.20, 0.33, 0.46];
+    const heights = [0.17, 0.28, 0.39];
     for (var i = 0; i < 3; i++) {
       final x = left + i * (w + gap);
       canvas.drawRRect(RRect.fromLTRBR(x, base - u * heights[i], x + w, base, Radius.circular(w / 2)), paint);
     }
-    final r = w * 0.62;
-    canvas.drawCircle(Offset(left + 2 * (w + gap) + w / 2, base - u * 0.46 - r * 1.9), r, paint);
+    final r = w * 0.55;
+    canvas.drawCircle(Offset(left + 2 * (w + gap) + w / 2, base - u * 0.39 - r * 1.7), r, paint);
   }
 
   @override

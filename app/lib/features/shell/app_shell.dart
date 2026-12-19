@@ -44,7 +44,11 @@ class AppShell extends ConsumerWidget {
               _TopBar(me: me, current: current, phone: phone, location: location),
               const ViewBanner(),
               Expanded(
-                child: AnimatedSwitcher(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(center: const Alignment(1.0, -1.2), radius: 1.2, colors: [AppColors.primary.withValues(alpha: context.isDark ? 0.10 : 0.06), Colors.transparent]),
+                  ),
+                  child: AnimatedSwitcher(
                   duration: AppMotion.normal,
                   switchInCurve: AppMotion.curve,
                   transitionBuilder: (child, animation) => FadeTransition(
@@ -55,6 +59,7 @@ class AppShell extends ConsumerWidget {
                     ),
                   ),
                   child: KeyedSubtree(key: ValueKey(location), child: child),
+                ),
                 ),
               ),
             ],

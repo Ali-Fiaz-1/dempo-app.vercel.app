@@ -216,20 +216,81 @@ class _QuickStart extends ConsumerWidget {
         children: [
           Text('What do you want to do?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.textPrimary)),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
+          CardGrid(
+            minTileWidth: 132,
+            maxColumns: 8,
+            gap: 10,
             children: [
-              for (final j in jobs) FilledButton.tonalIcon(onPressed: () => context.go(j.$1), icon: Icon(j.$3, size: 18), label: Text(j.$2)),
-              OutlinedButton.icon(
-                onPressed: () => ref.read(assistantOpenProvider.notifier).toggle(),
-                icon: const Icon(Icons.support_agent_rounded, size: 18),
-                label: const Text('Ask the helper (type or speak)'),
-              ),
+              for (final j in jobs) _JobTile(icon: j.$3, label: j.$2, onTap: () => context.go(j.$1)),
+              _JobTile(icon: Icons.support_agent_rounded, label: 'Ask the helper', accent: true, onTap: () => ref.read(assistantOpenProvider.notifier).toggle()),
             ],
           ),
         ],
       ),
+      ),
+    );
+  }
+}
+
+/// One everyday job: a big icon and a short name. Easy to hit with a finger and easy to read.
+class _JobTile extends StatefulWidget {
+  const _JobTile({required this.icon, required this.label, required this.onTap, this.accent = false});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool accent;
+
+  @override
+  State<_JobTile> createState() => _JobTileState();
+}
+
+class _JobTileState extends State<_JobTile> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      cursor: SystemMouseCursors.click,
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
+        transform: Matrix4.translationValues(0, _hover ? -3 : 0, 0),
+        decoration: BoxDecoration(
+          color: _hover ? AppColors.primary.withValues(alpha: 0.12) : c.surfaceHigh,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: _hover ? AppColors.primary.withValues(alpha: 0.55) : c.border),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            onTap: widget.onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      gradient: widget.accent ? null : AppColors.brand,
+                      color: widget.accent ? c.surface : null,
+                      border: widget.accent ? Border.all(color: AppColors.primary.withValues(alpha: 0.6)) : null,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(widget.icon, size: 20, color: widget.accent ? AppColors.primary : Colors.white),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(widget.label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.textPrimary, height: 1.2)),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
