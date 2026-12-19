@@ -92,7 +92,7 @@ class _ProfilesTabState extends ConsumerState<ProfilesTab> {
     return ListView(
       children: [
         SectionCard(
-          title: 'AI threshold profiles',
+          title: 'Camera rules',
           subtitle: 'The limits the cameras use to judge posture and activity. The position\'s profile is used first, '
               'then the department\'s, then the default. Cameras pick up a change within 5 minutes.',
           trailing: FilledButton.icon(onPressed: () => _edit(), icon: const Icon(Icons.add), label: const Text('Add profile')),

@@ -13,8 +13,9 @@ KB_DIR = Path(__file__).parent / "kb"
 STOP = set("a an the is are was were be to of in on at for and or i you my me do does how what when where why can could should it this that with from as by if not no yes your our we they he she please tell about want need get make let us new".split())
 
 # Everyday words people use for the words the guides use (applied to questions and guides alike).
-SYNONYMS = {"create": "add", "register": "add", "insert": "add", "remove": "delete", "erase": "delete", "vacation": "leave", "supervisor": "manager", "boss": "manager",
-            "signin": "login", "logon": "login", "pwd": "password", "passcode": "password", "pay": "salary", "wage": "salary", "payslip": "salary"}
+SYNONYMS = {"create": "add", "insert": "add", "remove": "delete", "erase": "delete", "vacation": "leave", "supervisor": "manager", "boss": "manager",
+            "signin": "login", "logon": "login", "pwd": "password", "passcode": "password", "pay": "salary", "wage": "salary", "payslip": "salary", "enrol": "register", "enrolled": "register", "enrolment": "register", "registration": "register", "registered": "register", "kiosk": "desk",
+            "audit": "history", "tablet": "desk"}
 
 
 @dataclass(frozen=True)

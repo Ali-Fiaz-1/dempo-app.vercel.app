@@ -176,7 +176,7 @@ class MyDaySection extends ConsumerWidget {
                                   child: Row(
                                     children: [
                                       Expanded(child: Text(t.title, overflow: TextOverflow.ellipsis)),
-                                      Text(DateFormat('d MMM, HH:mm').format(t.dueAt), style: TextStyle(fontSize: 12, color: t.overdue ? AppColors.danger : c.textMuted)),
+                                      Text(DateFormat('d MMM, h:mm a').format(t.dueAt), style: TextStyle(fontSize: 12, color: t.overdue ? AppColors.danger : c.textMuted)),
                                     ],
                                   ),
                                 ),

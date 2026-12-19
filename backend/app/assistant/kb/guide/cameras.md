@@ -14,7 +14,7 @@ Branch Managers (cameras of their own branch) and Super Admins (all branches) ha
 ### HR Manager
 - Not available to HR Managers.
 ### Super Admin
-- Press Add camera. Choose the Branch and the type: IP camera or Simulated. Enter Name (at least 2 letters). For an IP camera enter Stream address (it must start with rtsp:// or rtsps://, for example rtsp://user:password@192.168.1.20/stream1). For Simulated enter Video file such as office.mp4 (mp4, avi, mov or mkv, no folders). Set the slider "Analyse one frame every N s" (1 to 10). Press Save.
+- Press Add camera. Choose the Branch and the type: IP camera or Test video. Enter Name (at least 2 letters). For an IP camera enter Camera link (it must start with rtsp:// or rtsps://, for example rtsp://user:password@192.168.1.20/stream1). For Test video enter Video file such as office.mp4 (mp4, avi, mov or mkv, no folders). Set the slider "Analyse one frame every N s" (1 to 10). Press Save.
 - On a card press the More menu: Edit (change name, address, interval, and the Camera on switch), Connection test, or Delete (a confirmation asks; stored results are kept).
 - Press Zones, then Get picture from camera (IP cameras). The picture arrives from the office AI program within about 30 seconds. The page waits up to 90 seconds. Press Take a new picture to replace it.
 - Press Draw a new zone. Click at least 3 corners on the picture, then press Finish (Undo corner removes the last one, Cancel stops). In the New zone window enter Name, choose Type (Seat (one employee), Entry / exit (door count) or Restricted area) and, for a seat, the Employee at this seat. Press Save.

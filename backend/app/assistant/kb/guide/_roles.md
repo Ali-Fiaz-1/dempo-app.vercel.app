@@ -1,24 +1,24 @@
 # Roles and what each can do (/roles)
 ## What it is for
-Explains the four roles in DEMPO, which pages each sees in the menu, and what each can and cannot do. These are the standard settings; the Super Admin can change role permissions in Users & roles.
+Explains the four roles in DEMPO, which pages each sees in the menu, and what each can and cannot do. These are the standard settings; the Super Admin can change role permissions in Accounts & access.
 ## What each role can do
 ### Employee
-- Sees only their own records. Menu: Dashboard, Attendance, Leave, Tasks, My Wallet, Team chat, Games, Announcements, Webcam mode, Alerts, Scores, Reports, Notifications and My profile.
-- Can check in and out, ask for leave and corrections, work on their own tasks, see their own score, wallet, alerts and reports, chat, play games, and use Webcam mode.
+- Sees only their own records. Menu: Dashboard, Attendance, Leave, Tasks, My Wallet, Team chat, Games, Announcements, My webcam, Alerts, Scores, Reports, Notifications and My profile.
+- Can check in and out, ask for leave and corrections, work on their own tasks, see their own score, wallet, alerts and reports, chat, play games, and use My webcam.
 - Can accept or decline a manager's request to view their screen or webcam.
-- Cannot see other people, live monitoring, cameras, settings or the audit log.
+- Cannot see other people, live monitoring, cameras, settings or the activity history.
 ### Branch Manager
-- Sees only their own branch. Menu: Dashboard, Live board, Employees, Branches, Face enrolment, Attendance, Kiosk, Leave, Tasks, My Wallet, Team chat, Games, Announcements, Cameras, Wall display, Alerts, AI suggestions, Scores, Reports, Notifications and My profile.
-- Can watch the live board and the wall display, ask an employee to view their screen or webcam (the employee must accept), see cameras and zones of the branch, manage attendance and approve leave and corrections, create and review tasks, write announcements, and acknowledge alerts.
-- Can use the Kiosk for face check-in.
-- Cannot change cameras, settings, users, shifts and holidays, and cannot see other branches. Has no Webcam mode and no audit log.
+- Sees only their own branch. Menu: Dashboard, Live board, Employees, Branches, Register faces, Attendance, Check-in desk, Leave, Tasks, My Wallet, Team chat, Games, Announcements, Cameras, Office TV, Alerts, Suggestions, Scores, Reports, Notifications and My profile.
+- Can watch the live board and the office TV, ask an employee to view their screen or webcam (the employee must accept), see cameras and zones of the branch, manage attendance and approve leave and corrections, create and review tasks, write announcements, and acknowledge alerts.
+- Can use the Check-in desk for face check-in.
+- Cannot change cameras, settings, users, shifts and holidays, and cannot see other branches. Has no My webcam and no activity history.
 ### HR Manager
-- Sees all branches. Menu: Dashboard, Employees, Branches, Face enrolment, Users & roles, Attendance, Kiosk, Leave, Shifts & holidays, Tasks, My Wallet, Team chat, Games, Announcements, Alerts, AI suggestions, Scores, Reports, Notifications and My profile.
+- Sees all branches. Menu: Dashboard, Employees, Branches, Register faces, Accounts & access, Attendance, Check-in desk, Leave, Shifts & holidays, Tasks, My Wallet, Team chat, Games, Announcements, Alerts, Suggestions, Scores, Reports, Notifications and My profile.
 - Can manage employee records, create Employee accounts, deactivate users, manage attendance, leave, shifts and holidays, and write announcements. Can delete public chat messages.
 - Can view tasks but not manage them.
-- Cannot use Live board, Wall display, Cameras or Webcam mode (HR has no live monitoring), and cannot open Settings or the Audit log.
+- Cannot use Live board, Office TV, Cameras or My webcam (HR has no live monitoring), and cannot open Settings or the Activity history.
 ### Super Admin
-- Sees everything in all branches. The menu has every page, including Settings, Audit log, Cameras, Live board, Wall display and Webcam mode.
+- Sees everything in all branches. The menu has every page, including Settings, Activity history, Cameras, Live board, Office TV and My webcam.
 - Can do everything the other roles do, plus add cameras and zones, change settings, scoring rules and webhooks, create users of any role, and change what each role may do.
 ## Tips and common problems
 - Why can I not see a page in the menu? Your role does not have the permission. Ask the Super Admin. If you open the address anyway you are sent to the Dashboard.

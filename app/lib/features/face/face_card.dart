@@ -20,7 +20,7 @@ class FaceCard extends ConsumerWidget {
     final c = context.colors;
     return SectionCard(
       title: 'Face check-in',
-      subtitle: 'Your face becomes a number code. No photo or video is saved.',
+      subtitle: 'Your face is saved as numbers only. No photo or video is kept.',
       child: status.when(
         loading: () => const SizedBox(height: 40, child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
         error: (e, _) => Text(friendlyError(e), style: const TextStyle(color: AppColors.danger)),
@@ -32,7 +32,7 @@ class FaceCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(s.enrolled ? 'Enrolled${s.enrolledAt == null ? '' : ' on ${DateFormat('d MMM yyyy').format(s.enrolledAt!)}'}' : 'Not enrolled yet', style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(s.enrolled ? 'Registered${s.enrolledAt == null ? '' : ' on ${DateFormat('d MMM yyyy').format(s.enrolledAt!)}'}' : 'Not registered yet', style: const TextStyle(fontWeight: FontWeight.w600)),
                   Text('Your branch uses: ${faceModeLabel(s.faceMode)}', style: TextStyle(color: c.textSecondary, fontSize: 13)),
                 ],
               ),
@@ -42,10 +42,10 @@ class FaceCard extends ConsumerWidget {
                 final done = await showFaceDialog(context, FaceMode.enrol);
                 if (done == true) {
                   ref.invalidate(myFaceProvider);
-                  if (context.mounted) AppToast.show(context, 'Your face is enrolled.', kind: ToastKind.success);
+                  if (context.mounted) AppToast.show(context, 'Your face is registered.', kind: ToastKind.success);
                 }
               },
-              child: Text(s.enrolled ? 'Enrol again' : 'Enrol my face'),
+              child: Text(s.enrolled ? 'Register again' : 'Register my face'),
             ),
           ],
         ),

@@ -78,7 +78,7 @@ class _TeamScoresState extends ConsumerState<_TeamScores> {
         children: [
           PageHeader(
             title: 'Efficiency scores',
-            subtitle: 'Daily 0–100 score from attendance, active time, posture and tasks (Annex B)',
+            subtitle: 'Daily 0–100 score from attendance, active time, posture and tasks',
             actions: [
               SegmentedButton<String>(
                 segments: const [
@@ -362,7 +362,7 @@ class MyScoresView extends ConsumerWidget {
       children: [
         PageHeader(
           title: 'My score',
-          subtitle: 'Your daily efficiency score and why it is what it is',
+          subtitle: 'Your daily score and how it was worked out',
           actions: [
             IconButton(
               tooltip: 'Refresh',

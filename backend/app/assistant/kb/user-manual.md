@@ -34,10 +34,10 @@ Press the **headset icon** at the top of any page. Ask in plain words, in Englis
 | Page | What you do |
 |---|---|
 | **Dashboard** | Today at a glance: your attendance status, check-in time, tasks due, your score and the latest announcements. |
-| **Attendance** | **Check in** when you arrive and **Check out** when you leave. If your branch uses face check-in, press **Check in with face**, look at the camera and follow the instruction on the screen. You enrol your face once, in *My profile*. Your **break** minutes for the day are shown (counted when the camera sees you away from your seat for 5 minutes or more, next to the allowance of your shift). A late arrival shows the minutes late. Your month calendar shows Present, Late, Absent, Leave, Holiday. If you forgot to check in or out, open **Corrections** and press *Ask for a correction* (your own days of the last 14 days, one request per day). Your manager or HR approves or rejects it; you get a notification. **Roster** shows the shifts of your branch for the week. Press *Ask to swap a day* to swap a working day with a colleague: the colleague agrees first, then the manager approves. |
+| **Attendance** | **Check in** when you arrive and **Check out** when you leave. If your branch uses face check-in, press **Check in with face**, look at the camera and follow the instruction on the screen. You register your face once, in *My profile*. Your **break** minutes for the day are shown (counted when the camera sees you away from your seat for 5 minutes or more, next to the allowance of your shift). A late arrival shows the minutes late. Your month calendar shows Present, Late, Absent, Leave, Holiday. If you forgot to check in or out, open **Corrections** and press *Ask for a correction* (your own days of the last 14 days, one request per day). Your manager or HR approves or rejects it; you get a notification. **Roster** shows the shifts of your branch for the week. Press *Ask to swap a day* to swap a working day with a colleague: the colleague agrees first, then the manager approves. |
 | **Leave** | *Request leave*: type (Annual, Sick or Casual), dates and a reason. You see your balance and the status (Pending, Approved, Rejected). You can cancel a pending request. |
 | **Tasks** | Your task board: To do, In progress, Review, Done, with a month strip on top (pick a month to see how many tasks are due in each column and how many are overdue). Open a task to read it or comment; use the move menu to send it to the next column. |
-| **Webcam mode** | Use this computer's camera for posture and activity. Choose the camera, press *Start*. Only a one-minute summary leaves your computer, never video. Press *Stop* any time. |
+| **My webcam** | Use this computer's camera for posture and activity. Choose the camera, press *Start*. Only a one-minute summary leaves your computer, never video. Press *Stop* any time. |
 | **Scores** | Your daily efficiency score with the parts that make it up (attendance, activity, posture, tasks), the reasons, a trend and your goal. A short forecast is on the Dashboard. |
 | **Alerts** | Alerts about you (for example long inactivity or bad posture). |
 | **My Wallet** | Pick a month: your monthly salary, working days, days present, late days, absent days, leave days and your tasks of the month (To do, In progress, In review, Done). The *estimated take-home* is the salary minus one day's pay for each absent day (approved leave and holidays are paid). It is an estimate, not a payslip; tax, bonus and advances are not included. If the salary shows "Not set yet", ask HR. |
@@ -45,7 +45,7 @@ Press the **headset icon** at the top of any page. Ask in plain words, in Englis
 | **Games** | Snake, 2048 and Memory match (arrow keys, W A S D, swipe or the on-screen arrows). Your best score is saved and a top-10 list is shown. |
 | **Reports** | Your own attendance, tasks, posture and performance, as PDF, Excel or CSV. |
 | **Notifications** | Everything sent to you. Mark as read one by one or all. |
-| **My profile** | Edit your name and phone, **add, change or remove your photo**, change your password, set a **nickname** (shown in the chat and on the game lists), enrol your face, turn on **two-step sign-in**, and **Download my data** (a JSON file of everything DEMPO holds about you). Pictures are cropped to a square and made small automatically (PNG, JPG or WebP). Your email is changed by the administrator or HR. |
+| **My profile** | Edit your name and phone, **add, change or remove your photo**, change your password, set a **nickname** (shown in the chat and on the game lists), register your face, turn on **two-step sign-in**, and **Download my data** (a JSON file of everything DEMPO holds about you). Pictures are cropped to a square and made small automatically (PNG, JPG or WebP). Your email is changed by the administrator or HR. |
 
 **Push notifications.** On the Alerts page press *Turn on* and allow the browser question. Alerts then reach you even when the app is closed
 (Chrome on Windows and Android; on iPhone only after *Add to Home Screen*).
@@ -57,7 +57,7 @@ You see only your own branch. In addition to everything an employee has:
 - **Live board** — every employee of the branch now: Working, Idle, Inactive, Absent, On leave, Checked out, with posture and the time since the
   state began. Filter by state. *View screen* or *View webcam* asks the employee first; they must accept
   within a minute
-  and every view is logged. **Wall display** opens a full-screen board for an office TV (F11 for full screen).
+  and every view is logged. **Office TV** opens a full-screen board for an office TV (F11 for full screen).
 - **Employees** — the branch list with search (name, ID, email) and filters.
 - **Attendance** — the daily table, corrections with a reason (the entry is labelled *Edited by*), and the month calendar per person.
 - **Leave** — approve or reject requests of your branch, with an optional note.
@@ -66,9 +66,9 @@ You see only your own branch. In addition to everything an employee has:
 - **Scores** — rankings by day, week or month, top performers, people below the low-performer line, branch trend.
 - **Alerts** — see and **acknowledge** alerts of your team (inactivity, posture, score drop, camera offline, restricted zone, late, overwork).
   Acknowledging records who handled it.
-- **AI suggestions** — written advice with the evidence behind it (for example "Hira was idle 38% on 4 of the last 5 days"). *Accept*, *Dismiss* or mark *Done*.
+- **Suggestions** — written advice with the evidence behind it (for example "Hira was idle 38% on 4 of the last 5 days"). *Accept*, *Dismiss* or mark *Done*.
   *Check now* runs the rules immediately; they also run every night. Each employee also has a short **score forecast**.
-- **Kiosk** — a face check-in screen for a tablet at the door (HR and the Super Admin have it too).
+- **Check-in desk** — a face check-in screen for a tablet at the door (HR and the Super Admin have it too).
 - **Reports** — Performance, Employee, Attendance, Tasks, Posture, Posture log and Branch comparison for a period, as PDF, Excel or CSV.
 
 ## 4. HR Manager
@@ -78,23 +78,23 @@ All branches. HR has no live board (it is about people, not monitoring). HR can:
 - **Employees** — add, edit, deactivate; fields: photo (the camera icon on the profile), name, email, phone, gender, birth date, **CNIC** (13 digits, stored encrypted and visible only to HR and the Super Admin), address, branch, department, position, joining date, shift, status. **Import** many people from a CSV or Excel file (a template can be downloaded; every row is checked first and nothing is saved while a row has an error).
 - **Monthly salary** — a field in the employee form (Rs). Only the person, HR and the Super Admin can see it; branch managers cannot. It feeds the employee's *My Wallet*.
 - **Documents** on each employee (contract, ID copy and so on): upload and download (PDF, JPG or PNG, up to 10 MB each).
-- **Face enrolment** — see who has enrolled their face; reset one person's face if their look changed.
-- **Users & roles** — create **Employee** accounts, resend the set-password email, deactivate and reactivate users.
+- **Register faces** — see who has registered their face; reset one person's face if their look changed.
+- **Accounts & access** — create **Employee** accounts, resend the set-password email, deactivate and reactivate users.
 - **Shifts & holidays** — shifts per branch (start, end, grace minutes) and the holiday list per branch.
-- **Attendance, Leave, Announcements, Scores, Reports, Alerts, AI suggestions** as the manager, but for every branch.
+- **Attendance, Leave, Announcements, Scores, Reports, Alerts, Suggestions** as the manager, but for every branch.
 - **Corrections and Roster** (Attendance page) — approve or reject correction requests and shift swaps; in *Roster* tap a day to give someone another shift or a rest day (from today on).
 - **Two-step sign-in** — HR must turn it on in *My profile* (any authenticator app: Google Authenticator, Microsoft Authenticator, Authy). Keep the 8 recovery codes safe; each works once. If a person loses their phone, Users page > menu > *Turn off two-step sign-in*.
-- **Data download and erase** — on an employee's profile the shield menu has *Download all data (JSON)* and *Erase personal data…*. Erase works only for a deactivated employee, asks to type the employee code, and cannot be undone: name, contact data, CNIC, photo, documents, face code, posture records, alerts and notifications are removed; attendance, leave days and scores stay under "Former employee".
+- **Data download and erase** — on an employee's profile the shield menu has *Download all data (JSON)* and *Erase personal data…*. Erase works only for a deactivated employee, asks to type the employee code, and cannot be undone: name, contact data, CNIC, photo, documents, face data, posture records, alerts and notifications are removed; attendance, leave days and scores stay under "Former employee".
 
 ## 5. Super Admin
 
 Everything above for all branches, plus:
 
 - **Branches** — add and edit branches (name, code, city, working days and hours, office network for check-in, check-in with a button, face or button, or face only), assign the manager, deactivate.
-- **Users & roles** — create users of any role; edit what each role may do (role permissions).
+- **Accounts & access** — create users of any role; edit what each role may do (role permissions).
 - **Cameras** — register cameras per branch, draw **seat zones** and restricted zones, see camera health, open the live view.
 - **Settings** — see `ADMIN-GUIDE.md`.
-- **Audit log** — who did what and when (logins, user changes, edits, views of screens), with filters.
+- **Activity history** — who did what and when (logins, user changes, edits, views of screens), with filters.
 
 ## 6. How the score works (short)
 
@@ -104,16 +104,16 @@ lower a score. A part with no data (for example no camera) is left out and the o
 
 ## 7. Posture and activity measuring
 
-A camera or *Webcam mode* looks at body position only. It never records video or sound. Per minute it keeps a small summary: posture (good, bad,
+A camera or *My webcam* looks at body position only. It never records video or sound. Per minute it keeps a small summary: posture (good, bad,
 uncertain), activity (working, idle, inactive, away) and when you were at your seat. Bad posture counts only after a stable stretch, not for a
 single moment. The camera cannot see your screen content. Your manager can open a live view only after you accept the request, and every
-view is written to the audit log.
+view is written to the activity history.
 
 ## 8. Quick answers
 
 - *I cannot check in with my face.* Check light and distance (arm's length, face lit from the front). In a dim room the camera picture is brightened automatically, but if the screen says *Too dark*, turn on a light or face a window. You have 25 seconds to do the action it asks (blink, smile, turn your head or nod). If it still fails, check in manually
-  (tap *Check in*, the entry is labelled "manual") or ask HR to reset your face and enrol again. If your branch allows face only, ask your manager to add the entry.
+  (tap *Check in*, the entry is labelled "manual") or ask HR to reset your face and register again. If your branch allows face only, ask your manager to add the entry.
 - *Why am I marked late?* Check-in after shift start plus the grace minutes. The exact minutes are shown.
 - *Why is my score missing today?* No data yet for the day. Scores are final after the nightly run.
-- *I did not get an email.* Check spam; ask HR or the admin to use the resend button in *Users & roles*. If the company has not connected email yet, the link is not sent.
+- *I did not get an email.* Check spam; ask HR or the admin to use the resend button in *Accounts & access*. If the company has not connected email yet, the link is not sent.
 - *The page is slow the first time.* Scores are calculated when first asked; the next time it is quick.

@@ -47,7 +47,7 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
       context: context,
       builder: (_) => AlertDialog(
         title: Text('Reset ${r.name}\'s face?'),
-        content: const Text('Their saved face code is deleted. They will need to enrol again before they can check in with their face.'),
+        content: const Text('Their saved face data is deleted. They will need to register again before they can check in with their face.'),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Reset face')),
@@ -76,12 +76,12 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PageHeader(title: 'Face enrolment', subtitle: all == null ? 'Loading…' : '$done of ${all.length} employees have enrolled'),
+          PageHeader(title: 'Register faces', subtitle: all == null ? 'Loading…' : '$done of ${all.length} employees have registered'),
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,
             children: [
-              for (final (key, label) in const [('all', 'All'), ('enrolled', 'Enrolled'), ('missing', 'Not enrolled')])
+              for (final (key, label) in const [('all', 'All'), ('enrolled', 'Registered'), ('missing', 'Not registered')])
                 ChoiceChip(label: Text(label), selected: _filter == key, onSelected: (_) => setState(() => _filter = key)),
             ],
           ),
@@ -106,9 +106,9 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     if (r.enrolled)
-                                      AppBadge('Enrolled${r.enrolledAt == null ? '' : ' ${DateFormat('d MMM').format(r.enrolledAt!)}'}', color: AppColors.accent)
+                                      AppBadge('Registered${r.enrolledAt == null ? '' : ' ${DateFormat('d MMM').format(r.enrolledAt!)}'}', color: AppColors.accent)
                                     else
-                                      const AppBadge('Not enrolled', color: AppColors.warning),
+                                      const AppBadge('Not registered', color: AppColors.warning),
                                     if (canReset && r.enrolled)
                                       IconButton(tooltip: 'Reset face', onPressed: () => _reset(r), icon: const Icon(Icons.restart_alt_rounded, size: 20)),
                                   ],

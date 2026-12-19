@@ -22,7 +22,7 @@ import 'zone_editor_dialog.dart';
 
 String cameraSource(CameraInfo c) => switch (c.sourceType) {
       'rtsp' => 'IP camera',
-      'simulated' => 'Simulated · ${c.simulatedSource ?? ''}',
+      'simulated' => 'Test video · ${c.simulatedSource ?? ''}',
       'webcam' => 'Browser webcams (made by the system)',
       _ => c.sourceType,
     };
@@ -206,7 +206,7 @@ class _CameraCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final (label, color) = camera.isWebcam ? ('Always on', AppColors.info) : cameraStatus(camera.status);
-    final seen = camera.lastSeenAt == null ? 'never' : DateFormat('d MMM, HH:mm').format(camera.lastSeenAt!);
+    final seen = camera.lastSeenAt == null ? 'never' : DateFormat('d MMM, h:mm a').format(camera.lastSeenAt!);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),

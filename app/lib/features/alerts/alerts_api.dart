@@ -15,7 +15,7 @@ const alertKinds = {
   'restricted_zone': 'Restricted zone',
   'late': 'Late arrival',
   'face_mismatch': 'Face mismatch',
-  'face_duplicate': 'Face enrolment conflict',
+  'face_duplicate': 'Register faces conflict',
   'overwork': 'Overwork',
 };
 

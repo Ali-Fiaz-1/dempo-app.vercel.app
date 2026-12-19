@@ -13,7 +13,7 @@ Every signed-in role has Team chat in the menu (under Work): Employee, Branch Ma
 ### Branch Manager
 - Same as the Employee. You can delete only your own messages.
 ### HR Manager
-- Same as the Employee. You can also delete any message in Everyone and My branch (the deletion is recorded in the audit log). You cannot read or delete other people's direct messages.
+- Same as the Employee. You can also delete any message in Everyone and My branch (the deletion is recorded in the activity history). You cannot read or delete other people's direct messages.
 ### Super Admin
 - Same as the HR Manager.
 ## Tips and common problems

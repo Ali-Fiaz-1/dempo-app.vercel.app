@@ -103,7 +103,7 @@ class AuthController extends Notifier<AuthState> {
   void sessionExpired() {
     if (state is! Authenticated) return;
     ref.read(tokenStorageProvider).clear();
-    state = const Unauthenticated(message: 'Your session expired. Please sign in again.');
+    state = const Unauthenticated(message: 'You were signed out. Please sign in again.');
   }
 }
 

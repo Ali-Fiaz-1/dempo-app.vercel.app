@@ -14,7 +14,7 @@ Branch Managers and Super Admins have Live board in the menu (under Overview). E
 - Type in Search name or code to find a person.
 - Each row shows the name, code, branch, department, the state, "Bad posture" when it applies, and how long the state has lasted. On a wide screen it also shows In and Out times, Breaks minutes and "by camera".
 - To watch someone, press the eye icon (View live) on the row, then View screen or View webcam. A window opens and waits for the employee to accept.
-- Press Stop viewing or Close when finished. The picture goes straight between the two browsers. Nothing is recorded, and every view is written to the audit log.
+- Press Stop viewing or Close when finished. The picture goes straight between the two browsers. Nothing is recorded, and every view is written to the activity history.
 - If your branch has Entry/Exit zones, cards show "Inside now" with the door count of today.
 ### HR Manager
 - Not available to HR Managers. HR has no live monitoring.

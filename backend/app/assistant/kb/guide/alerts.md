@@ -13,7 +13,7 @@ All four roles can open it. Employees see only their own alerts of three kinds (
 - Click "Only <name>" on a card to show just that person's alerts. Click the cross on the name chip to remove it.
 - Use the arrows at the bottom to move between pages of 25 alerts. The line shows "Page 1 of N" and the total.
 ### HR Manager
-- Same as the Branch Manager, for all branches. The Type filter can also show Camera offline, Restricted zone, Late arrival, Face mismatch and Face enrolment conflict.
+- Same as the Branch Manager, for all branches. The Type filter can also show Camera offline, Restricted zone, Late arrival, Face mismatch and Register faces conflict.
 ### Super Admin
 - Same as the HR Manager.
 - The limits that decide when an alert fires (for example inactivity minutes, bad posture minutes, score drop points, repeat limit, overwork minutes, and e-mail for critical alerts) are in Settings, in the Alerts tab. Click Save alert settings there.

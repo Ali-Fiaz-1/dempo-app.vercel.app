@@ -205,7 +205,7 @@ class _ViewerDialogState extends ConsumerState<ViewerDialog> {
             ),
             const SizedBox(height: 10),
             Text(
-              'The picture goes straight from ${widget.name}\'s browser to yours. Nothing is recorded. Every view is in the audit log.',
+              'The picture goes straight from ${widget.name}\'s browser to yours. Nothing is recorded. Every view is in the activity history.',
               style: TextStyle(color: c.textMuted, fontSize: 12),
             ),
           ],

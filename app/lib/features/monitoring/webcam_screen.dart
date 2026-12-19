@@ -112,7 +112,7 @@ class _WebcamScreenState extends ConsumerState<WebcamScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PageHeader(
-            title: 'Webcam mode',
+            title: 'My webcam',
             subtitle: 'Use this device\'s camera instead of an office camera',
             actions: [
               FilledButton.icon(

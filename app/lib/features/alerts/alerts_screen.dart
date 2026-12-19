@@ -304,7 +304,7 @@ class _AlertCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Wrap(spacing: 12, children: [
                   Tooltip(
-                    message: DateFormat('EEE d MMM y, HH:mm').format(alert.triggeredAt),
+                    message: DateFormat('EEE d MMM y, h:mm a').format(alert.triggeredAt),
                     child: Text(timeAgo(alert.triggeredAt), style: TextStyle(color: c.textMuted, fontSize: 12)),
                   ),
                   if (alert.branchName != null) Text(alert.branchName!, style: TextStyle(color: c.textMuted, fontSize: 12)),
@@ -322,7 +322,7 @@ class _AlertCard extends StatelessWidget {
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               const AppBadge('Acknowledged', color: AppColors.accent),
               const SizedBox(height: 4),
-              Text('${alert.acknowledgedBy ?? 'Someone'} · ${DateFormat('d MMM, HH:mm').format(alert.acknowledgedAt!)}', style: TextStyle(color: c.textMuted, fontSize: 11)),
+              Text('${alert.acknowledgedBy ?? 'Someone'} · ${DateFormat('d MMM, h:mm a').format(alert.acknowledgedAt!)}', style: TextStyle(color: c.textMuted, fontSize: 11)),
             ])
           else
             OutlinedButton(onPressed: onAcknowledge, child: const Text('Acknowledge')),

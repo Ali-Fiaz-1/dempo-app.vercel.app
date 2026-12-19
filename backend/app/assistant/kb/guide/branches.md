@@ -24,6 +24,6 @@ Branch Managers, HR Managers and Super Admins can open it. Only the Super Admin 
 - The Code is refused with "2 to 10 characters." or "Letters, digits and - only.": use 2 to 10 letters, digits or dashes, for example LHR.
 - I get "Select at least one working day.": tick at least one day under Working days.
 - What does the Office network field do? When you fill it, employees can check in and out only from those IP addresses. Write them with commas, for example 203.0.113.0/24, 198.51.100.7. A wrong value gives a message that it is not an IP address or range.
-- What does Check-in method do? Button only means a button, Face only means the face camera, Face or button allows both. Face needs each employee to enrol their face first.
+- What does Check-in method do? Button only means a button, Face only means the face camera, Face or button allows both. Face needs each employee to register their face first.
 - What happens when I deactivate a branch? It does not accept new employees until it is activated again. Existing records are kept. Adding an employee to it shows "This branch is deactivated and cannot receive new employees."
 - The list is empty: the message is "No branches match your search." Clear the search and set Status to All.

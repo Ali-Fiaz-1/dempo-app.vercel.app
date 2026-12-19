@@ -264,7 +264,7 @@ class TeamScoreCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(_todayRankingsProvider);
     return SectionCard(
-      title: "Today's efficiency",
+      title: "Today's score",
       trailing: TextButton(onPressed: onOpen, child: const Text('All scores')),
       child: data.when(
         loading: () => const LinearProgressIndicator(),

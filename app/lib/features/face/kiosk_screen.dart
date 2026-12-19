@@ -94,7 +94,7 @@ class _KioskScreenState extends ConsumerState<KioskScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PageHeader(
-            title: 'Kiosk',
+            title: 'Check-in desk',
             subtitle: 'Face check-in for the door',
             actions: [
               FilledButton.icon(

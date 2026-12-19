@@ -99,11 +99,11 @@ class _WallScreenState extends ConsumerState<WallScreen> {
               const Text('DEMPO', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
               const Spacer(),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(DateFormat('HH:mm:ss').format(_now), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
+                Text(DateFormat('h:mm:ss a').format(_now), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
                 Text(DateFormat('EEEE, d MMMM y').format(_now), style: TextStyle(color: c.textMuted)),
               ]),
               const SizedBox(width: 16),
-              IconButton(tooltip: 'Close the wall display', onPressed: () => context.go('/dashboard'), icon: const Icon(Icons.close_rounded)),
+              IconButton(tooltip: 'Close the office TV', onPressed: () => context.go('/dashboard'), icon: const Icon(Icons.close_rounded)),
             ]),
             const SizedBox(height: 22),
             Expanded(
@@ -181,7 +181,7 @@ class _WallScreenState extends ConsumerState<WallScreen> {
               ),
       ),
       const SizedBox(height: 8),
-      Text('Updated ${DateFormat('HH:mm:ss').format(d.at)} · refreshes every 10 seconds', style: TextStyle(color: c.textMuted, fontSize: 12)),
+      Text('Updated ${DateFormat('h:mm:ss a').format(d.at)} · refreshes every 10 seconds', style: TextStyle(color: c.textMuted, fontSize: 12)),
     ]);
   }
 

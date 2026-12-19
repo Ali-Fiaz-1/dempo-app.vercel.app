@@ -1,8 +1,8 @@
-# Audit log (/audit)
+# Activity history (/audit)
 ## What it is for
 A read-only list of who did what and when: sign-ins, user changes, edits, screen and webcam views, camera views and more.
 ## Who sees it
-Only the Super Admin has Audit log in the menu (under Admin). Others are sent to the Dashboard if they open the address.
+Only the Super Admin has Activity history in the menu (under Admin). Others are sent to the Dashboard if they open the address.
 ### Employee
 - Not available to Employees.
 ### Branch Manager
@@ -10,7 +10,7 @@ Only the Super Admin has Audit log in the menu (under Admin). Others are sent to
 ### HR Manager
 - Not available to HR Managers.
 ### Super Admin
-- Open Audit log. The header shows the total number of entries. The newest are first, 25 per page.
+- Open Activity history. The header shows the total number of entries. The newest are first, 25 per page.
 - Each entry shows the date and time, the action name in bold (for example login_success), who did it (email, or System), the thing it was done to, the IP address, and a few details.
 - To filter, type an action name in "Filter by action, e.g. login" and press Enter. The name must match exactly, for example login_failed.
 - Use the left and right arrows at the bottom right to change page. The text shows "Page N of M".

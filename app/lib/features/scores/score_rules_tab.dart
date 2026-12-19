@@ -147,7 +147,7 @@ class _ScoreRulesTabState extends ConsumerState<ScoreRulesTab> {
       children: [
         SectionCard(
           title: 'Efficiency score rules',
-          subtitle: 'Weights must add up to 100. Changes apply from the date you choose; older scores change only when recalculated.',
+          subtitle: 'The parts must add up to 100. Changes apply from the date you choose; older scores change only when recalculated.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -214,7 +214,7 @@ class _ScoreRulesTabState extends ConsumerState<ScoreRulesTab> {
         const SizedBox(height: 16),
         SectionCard(
           title: 'Recalculate',
-          subtitle: 'Re-score a date range (up to 3 months) with the rules valid on each day',
+          subtitle: 'Work out scores again for past days (up to 3 months), using the rules that were valid on each day',
           child: Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
             OutlinedButton.icon(
               icon: const Icon(Icons.date_range_outlined, size: 16),

@@ -373,7 +373,7 @@ class _PrivacyTabState extends State<_PrivacyTab> {
       children: [
         SectionCard(
           title: 'Data retention',
-          subtitle: 'Detailed per-minute results are deleted after this many days. Daily totals stay.',
+          subtitle: 'Minute-by-minute details are deleted after this many days. Daily totals stay.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

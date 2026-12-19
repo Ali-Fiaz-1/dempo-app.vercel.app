@@ -15,7 +15,7 @@ import 'command_palette.dart';
 import 'navigation.dart';
 
 /// Role-based app shell (APP-01).
-/// Desktop (1100 px and up): sidebar that collapses to icons.
+/// Desktop (900 px and up): sidebar that collapses to icons.
 /// Tablet (700 to 1099 px): icon sidebar.
 /// Phone: bottom bar with the main pages and a "More" sheet.
 class AppShell extends ConsumerWidget {
@@ -69,7 +69,7 @@ class AppShell extends ConsumerWidget {
           return Scaffold(
             body: Row(
               children: [
-                _Sidebar(me: me, sections: sections, current: current, collapsed: width < 1100 || collapsed, canExpand: width >= 1100),
+                _Sidebar(me: me, sections: sections, current: current, collapsed: width < 900 || collapsed, canExpand: width >= 900),
                 Expanded(child: content),
               ],
             ),

@@ -1,6 +1,6 @@
 # My profile (/profile)
 ## What it is for
-My profile shows your own account details and access. You can change your details and photo, change your password, enrol your face, turn on two-step sign-in and download your data.
+My profile shows your own account details and access. You can change your details and photo, change your password, register your face, turn on two-step sign-in and download your data.
 ## Who sees it
 Everyone who is signed in (Employee, Branch Manager, HR Manager, Super Admin) sees their own profile. The steps are the same for every role. The face check-in card shows for people who have attendance for themselves, which includes all four default roles.
 ### Employee
@@ -8,7 +8,7 @@ Everyone who is signed in (Employee, Branch Manager, HR Manager, Super Admin) se
 - Edit details: click Edit details. You can change Full name, Phone and Nickname (optional, up to 30 letters, shown in the team chat and on game leaderboards). Click Save. Email, role and branch are changed by your administrator.
 - Photo: click Add photo (or Change photo) and choose a PNG, JPG or WebP picture. Click Remove photo to take it away.
 - Change password: click Change password. Fill Current password, New password and "Repeat the new password", then click Change password. Other devices are signed out.
-- Face check-in: on the "Face check-in" card click "Enrol my face" (or "Enrol again"). In the window click Start, look at the camera and do the action it asks for. No photo or video is saved.
+- Face check-in: on the "Face check-in" card click "Register my face" (or "Register again"). In the window click Start, look at the camera and do the action it asks for. No photo or video is saved.
 - Two-step sign-in: on the "Two-step sign-in" card click Turn on. Install an authenticator app, add the setup key shown with account name DEMPO, type the "6-digit code" and click Turn on. Then save your recovery codes and click "I saved them". To stop, click Turn off, type Your password and a 6-digit code or a recovery code, then click Turn off.
 - Download my data: click "Download my data" to save a file named dempo-my-data.json with what is held about you. This button shows only if you have an employee record.
 - The "Account" card shows your Role, Access, Branch, Phone and Monitoring notice. "What you can do" lists the permissions of your role. Click Sign out to leave.
@@ -28,4 +28,4 @@ Everyone who is signed in (Employee, Branch Manager, HR Manager, Super Admin) se
 - I get "Account locked after too many failed attempts. Try again later.": wait and try again.
 - I get "The sign-in took too long. Sign in again.": start the sign-in again from the beginning.
 - The "Download my data" button is missing: you have no employee record. The message is "You have no employee record."
-- The "Face check-in" card says "Your branch uses: Button only": your branch does not use face check-in, so enrolling is not needed.
+- The "Face check-in" card says "Your branch uses: Button only": your branch does not use face check-in, so registering is not needed.

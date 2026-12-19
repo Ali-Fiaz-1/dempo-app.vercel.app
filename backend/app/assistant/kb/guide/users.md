@@ -1,4 +1,4 @@
-# Users & roles (/users)
+# Accounts & access (/users)
 ## What it is for
 This page lists the accounts that can sign in and lets authorised people add accounts, deactivate them and reset two-step sign-in. The Super Admin can also choose what each role is allowed to do.
 ## Who sees it
@@ -8,7 +8,7 @@ HR Managers and Super Admins. HR Managers see only the Accounts tab and can work
 ### Branch Manager
 - Not available to Branch Managers.
 ### HR Manager
-- Open Users & roles. Use "Search name or email", the Role filter (All roles or one role) and the Status filter (All, Active, Deactivated). Use the arrows at the bottom to change page.
+- Open Accounts & access. Use "Search name or email", the Role filter (All roles or one role) and the Status filter (All, Active, Deactivated). Use the arrows at the bottom to change page.
 - Each row shows the name, email, last sign-in, role, branch, a status chip, and a "2-step" badge if two-step sign-in is on.
 - Add an account: click Add account. Fill Full name, Work email, Phone (optional), Role (only Employee is offered) and Branch. Click "Create & invite". The person gets an email with a link to set their own password. The link works for 48 hours.
 - Edit an account: click the three-dot menu on the row, then Edit, then Save.

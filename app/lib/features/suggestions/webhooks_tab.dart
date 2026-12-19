@@ -57,7 +57,7 @@ class _WebhooksTabState extends ConsumerState<WebhooksTab> {
               ),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('New AI suggestions'),
+                title: const Text('New Suggestions'),
                 value: events.contains('suggestion'),
                 onChanged: (v) => setLocal(() => v! ? events.add('suggestion') : events.remove('suggestion')),
               ),
@@ -111,7 +111,7 @@ class _WebhooksTabState extends ConsumerState<WebhooksTab> {
     return ListView(padding: const EdgeInsets.only(top: 16), children: [
       SectionCard(
         title: 'Webhooks',
-        subtitle: 'DEMPO sends a signed JSON call to these https addresses when an alert or an AI suggestion is created. A failing receiver never blocks an alert.',
+        subtitle: 'DEMPO sends a message to these web addresses when an alert or a suggestion is created. If one address fails, alerts still work.',
         trailing: FilledButton.icon(icon: const Icon(Icons.add_rounded, size: 16), label: const Text('Add'), onPressed: _add),
         child: FutureBuilder<List<Webhook>>(
           future: _future,

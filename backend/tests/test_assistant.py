@@ -45,7 +45,7 @@ def test_guide_commands(client, employee, monkeypatch):
 
 def test_navigation_is_limited_to_the_pages_the_person_has(client, employee, monkeypatch):
     monkeypatch.setattr(settings, "anthropic_api_key", None)
-    out = ask(client, employee, "open the audit log", visible_routes=["/dashboard", "/leave", "/wallet"]).json()
+    out = ask(client, employee, "open the activity history", visible_routes=["/dashboard", "/leave", "/wallet"]).json()
     assert all(a["route"] != "/audit" for a in out["actions"])
 
 
@@ -221,19 +221,19 @@ QUESTIONS = [
 ("how do I check in","employee","/attendance"),("I forgot to check out","employee","/attendance"),("fix my attendance mistake","employee","/attendance"),
 ("what is my salary","employee","/wallet"),("how do I change my password","employee","/profile"),("set up two step login","employee","/profile"),
 ("how do I add a new employee","hr_manager","/employees"),("import employees from a file","hr_manager","/employees"),("deactivate an employee","hr_manager","/employees"),
-("enrol my face","employee","/faces"),("face check in is not working","employee","/faces"),("reset an employee's face","hr_manager","/faces"),
+("register my face","employee","/faces"),("face check in is not working","employee","/faces"),("reset an employee's face","hr_manager","/faces"),
 ("how do I create a task","branch_manager","/tasks"),("move a task to done","employee","/tasks"),
 ("what does my score mean","employee","/scores"),("how is the score calculated","super_admin","/scores"),
 ("how do I add a camera","super_admin","/cameras"),("draw a zone on the camera","super_admin","/cameras"),
 ("who is working right now","branch_manager","/live"),("watch an employee's screen","branch_manager","/live"),
-("what is the wall display","branch_manager","/wall"),("show the kiosk","branch_manager","/kiosk"),
+("what is the office TV","branch_manager","/wall"),("show the check-in desk","branch_manager","/kiosk"),
 ("how do I post an announcement","hr_manager","/announcements"),("send a message to a colleague","employee","/chat"),
 ("where is my wallet balance","employee","/wallet"),("play a game","employee","/games"),
 ("what are alerts","branch_manager","/alerts"),("acknowledge an alert","branch_manager","/alerts"),
 ("create a new branch","super_admin","/branches"),("add a shift","hr_manager","/shifts"),("add a public holiday","hr_manager","/shifts"),
 ("export a report","branch_manager","/reports"),("who changed this record","super_admin","/audit"),
 ("change the scoring rules","super_admin","/settings"),("create a user account","super_admin","/users"),("change what a role can do","super_admin","/roles"),
-("what are AI suggestions","hr_manager","/suggestions"),("use the webcam mode","employee","/webcam"),("how do I read my notifications","employee","/notifications"),
+("what are Suggestions","hr_manager","/suggestions"),("use the my webcam","employee","/webcam"),("how do I read my notifications","employee","/notifications"),
 ("what is the dashboard","employee","/dashboard"),("I cannot see a page in my menu","employee","/roles"),
 ]
 EMPLOYEE_MENU =['/dashboard','/attendance','/leave','/tasks','/wallet','/chat','/games','/announcements','/webcam','/alerts','/scores','/reports','/notifications','/profile','/faces']

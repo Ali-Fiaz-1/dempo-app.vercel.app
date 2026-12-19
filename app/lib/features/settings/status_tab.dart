@@ -67,7 +67,7 @@ class _StatusTabState extends ConsumerState<StatusTab> {
     final svc = d['services'] as Map<String, dynamic>;
     final err = d['errors'] as Map<String, dynamic>;
     final recent = (err['recent'] as List).cast<Map<String, dynamic>>();
-    final time = DateFormat('d MMM HH:mm:ss');
+    final time = DateFormat('d MMM h:mm:ss a');
     return ListView(
       children: [
         Row(

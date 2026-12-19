@@ -145,7 +145,7 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _faceMode,
-                  decoration: const InputDecoration(labelText: 'Check-in method', helperText: 'Face needs each employee to enrol their face first', helperMaxLines: 2),
+                  decoration: const InputDecoration(labelText: 'Check-in method', helperText: 'Face needs each employee to register their face first', helperMaxLines: 2),
                   items: const [
                     DropdownMenuItem(value: 'button', child: Text('Button only')),
                     DropdownMenuItem(value: 'face_or_button', child: Text('Face or button')),

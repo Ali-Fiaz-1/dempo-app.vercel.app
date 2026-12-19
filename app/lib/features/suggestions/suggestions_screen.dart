@@ -82,8 +82,8 @@ class _SuggestionsScreenState extends ConsumerState<SuggestionsScreen> {
       padding: const EdgeInsets.all(24),
       children: [
         PageHeader(
-          title: 'AI suggestions',
-          subtitle: 'Rule-based advice with the numbers behind it. Nothing is changed for you.',
+          title: 'Suggestions',
+          subtitle: 'Simple advice with the numbers behind it. Nothing changes unless you decide.',
           actions: [
             FilledButton.icon(
               icon: _running ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.auto_awesome_outlined, size: 16),
@@ -176,7 +176,7 @@ class _SuggestionCard extends StatelessWidget {
                   TextSpan(text: s.action, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 ])),
                 const SizedBox(height: 6),
-                Text('${s.branchName} · rule ${s.rule} · ${DateFormat('d MMM, HH:mm').format(s.createdAt)}', style: TextStyle(color: c.textMuted, fontSize: 11)),
+                Text('${s.branchName} · rule ${s.rule} · ${DateFormat('d MMM, h:mm a').format(s.createdAt)}', style: TextStyle(color: c.textMuted, fontSize: 11)),
                 if (s.history.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   for (final h in s.history)

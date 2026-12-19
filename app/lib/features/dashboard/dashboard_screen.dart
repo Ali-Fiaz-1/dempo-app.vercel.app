@@ -9,7 +9,9 @@ import '../../core/permissions.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
+import '../assistant/assistant_panel.dart';
 import '../auth/auth_controller.dart';
+import '../shell/navigation.dart';
 import '../alerts/alerts_screen.dart';
 import '../suggestions/suggestions_screen.dart';
 import '../scores/scores_widgets.dart';
@@ -53,6 +55,8 @@ class DashboardScreen extends ConsumerWidget {
             subtitle: '${me.role.name}${me.branch != null ? ' · ${me.role.scope == 'all' ? 'All branches' : me.branch!.name}' : ''}'
                 ' · ${DateFormat('EEEE, d MMMM y').format(DateTime.now())}',
           ),
+          const SizedBox(height: 16),
+          _QuickStart(me: me),
           const SizedBox(height: 24),
           summary.when(
             loading: () => const Column(children: [SkeletonCards(), SizedBox(height: 24), SkeletonList(rows: 5)]),
@@ -161,6 +165,63 @@ class _ResponsiveGrid extends StatelessWidget {
           children: [for (final child in children) SizedBox(width: width, child: child)],
         );
       },
+    );
+  }
+}
+
+
+/// "What do you want to do?": big plain buttons for the everyday jobs of this role, so nobody has to learn the menu first.
+class _QuickStart extends ConsumerWidget {
+  const _QuickStart({required this.me});
+
+  final Me me;
+
+  static const _employee = [
+    ('/attendance', 'Check in or out', Icons.login_rounded),
+    ('/leave', 'Ask for leave', Icons.beach_access_rounded),
+    ('/tasks', 'My tasks', Icons.task_alt_rounded),
+    ('/wallet', 'My wallet (salary)', Icons.account_balance_wallet_rounded),
+    ('/scores', 'My score', Icons.speed_rounded),
+  ];
+  static const _manager = [
+    ('/live', 'Who is working now', Icons.sensors_rounded),
+    ('/attendance', 'Attendance', Icons.fact_check_rounded),
+    ('/leave', 'Approve leave', Icons.beach_access_rounded),
+    ('/tasks', 'Tasks', Icons.task_alt_rounded),
+    ('/employees', 'Employees', Icons.groups_rounded),
+    ('/reports', 'Reports', Icons.assessment_rounded),
+    ('/alerts', 'Alerts', Icons.notifications_active_rounded),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final jobs = [
+      for (final j in me.role.scope == 'self' ? _employee : _manager)
+        if (navItemFor(j.$1)?.visibleFor(me) ?? false) j,
+    ];
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(AppRadius.lg)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('What do you want to do?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.textPrimary)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final j in jobs) FilledButton.tonalIcon(onPressed: () => context.go(j.$1), icon: Icon(j.$3, size: 18), label: Text(j.$2)),
+              OutlinedButton.icon(
+                onPressed: () => ref.read(assistantOpenProvider.notifier).toggle(),
+                icon: const Icon(Icons.support_agent_rounded, size: 18),
+                label: const Text('Ask the helper (type or speak)'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

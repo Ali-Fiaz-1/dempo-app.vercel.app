@@ -7,7 +7,7 @@ All roles. Employees see My day, Corrections and Roster. Branch Managers, HR Man
 - My day shows today's date, your shift, its grace minutes, and a line such as "You have not checked in yet".
 - Press Check in when you arrive and Check out when you leave. A message confirms it.
 - If your branch uses face check-in you see Check in with face and Check out with face instead. A branch can also show both kinds of buttons.
-- With face: if you have not enrolled yet, the Enrol your face window opens first. Press Start, look at the camera and follow the instruction (blink, turn your head, smile or nod). Then the Check your face window opens. Press Start again.
+- With face: if you have not registered yet, the Register your face window opens first. Press Start, look at the camera and follow the instruction (blink, turn your head, smile or nod). Then the Check your face window opens. Press Start again.
 - Badges show your status, minutes late, time Worked and Breaks.
 - The month calendar below has Previous month and Next month arrows.
 - Corrections tab: press Ask for a correction. Choose the Day, then Check-in and/or Check-out time, write the reason (up to 500 characters) and press Send request. Your manager decides.
@@ -30,7 +30,7 @@ All roles. Employees see My day, Corrections and Roster. Branch Managers, HR Man
 - It says "You can only check in and out from the office network.": connect to the office Wi-Fi and try again.
 - It says "Your branch needs a face check. Use Face check-in.": your branch needs face check-in. Use Check in with face.
 - Face check fails with "Liveness check failed" or "The liveness check expired": the check lasts 60 seconds. Press Try again and follow the instruction.
-- It says "This face is already enrolled for another employee": one face can only belong to one account. HR is told. Ask HR.
+- It says "This face is already registered for another employee": one face can only belong to one account. HR is told. Ask HR.
 - I forgot to check out: use Corrections and Ask for a correction for that day.
 - Ask for a correction says "You can ask about the last 14 days": for older days ask your manager.
 - It says "You already have a pending request for that day": only one waiting request per day is allowed. Cancel the old one first.

@@ -28,7 +28,7 @@ class UsersScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const PageHeader(title: 'Users & roles', subtitle: 'Who can sign in, and what each role may do'),
+            const PageHeader(title: 'Accounts & access', subtitle: 'Who can sign in, and what each role may do'),
             const SizedBox(height: 12),
             if (isAdmin)
               const TabBar(

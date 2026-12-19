@@ -89,7 +89,7 @@ class _EmployeeImportDialogState extends ConsumerState<EmployeeImportDialog> {
                 icon: Icons.check_circle_rounded,
                 color: AppColors.accent,
                 title: '${done.created} employees imported',
-                message: done.invited > 0 ? '${done.invited} accounts were created and a set-password email was sent to each.' : 'You can add accounts later from Users & roles.',
+                message: done.invited > 0 ? '${done.invited} accounts were created and a set-password email was sent to each.' : 'You can add accounts later from Accounts & access.',
               )
             : Column(
                 mainAxisSize: MainAxisSize.min,
@@ -101,7 +101,7 @@ class _EmployeeImportDialogState extends ConsumerState<EmployeeImportDialog> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      OutlinedButton.icon(onPressed: _template, icon: const Icon(Icons.download_outlined, size: 18), label: const Text('Download template')),
+                      OutlinedButton.icon(onPressed: _template, icon: const Icon(Icons.download_outlined, size: 18), label: const Text('Download sample file')),
                       FilledButton.icon(onPressed: _busy ? null : _pick, icon: const Icon(Icons.upload_file_outlined, size: 18), label: Text(_fileName ?? 'Choose file')),
                     ],
                   ),

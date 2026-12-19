@@ -88,7 +88,7 @@ class _EmployeeProfileDialogState extends ConsumerState<EmployeeProfileDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('This removes the name, email, phone, CNIC, address, photo, documents, face code, posture records, alerts and notifications, and closes the account. '
+            const Text('This removes the name, email, phone, CNIC, address, photo, documents, face data, posture records, alerts and notifications, and closes the account. '
                 'Attendance, leave and score numbers stay under "Former employee". This cannot be undone. The person must be deactivated first.'),
             const SizedBox(height: 12),
             TextField(controller: code, autofocus: true, decoration: InputDecoration(labelText: 'Type ${e.code} to confirm')),

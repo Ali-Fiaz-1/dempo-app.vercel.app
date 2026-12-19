@@ -39,10 +39,10 @@ class _BrandPanel extends StatelessWidget {
   const _BrandPanel();
 
   static const _features = [
-    (Icons.videocam_outlined, 'AI posture & activity analysis from office cameras'),
-    (Icons.speed_rounded, 'Daily efficiency score for every employee'),
-    (Icons.apartment_rounded, 'All branches and employees in one place'),
-    (Icons.notifications_active_outlined, 'Real-time alerts and dashboards'),
+    (Icons.videocam_outlined, 'Office cameras help check sitting and work activity'),
+    (Icons.speed_rounded, 'A daily score for every employee'),
+    (Icons.apartment_rounded, 'All branches and staff in one place'),
+    (Icons.notifications_active_outlined, 'Instant alerts when something needs attention'),
   ];
 
   @override
@@ -63,7 +63,7 @@ class _BrandPanel extends StatelessWidget {
           const BrandMark(size: 44),
           const Spacer(),
           Text(
-            'Workforce intelligence\nfor every branch.',
+            'Manage your team\nsimply, in every branch.',
             style: text.displaySmall?.copyWith(fontWeight: FontWeight.w800, height: 1.15),
           ),
           const SizedBox(height: 16),

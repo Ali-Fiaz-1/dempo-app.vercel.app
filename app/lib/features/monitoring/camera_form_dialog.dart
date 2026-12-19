@@ -102,7 +102,7 @@ class _CameraFormDialogState extends ConsumerState<CameraFormDialog> {
                   SegmentedButton<String>(
                     segments: const [
                       ButtonSegment(value: 'rtsp', label: Text('IP camera'), icon: Icon(Icons.videocam_outlined)),
-                      ButtonSegment(value: 'simulated', label: Text('Simulated'), icon: Icon(Icons.movie_outlined)),
+                      ButtonSegment(value: 'simulated', label: Text('Test video'), icon: Icon(Icons.movie_outlined)),
                     ],
                     selected: {_type},
                     onSelectionChanged: (s) => setState(() => _type = s.first),
@@ -119,7 +119,7 @@ class _CameraFormDialogState extends ConsumerState<CameraFormDialog> {
                   TextFormField(
                     controller: _url,
                     decoration: InputDecoration(
-                      labelText: 'Stream address',
+                      labelText: 'Camera link',
                       hintText: 'rtsp://user:password@192.168.1.20/stream1',
                       helperText: _editing ? 'Now: ${widget.camera!.streamUrl ?? '—'}. Leave empty to keep it.' : 'The password is stored encrypted.',
                       helperMaxLines: 2,

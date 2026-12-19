@@ -298,7 +298,7 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final m = message;
-    final time = DateFormat('HH:mm').format(m.at.toLocal());
+    final time = DateFormat('h:mm a').format(m.at.toLocal());
     final bubble = Container(
       constraints: const BoxConstraints(maxWidth: 520),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

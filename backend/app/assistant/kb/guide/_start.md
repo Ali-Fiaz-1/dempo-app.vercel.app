@@ -16,13 +16,13 @@ Everyone uses these steps. A few details differ by role.
 - Search (Ctrl+K) also finds people: type at least 2 letters of a name and up to 5 matching employees are listed.
 ### HR Manager
 - Everything the Employee has. The top bar chip shows All branches. Search finds people.
-- You can resend a person's set-password email in Users & roles.
+- You can resend a person's set-password email in Accounts & access.
 ### Super Admin
 - Everything above. Search finds people.
 - The first Super Admin is created on the server. The company logo set in Settings shows on the sign-in page.
 ## Tips and common problems
 - I forgot my password: on the sign-in page press Forgot password?, enter your email and press Send reset link. The message says "If an account exists for this email, a reset link is on its way. It works for 30 minutes." The link works once.
-- The email did not arrive: check spam. Ask HR or the Super Admin to resend it in Users & roles. If the company has not set up email, no email is sent.
+- The email did not arrive: check spam. Ask HR or the Super Admin to resend it in Accounts & access. If the company has not set up email, no email is sent.
 - "Invalid email or password.": check both. After 5 wrong tries the account is locked for 15 minutes ("Account locked after too many failed attempts. Try again in N minute(s).").
 - "This account is deactivated. Contact your administrator.": your account was switched off. Ask HR or the Super Admin.
 - "This link is not complete": open the link from your email again, or ask for a new one.

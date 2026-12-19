@@ -71,7 +71,7 @@ class _FaceDialogState extends ConsumerState<FaceDialog> {
     final enrol = widget.mode == FaceMode.enrol;
     final c = context.colors;
     return AlertDialog(
-      title: Text(enrol ? 'Enrol your face' : 'Check your face'),
+      title: Text(enrol ? 'Register your face' : 'Check your face'),
       content: SizedBox(
         width: 460,
         child: Column(

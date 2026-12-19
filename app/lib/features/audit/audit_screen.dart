@@ -86,7 +86,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PageHeader(title: 'Audit log', subtitle: 'Who did what and when · $_total entries'),
+          PageHeader(title: 'Activity history', subtitle: 'Who did what and when · $_total entries'),
           const SizedBox(height: 14),
           SizedBox(
             width: 320,
@@ -118,7 +118,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    SizedBox(width: 130, child: Text(DateFormat('d MMM, HH:mm:ss').format(e.at), style: TextStyle(color: c.textMuted, fontSize: 12, fontFeatures: tabularFigures))),
+                                    SizedBox(width: 130, child: Text(DateFormat('d MMM, h:mm:ss a').format(e.at), style: TextStyle(color: c.textMuted, fontSize: 12, fontFeatures: tabularFigures))),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,

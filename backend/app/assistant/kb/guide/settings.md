@@ -18,7 +18,7 @@ Only the Super Admin has Settings in the menu (under Admin). Others are sent to 
 - Scoring, Recalculate: press Choose dates (up to 3 months), then Recalculate to re-score old days with the rules valid on each day. Rule history lists past rules; the bin icon (Remove) deletes one, except when only one is left.
 - AI profiles: Add profile, with Name, optional Description, Neck forward, Torso lean, Shoulder tilt, Movement limit, Idle after (min), Inactive after (min), then the Departments and Positions it covers. A card menu offers Edit, Make default and Delete.
 - Alerts: set Inactivity (minutes), Bad posture (minutes in a row), Score drop (points), Repeat limit (minutes), Overwork (minutes after shift), and the switch E-mail critical alerts. Press Save alert settings.
-- Webhooks: press Add, enter Name and Address (https://…), switch New alerts and New AI suggestions, press Add. Copy the signing secret now, it is shown once. Use the send icon to send a test call and the bin to delete.
+- Webhooks: press Add, enter Name and Address (https://…), switch New alerts and New Suggestions, press Add. Copy the signing secret now, it is shown once. Use the send icon to send a test call and the bin to delete.
 - Data & privacy: set Data retention with the slider (30 to 1095 days) and press Save retention. Edit the Monitoring notice and press Save notice, or Use the default text.
 - System status: press Refresh to see the Database, the Five-minute job, the Nightly job, services (Email, Push notifications, AI service, Error tracking) and recent errors with their codes.
 ## Tips and common problems

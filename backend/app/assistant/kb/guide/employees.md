@@ -19,7 +19,7 @@ Branch Managers, HR Managers and Super Admins can open it. Branch Managers can o
 - Documents tab: click Upload document, choose a PDF, JPG or PNG, type a Title and click Upload. Use the download arrow to save a file and the bin icon to delete it.
 - Photo: in the profile click the camera icon, then Choose a photo or Remove the photo.
 - Data: in the profile click the shield icon. "Download all data (JSON)" saves everything held about the person. "Erase personal data…" removes their personal details for good.
-- Import many people: click Import, then Download template. Fill the file, click Choose file, check the list of rows, then click "Import N employees".
+- Import many people: click Import, then Download sample file. Fill the file, click Choose file, check the list of rows, then click "Import N employees".
 ### Super Admin
 - Can do everything the HR Manager can do, in all branches.
 - During import, after the check passes, you can tick "Also create an account for each person and email a set-password link". HR Managers see this tick box too.

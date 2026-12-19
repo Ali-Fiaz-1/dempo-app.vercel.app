@@ -87,7 +87,7 @@ const navSections = [
       selectedIcon: Icons.sensors_rounded,
       permissions: [Perm.monitoringView],
       keywords: ['who is in', 'status', 'monitoring', 'presence', 'screen', 'view live'],
-      description: 'Who is in, working, idle or away right now, with live screen and webcam viewing.',
+      description: 'Who is in, working, resting or away right now, with screen and webcam viewing.',
     ),
   ]),
   NavSection('People', [
@@ -108,16 +108,16 @@ const navSections = [
       keywords: ['offices', 'departments', 'locations'],
     ),
     NavItem(
-      label: 'Face enrolment',
+      label: 'Register faces',
       path: '/faces',
       icon: Icons.face_outlined,
       selectedIcon: Icons.face_rounded,
       permissions: Perm.anyEmployees,
       keywords: ['face', 'biometric', 'enrol', 'reset'],
-      description: 'Who has enrolled their face for check-in, and the HR reset.',
+      description: 'Who has registered their face for check-in, and the HR reset.',
     ),
     NavItem(
-      label: 'Users & roles',
+      label: 'Accounts & access',
       path: '/users',
       icon: Icons.admin_panel_settings_outlined,
       selectedIcon: Icons.admin_panel_settings_rounded,
@@ -135,7 +135,7 @@ const navSections = [
       keywords: ['check in', 'check out', 'timesheet', 'overtime', 'late'],
     ),
     NavItem(
-      label: 'Kiosk',
+      label: 'Check-in desk',
       path: '/kiosk',
       icon: Icons.tablet_android_outlined,
       selectedIcon: Icons.tablet_android_rounded,
@@ -206,7 +206,7 @@ const navSections = [
   ]),
   NavSection('Monitoring', [
     NavItem(
-      label: 'Webcam mode',
+      label: 'My webcam',
       path: '/webcam',
       icon: Icons.laptop_chromebook_outlined,
       selectedIcon: Icons.laptop_chromebook_rounded,
@@ -226,12 +226,12 @@ const navSections = [
   ]),
   NavSection('Insights', [
     NavItem(
-      label: 'Wall display',
+      label: 'Office TV',
       path: '/wall',
       icon: Icons.tv_outlined,
       selectedIcon: Icons.tv_rounded,
       permissions: [Perm.monitoringView],
-      keywords: ['tv', 'screen', 'office', 'big screen', 'dashboard', 'live'],
+      keywords: ['tv', 'screen', 'office', 'office TV', 'dashboard', 'live'],
       description: 'Full-screen live status for a TV in the office.',
     ),
     NavItem(
@@ -241,16 +241,16 @@ const navSections = [
       selectedIcon: Icons.notification_important_rounded,
       permissions: Perm.anyAlerts,
       keywords: ['inactivity', 'posture', 'score drop', 'restricted', 'acknowledge', 'history'],
-      description: 'Alert history with filters and acknowledgement.',
+      description: 'Past alerts. Filter them and mark them as seen.',
     ),
     NavItem(
-      label: 'AI suggestions',
+      label: 'Suggestions',
       path: '/suggestions',
       icon: Icons.auto_awesome_outlined,
       selectedIcon: Icons.auto_awesome_rounded,
       permissions: [Perm.aiView],
       keywords: ['advice', 'prediction', 'recommendation', 'agent', 'rules'],
-      description: 'Rule-based suggestions with evidence; accept, dismiss or finish them.',
+      description: 'Simple advice based on the numbers. Accept, dismiss or finish each tip.',
     ),
     NavItem(
       label: 'Scores',
@@ -259,7 +259,7 @@ const navSections = [
       selectedIcon: Icons.leaderboard_rounded,
       permissions: Perm.anyScores,
       keywords: ['efficiency', 'ranking', 'top performer', 'performance', 'goal', 'breakdown'],
-      description: 'Daily efficiency scores, rankings and the top performers.',
+      description: 'Each person\'s daily score and who is doing best.',
     ),
     NavItem(
       label: 'Reports',
@@ -281,7 +281,7 @@ const navSections = [
       keywords: ['company', 'branding', 'weights', 'retention', 'preferences', 'setup'],
     ),
     NavItem(
-      label: 'Audit log',
+      label: 'Activity history',
       path: '/audit',
       icon: Icons.history_rounded,
       selectedIcon: Icons.history_toggle_off_rounded,

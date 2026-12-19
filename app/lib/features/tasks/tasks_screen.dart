@@ -27,7 +27,7 @@ Color _columnColor(String s) => switch (s) {
       _ => const Color(0xFF8A97AB),
     };
 
-final _due = DateFormat('d MMM, HH:mm');
+final _due = DateFormat('d MMM, h:mm a');
 
 /// Task board (TASK-01 to TASK-05): four columns, move with the buttons the server allows.
 class TasksScreen extends ConsumerStatefulWidget {
@@ -376,7 +376,7 @@ class _TaskDialogState extends ConsumerState<_TaskDialog> {
                         ),
                         const SizedBox(height: 12),
                         InfoRow(label: 'Assigned to', value: t.assigneeName, icon: Icons.person_outline),
-                        InfoRow(label: 'Due', value: DateFormat('EEE d MMM yyyy, HH:mm').format(t.dueAt), icon: Icons.schedule),
+                        InfoRow(label: 'Due', value: DateFormat('EEE d MMM yyyy, h:mm a').format(t.dueAt), icon: Icons.schedule),
                         InfoRow(label: 'Created by', value: t.createdBy, icon: Icons.edit_note),
                         if (t.description != null) ...[const SizedBox(height: 8), Text(t.description!, style: const TextStyle(height: 1.5))],
                         const Divider(height: 28),
@@ -389,7 +389,7 @@ class _TaskDialogState extends ConsumerState<_TaskDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${cm.author ?? 'Someone'}${cm.createdAt == null ? '' : '  ·  ${DateFormat('d MMM, HH:mm').format(cm.createdAt!.toLocal())}'}', style: TextStyle(color: c.textMuted, fontSize: 12)),
+                                Text('${cm.author ?? 'Someone'}${cm.createdAt == null ? '' : '  ·  ${DateFormat('d MMM, h:mm a').format(cm.createdAt!.toLocal())}'}', style: TextStyle(color: c.textMuted, fontSize: 12)),
                                 Text(cm.body),
                               ],
                             ),
@@ -503,7 +503,7 @@ class _TaskFormDialogState extends ConsumerState<_TaskFormDialog> {
                 onTap: _pickDue,
                 child: InputDecorator(
                   decoration: const InputDecoration(labelText: 'Due', suffixIcon: Icon(Icons.event_outlined, size: 18)),
-                  child: Text(DateFormat('EEE d MMM yyyy, HH:mm').format(_due)),
+                  child: Text(DateFormat('EEE d MMM yyyy, h:mm a').format(_due)),
                 ),
               ),
               const SizedBox(height: 14),

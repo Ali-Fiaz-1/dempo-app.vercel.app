@@ -1,12 +1,12 @@
-# AI suggestions (/suggestions)
+# Suggestions (/suggestions)
 ## What it is for
-AI suggestions gives managers short advice based on fixed rules and the numbers behind them. Nothing is changed for you. A manager reads the advice, then accepts it, dismisses it or marks it done.
+Suggestions gives managers short advice based on fixed rules and the numbers behind them. Nothing is changed for you. A manager reads the advice, then accepts it, dismisses it or marks it done.
 ## Who sees it
 Branch Managers, HR Managers and Super Admins. Branch Managers see their own branch. HR Managers and Super Admins see all branches. Employees do not see this page. They only see an "Expected next week" card on their dashboard.
 ### Employee
 - Not available to Employees. On your Dashboard the card "Expected next week" shows your expected score from the trend of your last 14 working days, with a label such as Improving, Stable or Declining.
 ### Branch Manager
-- Open AI suggestions. Use the buttons New, Accepted, Done, Dismissed and All to choose which suggestions to list. New is the default.
+- Open Suggestions. Use the buttons New, Accepted, Done, Dismissed and All to choose which suggestions to list. New is the default.
 - Click "Check now" to apply the rules again to the people you can see. You get a message with the number of new suggestions, or "No new suggestions. The rules found nothing new."
 - Each card has a title, a priority badge (High, Medium or Low priority), bullet points of evidence, a line "Recommended:" with the action, the branch, the rule number and the time.
 - Click Accept to agree, then add an optional note (up to 500 letters) and click Save.
