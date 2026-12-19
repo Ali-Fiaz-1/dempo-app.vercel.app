@@ -14,7 +14,7 @@ from app.models import Notification, User
 from app.schemas.common import Page
 from app.schemas.notifications import MarkedRead, NotificationOut, UnreadCount
 from app.services import attendance_service as att
-from app.services import audit
+from app.services import audit, jobs
 from app.services import notifications as svc
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])
@@ -57,6 +57,7 @@ def list_notifications(
 
 @router.get("/unread-count", response_model=UnreadCount, summary="Unread counter for the bell icon (poll every 10 s)")
 def unread_count(user: CurrentUser, db: DbSession) -> UnreadCount:
+    jobs.tick_if_due(db)
     _sync(db, user)
     rows = dict(db.execute(
         select(Notification.category, func.count()).where(Notification.user_id == user.id, Notification.read_at.is_(None)).group_by(Notification.category)

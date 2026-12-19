@@ -6,13 +6,16 @@
 Each run is written to the audit log by whoever calls it.
 """
 
+import os
 from datetime import timedelta
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
+from app.core.timeutil import utcnow
 from app.models import AuditLog, CameraSnapshot, Employee, FaceChallenge, Notification, PostureEvent
-from app.services import agent, alerts, scoring
+from app.services import agent, alerts, audit, scoring
 from app.services import attendance_service as att
 from app.services import company_settings as company
 
@@ -25,6 +28,25 @@ def tick(db: Session) -> dict:
     raised = alerts.run_time_rules(db, _employees(db))
     db.commit()
     return {"alerts_raised": raised}
+
+
+def tick_if_due(db: Session) -> None:
+    """On Vercel there is no 5-minute timer (the free plan only allows daily ones), so the first poll of the bell after 5 quiet minutes
+    runs the tick. The run is written to the audit log first, so a second request at the same moment sees it and does not repeat it.
+    On the VPS the built-in scheduler does this and nothing happens here. Never raises."""
+    if settings.scheduler_enabled or not os.environ.get("VERCEL"):
+        return
+    try:
+        last = db.scalar(select(AuditLog.created_at).where(AuditLog.action == "job_tick").order_by(AuditLog.created_at.desc()).limit(1))
+        if last is not None and utcnow() - last < timedelta(minutes=5):
+            return
+        audit.record(db, "job_tick", actor_email="scheduler", entity="job", details={"by": "first request after 5 minutes"})
+        db.commit()
+        result = tick(db)
+        audit.record(db, "job_tick_done", actor_email="scheduler", entity="job", details={k: str(v) for k, v in result.items()})
+        db.commit()
+    except Exception:  # noqa: BLE001 - a failed tick must never break the page that happened to trigger it
+        db.rollback()
 
 
 def purge(db: Session) -> dict:

@@ -167,3 +167,30 @@ def test_health_answers_503_when_the_database_is_down(client, monkeypatch):
     monkeypatch.setattr(main, "SessionLocal", lambda: Broken())
     r = client.get("/health")
     assert r.status_code == 503 and r.json()["status"] == "degraded"
+
+
+def test_without_a_timer_the_first_bell_poll_after_five_minutes_runs_the_tick(client, admin, db, monkeypatch):
+    def ticks():
+        return len(db.scalars(select(AuditLog).where(AuditLog.action == "job_tick")).all())
+
+    def age_runs(minutes):
+        for row in db.scalars(select(AuditLog).where(AuditLog.action == "job_tick")).all():
+            row.created_at = row.created_at - timedelta(minutes=minutes)
+        db.commit()
+
+    monkeypatch.delenv("VERCEL", raising=False)
+    client.get(f"{API}/notifications/unread-count", headers=admin)
+    assert ticks() == 0  # not on Vercel: nothing happens here
+    monkeypatch.setenv("VERCEL", "1")
+    client.get(f"{API}/notifications/unread-count", headers=admin)
+    assert ticks() == 1
+    age_runs(3)
+    client.get(f"{API}/notifications/unread-count", headers=admin)
+    assert ticks() == 1  # not due yet
+    age_runs(3)
+    client.get(f"{API}/notifications/unread-count", headers=admin)
+    assert ticks() == 2
+    monkeypatch.setattr(settings, "scheduler_enabled", True)
+    age_runs(10)
+    client.get(f"{API}/notifications/unread-count", headers=admin)
+    assert ticks() == 2  # the built-in scheduler owns the job
