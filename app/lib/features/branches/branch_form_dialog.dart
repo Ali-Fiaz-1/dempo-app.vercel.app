@@ -131,7 +131,7 @@ class _BranchFormDialogState extends ConsumerState<BranchFormDialog> {
                 const SizedBox(height: 12),
                 TextFormField(controller: _address, decoration: const InputDecoration(labelText: 'Address'), maxLines: 2),
                 const SizedBox(height: 12),
-                TextFormField(controller: _phone, decoration: const InputDecoration(labelText: 'Phone')),
+                TextFormField(controller: _phone, decoration: const InputDecoration(labelText: 'Mobile number')),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _networks,

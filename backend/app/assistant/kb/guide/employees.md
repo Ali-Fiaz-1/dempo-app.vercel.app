@@ -13,7 +13,7 @@ Branch Managers, HR Managers and Super Admins can open it. Branch Managers can o
 - You do not see the Import and Add employee buttons, and you cannot edit.
 ### HR Manager
 - Open Employees. You see all branches. Use the Branch, Department and Status filters, and "Rows per page" (10, 25 or 50) at the bottom to change how many people show.
-- Add one person: click Add employee. Fill Full name and Email (both needed) and Branch (needed). Optional fields are Phone, Position, Monthly salary (Rs), Department, Shift, Status, Joining date, Date of birth, Gender, CNIC and Address. Click Add employee to save.
+- Add one person: click Add employee. Fill Full name and Email (both needed) and Branch (needed). Optional fields are Mobile number, Position, Monthly salary (Rs), Department, Shift, Status, Joining date, Date of birth, Gender, CNIC and Address. Click Add employee to save.
 - Edit a person: click the row, then Edit, change the fields and click Save changes. Leave CNIC empty to keep the saved one.
 - Deactivate a person who has left: Edit, set Status to Inactive, then Save changes.
 - Documents tab: click Upload document, choose a PDF, JPG or PNG, type a Title and click Upload. Use the download arrow to save a file and the bin icon to delete it.

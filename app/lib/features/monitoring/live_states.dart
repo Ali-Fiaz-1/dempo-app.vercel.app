@@ -14,7 +14,7 @@ const _grey = Color(0xFF8A97AB);
       'on_leave' => ('On leave', AppColors.purple),
       'checked_out' => ('Checked out', _grey),
       'not_started' => ('Not started', _grey),
-      'off' => ('Day off', _grey),
+      'off' => ('Off day', _grey),
       _ => (state, _grey),
     };
 

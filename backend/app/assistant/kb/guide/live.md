@@ -10,7 +10,7 @@ Branch Managers and Super Admins have Live board in the menu (under Overview). E
 - While you are viewed, a red bar says "You are being viewed". Press Stop at any time to end it.
 ### Branch Manager
 - Open Live board. You see only the employees of your own branch. The page refreshes by itself every 10 seconds. Press Refresh to update now.
-- Use the chips at the top to filter: All, or one state such as Working, Short break, No activity, Checked in, Absent, Not started, On leave, Checked out, Day off. Only states that have people are shown.
+- Use the chips at the top to filter: All, or one state such as Working, Short break, No activity, Checked in, Absent, Not started, On leave, Checked out, Off day. Only states that have people are shown.
 - Type in Search name or code to find a person.
 - Each row shows the name, code, branch, department, the state, "Bad posture" when it applies, and how long the state has lasted. On a wide screen it also shows In and Out times, Breaks minutes and "by camera".
 - To watch someone, press the eye icon (View live) on the row, then View screen or View webcam. A window opens and waits for the employee to accept.

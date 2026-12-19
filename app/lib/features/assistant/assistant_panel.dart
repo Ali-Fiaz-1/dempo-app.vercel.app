@@ -49,7 +49,7 @@ class _Msg {
   final handled = <AssistantAction>{}; // each offered action is answered on its own
 }
 
-const _languages = {'English': 'en-US', 'اردو': 'ur-PK'};
+const _languages = {'English': 'en-PK', 'اردو': 'ur-PK'}; // Pakistani English: the voice and the listening use a South Asian accent where the device has one
 
 /// Text and voice help. Questions are answered from the DEMPO manuals; anything it offers to do needs the person's confirmation.
 class AssistantPanel extends ConsumerStatefulWidget {
@@ -345,7 +345,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                     children: [
                       _bubble(
                         context,
-                        _Msg(false, 'Hello${first.isEmpty ? '' : ' $first'}! I can explain every page of DEMPO, step by step. You can type or press the microphone and speak. '
+                        _Msg(false, 'Assalam-o-Alaikum${first.isEmpty ? '' : ' $first'}! I can explain every page of DEMPO, step by step. You can type or press the microphone and speak. '
                             'I can also open pages, send a leave request, or check you in or out. I always ask you to confirm first.'),
                       ),
                       for (final m in _messages) ...[_bubble(context, m), for (final a in m.actions) _actionCard(context, m, a)],

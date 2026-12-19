@@ -9,7 +9,15 @@
   function voicesFor(lang) {
     var voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
     var base = lang.split('-')[0];
-    return voices.filter(function (v) { return v.lang === lang || v.lang.indexOf(base) === 0; });
+    var all = voices.filter(function (v) { return v.lang.replace('_', '-').indexOf(base) === 0; });
+    if (base !== 'en') return all;
+    // English for Pakistan: a Pakistani voice first, then a South Asian one, then British; only then any other English.
+    var order = ['en-PK', 'en-IN', 'en-GB'];
+    for (var i = 0; i < order.length; i++) {
+      var group = all.filter(function (v) { return v.lang.replace('_', '-') === order[i]; });
+      if (group.length) return group;
+    }
+    return all;
   }
 
   function pickVoice(lang, name) {
@@ -23,6 +31,7 @@
     // onText(text, isFinal) while the person talks; onEnd(errorCode) when listening stops ('' when fine).
     listen: function (lang, onText, onEnd) {
       if (!SR) { onEnd('unsupported'); return; }
+      var self = this;
       try { if (rec) rec.abort(); } catch (e) {}
       rec = new SR();
       rec.lang = lang;
@@ -39,7 +48,13 @@
         onText(text, final);
       };
       rec.onerror = function (event) { failed = event.error || 'error'; };
-      rec.onend = function () { rec = null; onEnd(failed); };
+      rec.onend = function () {
+        rec = null;
+        // A browser that does not know Pakistani English tries Indian English (the closest accent), then plain English.
+        var next = { 'en-PK': 'en-IN', 'en-IN': 'en-US' }[lang];
+        if (failed === 'language-not-supported' && next) { self.listen(next, onText, onEnd); return; }
+        onEnd(failed);
+      };
       try { rec.start(); } catch (e) { onEnd('error'); }
     },
     stopListening: function () { try { if (rec) rec.stop(); } catch (e) {} },
@@ -50,8 +65,8 @@
       if (!('speechSynthesis' in window)) { onEnd(); return; }
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = lang;
       var voice = pickVoice(lang, voiceName);
+      u.lang = voice ? voice.lang : lang;
       if (voice) u.voice = voice;
       u.pitch = pitch;
       u.rate = rate;
@@ -66,6 +81,10 @@
       try { if (barge) barge.abort(); } catch (e) {}
       barge = new SR();
       barge.lang = lang;
+      barge.onerror = function (event) {
+        var next = { 'en-PK': 'en-IN', 'en-IN': 'en-US' }[lang];
+        if (event.error === 'language-not-supported' && next) { barge = null; window.DempoVoice.listenWhileSpeaking(next, onHeard); }
+      };
       barge.interimResults = true;
       barge.continuous = true;
       barge.onresult = function (event) {

@@ -26,7 +26,7 @@ All roles. Employees see My day, Corrections and Roster. Branch Managers, HR Man
 ### Super Admin
 - Same as the HR Manager: all branches, all tabs.
 ## Tips and common problems
-- I cannot press Check in: you may already be checked in, today may be a holiday, leave or a day off, or you are not on the office network. The page says which.
+- I cannot press Check in: you may already be checked in, today may be a holiday, leave or a off day, or you are not on the office network. The page says which.
 - It says "You can only check in and out from the office network.": connect to the office Wi-Fi and try again.
 - It says "Your branch needs a face check. Use Face check-in.": your branch needs face check-in. Use Check in with face.
 - Face check fails with "Liveness check failed" or "The liveness check expired": the check lasts 60 seconds. Press Try again and follow the instruction.

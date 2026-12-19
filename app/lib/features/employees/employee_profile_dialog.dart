@@ -208,7 +208,7 @@ class _Details extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       children: [
         InfoRow(label: 'Email', value: e.email, icon: Icons.mail_outline),
-        InfoRow(label: 'Phone', value: e.phone, icon: Icons.phone_outlined),
+        InfoRow(label: 'Mobile number', value: e.phone, icon: Icons.phone_outlined),
         InfoRow(label: 'Branch', value: e.branch.name, icon: Icons.apartment_outlined),
         InfoRow(label: 'Department', value: e.department?.name, icon: Icons.workspaces_outline),
         InfoRow(label: 'Shift', value: e.shift?.name ?? 'Branch default', icon: Icons.schedule_outlined),

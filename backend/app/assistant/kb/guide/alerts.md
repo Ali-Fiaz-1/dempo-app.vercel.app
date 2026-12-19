@@ -7,7 +7,7 @@ All four roles can open it. Employees see only their own alerts of three kinds (
 - Open Alerts. The list shows your own alerts, newest first. Each card shows the title, a severity badge (Critical, High, Medium or Low), the type, how long ago, and a button Mark as seen.
 - Click Mark as seen to say you have seen it. The card then shows Seen with who and when.
 - Filter with Type, Severity, the buttons All, Open and Done, and the date button ("Any date"). Click "Clear dates" to remove the date range.
-- Phone or browser pop-ups: see the card at the top, described below.
+- Mobile number or browser pop-ups: see the card at the top, described below.
 ### Branch Manager
 - Open Alerts. You see the alerts of your own branch. Use the same filters and Mark as seen button as above.
 - Click "Only <name>" on a card to show just that person's alerts. Click the cross on the name chip to remove it.

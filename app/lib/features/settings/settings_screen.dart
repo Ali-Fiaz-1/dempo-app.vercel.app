@@ -219,7 +219,7 @@ class _CompanyTabState extends State<_CompanyTab> {
                 const SizedBox(height: 14),
                 TextFormField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Contact email')),
                 const SizedBox(height: 14),
-                TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone')),
+                TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Mobile number')),
                 const SizedBox(height: 14),
                 TextFormField(controller: _website, decoration: const InputDecoration(labelText: 'Website')),
                 const SizedBox(height: 14),

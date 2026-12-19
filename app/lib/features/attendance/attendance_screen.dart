@@ -29,7 +29,7 @@ String dayLabel(String status) => switch (status) {
       'absent' => 'Absent',
       'leave' => 'On leave',
       'holiday' => 'Holiday',
-      'off' => 'Day off',
+      'off' => 'Off day',
       'not_marked' => 'Not marked',
       'upcoming' => 'Upcoming',
       _ => status,
@@ -148,7 +148,7 @@ class _MyDayTabState extends ConsumerState<_MyDayTab> {
     final blocked = t.networkRule && t.onOfficeNetwork == false;
     final String headline;
     if (t.dayType != 'working') {
-      headline = t.dayType == 'holiday' ? 'Holiday: ${t.note}' : (t.dayType == 'leave' ? 'You are on ${t.note} leave' : 'Day off');
+      headline = t.dayType == 'holiday' ? 'Holiday: ${t.note}' : (t.dayType == 'leave' ? 'You are on ${t.note} leave' : 'Off day');
     } else if (r?.checkIn == null) {
       headline = 'You have not checked in yet';
     } else if (r?.checkOut == null) {

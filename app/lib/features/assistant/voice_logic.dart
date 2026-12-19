@@ -5,7 +5,7 @@ library;
 const voicePitch = 1.0;
 const voiceRate = 1.0;
 
-const _preferred = ['natural', 'neural', 'online', 'aria', 'jenny', 'zira', 'samantha', 'google uk english female', 'google us english', 'hazel'];
+const _preferred = ['pakistan', 'natural', 'neural', 'online', 'heera', 'neerja', 'ravi', 'prabhat', 'india', 'aria', 'jenny', 'zira', 'samantha', 'google uk english female', 'google us english', 'hazel'];
 
 /// The clearest voice on the device for the language: natural/neural ones first, then the familiar clear ones, else the first.
 String? pickVoiceName(List<String> names) {

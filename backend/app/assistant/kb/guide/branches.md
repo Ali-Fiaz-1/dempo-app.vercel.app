@@ -7,7 +7,7 @@ Branch Managers, HR Managers and Super Admins can open it. Only the Super Admin 
 - Not available to Employees.
 ### Branch Manager
 - Open Branches in the menu. You see only your own branch ("Your branch").
-- Click the card to open its details: Code, City, Address, Phone, Manager, Working hours, Off days and the list of Departments with the number of employees in each. Click Close when done.
+- Click the card to open its details: Code, City, Address, Mobile number, Manager, Working hours, Off days and the list of Departments with the number of employees in each. Click Close when done.
 - You cannot change anything here.
 ### HR Manager
 - Open Branches. You see all branches ("All branches of the organisation").
@@ -15,7 +15,7 @@ Branch Managers, HR Managers and Super Admins can open it. Only the Super Admin 
 - Click a card to see its details. You cannot add or change branches.
 ### Super Admin
 - Open Branches, then search or filter by Status like the HR Manager.
-- Add a branch: click Add branch. Fill Branch name, Code and City (all needed). Optional: Address, Phone, "Office network (optional)", Check-in method (Button only, Face or button, Face only), working hours (Start and End) and Working days. Click Create.
+- Add a branch: click Add branch. Fill Branch name, Code and City (all needed). Optional: Address, Mobile number, "Office network (optional)", Check-in method (Button only, Face or button, Face only), working hours (Start and End) and Working days. Click Create.
 - Edit a branch: click the three-dot menu on the card, then Edit, change the fields and click Save.
 - Deactivate a branch: three-dot menu, then Deactivate, then confirm with Deactivate. To open it again choose Activate in the same menu.
 ## Tips and common problems

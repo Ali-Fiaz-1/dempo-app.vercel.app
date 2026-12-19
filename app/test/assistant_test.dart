@@ -58,7 +58,7 @@ void main() {
       overrides: [authControllerProvider.overrideWith(_SignedIn.new), assistantApiProvider.overrideWithValue(api)],
       child: MaterialApp(theme: buildLightTheme(), home: const Scaffold(body: AssistantPanel(location: '/attendance'))),
     ));
-    expect(find.textContaining('Hello Hira'), findsOneWidget);
+    expect(find.textContaining('Assalam-o-Alaikum Hira'), findsOneWidget);
     expect(find.text('Short'), findsOneWidget);
     expect(find.text('Detailed'), findsOneWidget);
 

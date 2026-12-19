@@ -395,7 +395,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                   validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch((v ?? '').trim()) ? null : 'Enter a valid email.',
                 ),
                 const SizedBox(height: 14),
-                TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone (optional)')),
+                TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Mobile number (optional)')),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
                   initialValue: choices.any((r) => r.key == _role) ? _role : null,

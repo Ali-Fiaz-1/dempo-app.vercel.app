@@ -5,13 +5,13 @@ My profile shows your own account details and access. You can change your detail
 Everyone who is signed in (Employee, Branch Manager, HR Manager, Super Admin) sees their own profile. The steps are the same for every role. The face check-in card shows for people who have attendance for themselves, which includes all four default roles.
 ### Employee
 - Open My profile in the menu. At the top you see your photo, name, email, role and employee code.
-- Edit details: click Edit details. You can change Full name, Phone and Nickname (optional, up to 30 letters, shown in the team chat and on game leaderboards). Click Save. Email, role and branch are changed by your administrator.
+- Edit details: click Edit details. You can change Full name, Mobile number and Nickname (optional, up to 30 letters, shown in the team chat and on game leaderboards). Click Save. Email, role and branch are changed by your administrator.
 - Photo: click Add photo (or Change photo) and choose a PNG, JPG or WebP picture. Click Remove photo to take it away.
 - Change password: click Change password. Fill Current password, New password and "Repeat the new password", then click Change password. Other devices are signed out.
 - Face check-in: on the "Face check-in" card click "Register my face" (or "Register again"). In the window click Start, look at the camera and do the action it asks for. No photo or video is saved.
 - Two-step sign-in: on the "Two-step sign-in" card click Turn on. Install an authenticator app, add the setup key shown with account name DEMPO, type the "6-digit code" and click Turn on. Then save your recovery codes and click "I saved them". To stop, click Turn off, type Your password and a 6-digit code or a recovery code, then click Turn off.
 - Download my data: click "Download my data" to save a file named dempo-my-data.json with what is held about you. This button shows only if you have an employee record.
-- The "Account" card shows your Role, Access, Branch, Phone and Monitoring notice. "What you can do" lists the permissions of your role. Click Sign out to leave.
+- The "Account" card shows your Role, Access, Branch, Mobile number and Monitoring notice. "What you can do" lists the permissions of your role. Click Sign out to leave.
 ### Branch Manager
 - Same as the Employee steps above. Your Access shows "Own branch only".
 ### HR Manager

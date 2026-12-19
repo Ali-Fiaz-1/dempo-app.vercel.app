@@ -125,7 +125,7 @@ class ProfileScreen extends ConsumerWidget {
               InfoRow(label: 'Role', value: me.role.name, icon: Icons.verified_user_outlined),
               InfoRow(label: 'Access', value: _scopeLabels[me.role.scope], icon: Icons.lock_outline),
               InfoRow(label: 'Branch', value: me.branch?.name, icon: Icons.apartment_outlined),
-              InfoRow(label: 'Phone', value: me.phone, icon: Icons.phone_outlined),
+              InfoRow(label: 'Mobile number', value: me.phone, icon: Icons.phone_outlined),
               InfoRow(
                 label: 'Monitoring notice',
                 value: me.monitoringAcceptedAt == null ? 'Not accepted yet' : 'Accepted',
@@ -237,7 +237,7 @@ class _EditProfileDialogState extends ConsumerState<_EditProfileDialog> {
               TextFormField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Phone', hintText: '+92 300 1234567'),
+                decoration: const InputDecoration(labelText: 'Mobile number', hintText: '+92 300 1234567'),
               ),
               const SizedBox(height: 14),
               TextFormField(

@@ -319,7 +319,7 @@ class _BranchDetailDialog extends ConsumerWidget {
               InfoRow(label: 'Code', value: branch.code, icon: Icons.tag),
               InfoRow(label: 'City', value: branch.city, icon: Icons.location_city),
               InfoRow(label: 'Address', value: branch.address, icon: Icons.place_outlined),
-              InfoRow(label: 'Phone', value: branch.phone, icon: Icons.phone_outlined),
+              InfoRow(label: 'Mobile number', value: branch.phone, icon: Icons.phone_outlined),
               InfoRow(label: 'Manager', value: branch.managerName, icon: Icons.person_outline),
               InfoRow(label: 'Working hours', value: '${branch.workStart} – ${branch.workEnd}', icon: Icons.schedule),
               InfoRow(label: 'Off days', value: branch.offDaysLabel, icon: Icons.event_busy_outlined),

@@ -174,7 +174,7 @@ class _EmployeeFormDialogState extends ConsumerState<EmployeeFormDialog> {
                 ),
                 const SizedBox(height: 14),
                 two(
-                  TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone', hintText: '+92 300 1234567')),
+                  TextFormField(controller: _phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Mobile number', hintText: '+92 300 1234567')),
                   TextFormField(controller: _position, decoration: const InputDecoration(labelText: 'Position')),
                 ),
                 const SizedBox(height: 14),

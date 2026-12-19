@@ -12,7 +12,7 @@ Only the Super Admin has Settings in the menu (under Admin). Others are sent to 
 ### Super Admin
 - Open Settings. There are nine tabs: Setup, Company, Branding, Scoring, Camera rules, Alerts, Webhooks, Data & privacy, System status.
 - Setup: shows the steps Company profile, Branches, Departments, Shifts, Holidays and Employees with a progress bar. Press a step to open its page. At the end press Mark setup as finished.
-- Company: fill Company name (required), Legal name (optional), Contact email, Phone, Website, Head office address. Press Save.
+- Company: fill Company name (required), Legal name (optional), Contact email, Mobile number, Website, Head office address. Press Save.
 - Branding: press Choose logo (PNG, JPG or WebP, up to 200 KB; Remove clears it). Pick one of 8 brand colours. Press Save branding. The logo shows on the sign-in page.
 - Scoring: move four sliders (Attendance, Active time, Posture, Tasks). The badge must read Total 100%. Fill Excellent from, Good from, Needs improvement from, Low performer below, Monthly goal (each 1 to 100). Press the Apply from date button, then Save rules. Reset to default fills the standard values (weights 25, 35, 15, 25).
 - Scoring, Work out again: press Choose dates (up to 3 months), then Work out again to re-score old days with the rules valid on each day. Rule history lists past rules; the bin icon (Remove) deletes one, except when only one is left.

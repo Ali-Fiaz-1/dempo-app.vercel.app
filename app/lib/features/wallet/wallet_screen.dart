@@ -7,9 +7,9 @@ import '../../core/providers.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 
-final _money = NumberFormat('#,##0.##');
+final _money = NumberFormat('#,##,##0.##'); // Pakistani style: 1,50,000 (lakh), not 150,000
 
-String rupees(Object? v) => v == null ? '-' : 'Rs ${_money.format(num.parse('$v'))}';
+String rupees(Object? v) => v == null ? '-' : 'Rs. ${_money.format(num.parse('$v'))}';
 
 /// "My Wallet": my salary, my days and my tasks for a month. The take-home is an estimate, not a payslip.
 class WalletScreen extends ConsumerStatefulWidget {

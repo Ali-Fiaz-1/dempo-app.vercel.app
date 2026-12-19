@@ -137,6 +137,7 @@ def role_overview(body: ChatIn, role_label: str) -> ChatOut:
 
 
 SMALL_TALK = [
+    (re.compile(r"^\s*(salam|assalam|aoa|slam)", re.I), "Wa Alaikum Assalam! I am the DEMPO assistant. Tell me what you want to do and I will guide you step by step."),
     (re.compile(r"^\s*(hi|hello|hey|hii+|salam|assalam[\w\s-]*|aoa|good (morning|afternoon|evening))\b[\s!.,]*$", re.I),
      "Hello! I am the DEMPO assistant. I can explain any page, tell you what your role can do, or open a page for you. What would you like to do?"),
     (re.compile(r"\b(thank|thanks|thx|shukriya|jazak)", re.I), "You are welcome! Ask me anything else about DEMPO, any time."),
