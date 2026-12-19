@@ -77,7 +77,7 @@ def _checkin_reminder(db: Session, user: User) -> None:
         return
     notify(
         db, user.id, kind="checkin_reminder", category="reminder", title="You have not checked in yet",
-        body=f"Your shift started at {shift.start_time.strftime('%H:%M')}. Please check in.", link="/attendance",
+        body=f"Your shift started at {att.nice_time(shift.start_time)}. Please check in.", link="/attendance",
         entity="attendance", dedupe_key=f"checkin:{day.isoformat()}",
     )
 
@@ -93,7 +93,7 @@ def _task_due_reminders(db: Session, employee_ids: list[uuid.UUID] | None = None
     for task in db.scalars(query).unique():
         notify(
             db, task.assignee.user_id, kind="task_due", category="reminder", title=f"Task due soon: {task.title}",
-            body=f"Due {att.to_local(task.due_at).strftime('%d %b %Y, %H:%M')}.", link=f"/tasks/{task.id}",
+            body=f"Due {att.nice_date_time(task.due_at)}.", link=f"/tasks/{task.id}",
             entity="task", entity_id=task.id, dedupe_key=f"task_due:{task.id}:{task.due_at.isoformat()}",
         )
 

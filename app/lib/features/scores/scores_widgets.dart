@@ -103,7 +103,7 @@ class ScoreBreakdown extends StatelessWidget {
         ),
         if (score.components.any((c) => !c.included)) ...[
           const SizedBox(height: 8),
-          Text('A part that is left out does not lower the score: the other weights are re-balanced.', style: muted),
+          Text('A part that is left out does not lower the score: the other parts share its points.', style: muted),
         ],
         if (score.reasons.isNotEmpty) ...[
           const SizedBox(height: 14),

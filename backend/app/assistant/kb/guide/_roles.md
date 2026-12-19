@@ -9,7 +9,7 @@ Explains the four roles in DEMPO, which pages each sees in the menu, and what ea
 - Cannot see other people, live monitoring, cameras, settings or the activity history.
 ### Branch Manager
 - Sees only their own branch. Menu: Dashboard, Live board, Employees, Branches, Register faces, Attendance, Check-in desk, Leave, Tasks, My Wallet, Team chat, Games, Announcements, Cameras, Office TV, Alerts, Suggestions, Scores, Reports, Notifications and My profile.
-- Can watch the live board and the office TV, ask an employee to view their screen or webcam (the employee must accept), see cameras and zones of the branch, manage attendance and approve leave and corrections, create and review tasks, write announcements, and acknowledge alerts.
+- Can watch the live board and the office TV, ask an employee to view their screen or webcam (the employee must accept), see cameras and areas of the branch, manage attendance and approve leave and corrections, create and review tasks, write announcements, and mark alerts as seen.
 - Can use the Check-in desk for face check-in.
 - Cannot change cameras, settings, users, shifts and holidays, and cannot see other branches. Has no My webcam and no activity history.
 ### HR Manager
@@ -19,7 +19,7 @@ Explains the four roles in DEMPO, which pages each sees in the menu, and what ea
 - Cannot use Live board, Office TV, Cameras or My webcam (HR has no live monitoring), and cannot open Settings or the Activity history.
 ### Super Admin
 - Sees everything in all branches. The menu has every page, including Settings, Activity history, Cameras, Live board, Office TV and My webcam.
-- Can do everything the other roles do, plus add cameras and zones, change settings, scoring rules and webhooks, create users of any role, and change what each role may do.
+- Can do everything the other roles do, plus add cameras and areas, change settings, scoring rules and webhooks, create users of any role, and change what each role may do.
 ## Tips and common problems
 - Why can I not see a page in the menu? Your role does not have the permission. Ask the Super Admin. If you open the address anyway you are sent to the Dashboard.
 - Why can a manager not see another branch? Branch Managers are limited to their own branch. HR and the Super Admin see all branches.

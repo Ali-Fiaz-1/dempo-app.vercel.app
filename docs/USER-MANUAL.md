@@ -54,7 +54,7 @@ Press the **headset icon** at the top of any page. Ask in plain words, in Englis
 
 You see only your own branch. In addition to everything an employee has:
 
-- **Live board** — every employee of the branch now: Working, Idle, Inactive, Absent, On leave, Checked out, with posture and the time since the
+- **Live board** — every employee of the branch now: Working, Short break, No activity, Absent, On leave, Checked out, with posture and the time since the
   state began. Filter by state. *View screen* or *View webcam* asks the employee first; they must accept
   within a minute
   and every view is logged. **Office TV** opens a full-screen board for an office TV (F11 for full screen).
@@ -64,7 +64,7 @@ You see only your own branch. In addition to everything an employee has:
 - **Tasks** — create a task (title, person, due date, priority), watch the board, review work, comment.
 - **Announcements** — write a message for your branch; withdraw it later.
 - **Scores** — rankings by day, week or month, top performers, people below the low-performer line, branch trend.
-- **Alerts** — see and **acknowledge** alerts of your team (inactivity, posture, score drop, camera offline, restricted zone, late, overwork).
+- **Alerts** — see and **mark** alerts **as seen** of your team (inactivity, posture, score drop, camera offline, restricted area, late, overwork).
   Acknowledging records who handled it.
 - **Suggestions** — written advice with the evidence behind it (for example "Hira was idle 38% on 4 of the last 5 days"). *Accept*, *Dismiss* or mark *Done*.
   *Check now* runs the rules immediately; they also run every night. Each employee also has a short **score forecast**.
@@ -92,7 +92,7 @@ Everything above for all branches, plus:
 
 - **Branches** — add and edit branches (name, code, city, working days and hours, office network for check-in, check-in with a button, face or button, or face only), assign the manager, deactivate.
 - **Accounts & access** — create users of any role; edit what each role may do (role permissions).
-- **Cameras** — register cameras per branch, draw **seat zones** and restricted zones, see camera health, open the live view.
+- **Cameras** — register cameras per branch, draw **seat areas** and restricted areas, see camera health, open the live view.
 - **Settings** — see `ADMIN-GUIDE.md`.
 - **Activity history** — who did what and when (logins, user changes, edits, views of screens), with filters.
 

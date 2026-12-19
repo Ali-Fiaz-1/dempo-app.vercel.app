@@ -83,7 +83,8 @@ def create_request(body: LeaveRequestCreate, user: EmployeeUser, request: Reques
         raise HTTPException(422, "These dates have no working days (weekly offs and holidays are not counted).")
     clash = leave_service.overlapping(db, employee.id, body.start_date, body.end_date)
     if clash is not None:
-        raise HTTPException(status.HTTP_409_CONFLICT, f"You already have a {clash.status} request for {clash.start_date} to {clash.end_date}.")
+        when = f"{att.nice_date(clash.start_date)} to {att.nice_date(clash.end_date)}"
+        raise HTTPException(status.HTTP_409_CONFLICT, f"You already have a {clash.status} request for {when}.")
     item = next(b for b in leave_service.balances(db, employee.id, body.start_date.year) if b.leave_type == body.leave_type)
     if days > item.remaining:
         raise HTTPException(422, f"Not enough {body.leave_type} leave: {days} day(s) requested, {item.remaining} left this year.")
@@ -141,7 +142,7 @@ def _decide_check(db: Session, actor: User, leave: LeaveRequest) -> None:
 
 def _tell_employee(db: Session, leave: LeaveRequest, decision: str) -> None:
     notes.notify(
-        db, leave.employee.user_id, kind=f"leave_{decision}", title=f"Leave {decision}: {leave.start_date} to {leave.end_date}",
+        db, leave.employee.user_id, kind=f"leave_{decision}", title=f"Leave {decision}: {att.nice_date(leave.start_date)} to {att.nice_date(leave.end_date)}",
         body=leave.decision_comment, link="/leave", entity="leave", entity_id=leave.id,
     )
 

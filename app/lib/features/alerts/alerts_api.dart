@@ -12,7 +12,7 @@ const alertKinds = {
   'bad_posture': 'Bad posture',
   'score_drop': 'Score drop',
   'camera_offline': 'Camera offline',
-  'restricted_zone': 'Restricted zone',
+  'restricted_zone': 'Restricted area',
   'late': 'Late arrival',
   'face_mismatch': 'Face mismatch',
   'face_duplicate': 'Register faces conflict',

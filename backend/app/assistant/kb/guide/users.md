@@ -2,7 +2,7 @@
 ## What it is for
 This page lists the accounts that can sign in and lets authorised people add accounts, deactivate them and reset two-step sign-in. The Super Admin can also choose what each role is allowed to do.
 ## Who sees it
-HR Managers and Super Admins. HR Managers see only the Accounts tab and can work with Employee accounts only. The Super Admin also sees the "Roles & permissions" tab. Employees and Branch Managers do not see this page.
+HR Managers and Super Admins. HR Managers see only the Accounts tab and can work with Employee accounts only. The Super Admin also sees the "Roles & what they can do" tab. Employees and Branch Managers do not see this page.
 ### Employee
 - Not available to Employees.
 ### Branch Manager
@@ -18,7 +18,7 @@ HR Managers and Super Admins. HR Managers see only the Accounts tab and can work
 ### Super Admin
 - Everything the HR Manager can do, but for all roles. In Add account you can choose any role. A Super Admin account has no branch.
 - Accounts tab, three-dot menu: Turn off two-step sign-in (for a person who lost their phone). Confirm with Turn off. The person is signed out everywhere and can sign in with the password alone until they turn it on again.
-- Roles & permissions tab: pick a role on the left. Switch permissions on or off with the chips. Choose the reach with the buttons All branches, Own branch or Own records. Click Save changes. People with that role get the change at their next sign-in.
+- Roles & what they can do tab: pick a role on the left. Switch permissions on or off with the chips. Choose the reach with the buttons All branches, Own branch or Own records. Click Save changes. People with that role get the change at their next sign-in.
 - New role: click New role, type a Role name and click Create. Then set its permissions. A custom role can be deleted with Delete role when nobody uses it.
 ## Tips and common problems
 - I get "An account with this email already exists.": that email is already used. Search for the person.

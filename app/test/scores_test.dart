@@ -46,7 +46,7 @@ void main() {
   testWidgets('without camera data the camera parts are left out and say so', (tester) async {
     await _show(tester, _score(camera: false));
     expect(find.text('Left out'), findsNWidgets(3));
-    expect(find.textContaining('re-balanced'), findsOneWidget);
+    expect(find.textContaining('share its points'), findsOneWidget);
     expect(find.text('Excellent'), findsOneWidget);
   });
 }

@@ -136,7 +136,7 @@ def create_task(body: TaskCreate, actor: Manager, request: Request, db: DbSessio
     task.assignee = employee
     db.add(task)
     db.flush()
-    _tell_assignee(db, task, "task_assigned", f"New task: {task.title}", f"Due {att.to_local(due).strftime('%d %b %Y, %H:%M')}. Priority: {task.priority}.")
+    _tell_assignee(db, task, "task_assigned", f"New task: {task.title}", f"Due {att.nice_date_time(due)}. Priority: {task.priority}.")
     audit.record(db, "task_created", user=actor, entity="task", entity_id=task.id, details={"assignee": employee.employee_code}, request=request)
     db.commit()
     db.refresh(task)
@@ -165,7 +165,7 @@ def update_task(task_id: uuid.UUID, body: TaskUpdate, actor: Manager, request: R
         task.assignee_id, task.branch_id, task.assignee = employee.id, employee.branch_id, employee
     db.flush()
     if reassigned:
-        _tell_assignee(db, task, "task_assigned", f"New task: {task.title}", f"Due {att.to_local(task.due_at).strftime('%d %b %Y, %H:%M')}.")
+        _tell_assignee(db, task, "task_assigned", f"New task: {task.title}", f"Due {att.nice_date_time(task.due_at)}.")
     elif changes:
         _tell_assignee(db, task, "task_updated", f"Task changed: {task.title}")
     audit.record(db, "task_updated", user=actor, entity="task", entity_id=task.id, details={"fields": sorted(changes)}, request=request)

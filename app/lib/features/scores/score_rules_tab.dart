@@ -8,7 +8,7 @@ import '../../shared/widgets.dart';
 import 'scores_api.dart';
 
 /// SCOR-02: weights, bands, the low-performer limit and the goal, valid from a chosen date. Saved scores keep their
-/// old values until "Recalculate" re-scores a range.
+/// old values until "Work out again" re-scores a range.
 class ScoreRulesTab extends ConsumerStatefulWidget {
   const ScoreRulesTab({super.key});
 
@@ -108,7 +108,7 @@ class _ScoreRulesTabState extends ConsumerState<ScoreRulesTab> {
     setState(() => _busy = true);
     try {
       final n = await ref.read(scoresApiProvider).recalculate(range.start, range.end);
-      if (mounted) AppToast.show(context, '$n scores recalculated.', kind: ToastKind.success);
+      if (mounted) AppToast.show(context, '$n scores worked out again.', kind: ToastKind.success);
     } catch (e) {
       if (mounted) AppToast.show(context, friendlyError(e), kind: ToastKind.error);
     } finally {
@@ -147,7 +147,7 @@ class _ScoreRulesTabState extends ConsumerState<ScoreRulesTab> {
       children: [
         SectionCard(
           title: 'Efficiency score rules',
-          subtitle: 'The parts must add up to 100. Changes apply from the date you choose; older scores change only when recalculated.',
+          subtitle: 'The parts must add up to 100. Changes apply from the date you choose; older scores change only when you work them out again.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -213,7 +213,7 @@ class _ScoreRulesTabState extends ConsumerState<ScoreRulesTab> {
         ),
         const SizedBox(height: 16),
         SectionCard(
-          title: 'Recalculate',
+          title: 'Work out again',
           subtitle: 'Work out scores again for past days (up to 3 months), using the rules that were valid on each day',
           child: Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
             OutlinedButton.icon(
@@ -226,7 +226,7 @@ class _ScoreRulesTabState extends ConsumerState<ScoreRulesTab> {
                 if (r != null) setState(() => _recalc = r);
               },
             ),
-            FilledButton.tonal(onPressed: _recalc != null && !_busy ? _recalculate : null, child: const Text('Recalculate')),
+            FilledButton.tonal(onPressed: _recalc != null && !_busy ? _recalculate : null, child: const Text('Work out again')),
           ]),
         ),
         const SizedBox(height: 16),

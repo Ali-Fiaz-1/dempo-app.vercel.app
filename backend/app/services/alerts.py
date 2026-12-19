@@ -128,7 +128,7 @@ def raise_alert(
         )
     if severity == "critical" and company.get(db).alert_email_critical:
         for user in people.values():
-            mail.send_email(user.email, f"[DEMPO critical] {title}", f"{title}\n\n{body or ''}\n\nOpen DEMPO > Alerts to acknowledge it.")
+            mail.send_email(user.email, f"[DEMPO critical] {title}", f"{title}\n\n{body or ''}\n\nOpen DEMPO, go to Alerts and mark it as seen.")
     push.notify_users(db, people.keys(), title=title, body=body, link=link or "/alerts", severity=severity)
     webhooks.emit(db, "alert", {
         "id": str(alert.id), "kind": kind, "severity": severity, "title": title, "body": body,
@@ -176,7 +176,7 @@ def check_posture(db: Session, latest: dict[uuid.UUID, datetime]) -> int:
         if len(idle) == need_idle and all(r.activity == "inactive" for r in idle):
             raised += bool(raise_alert(
                 db, kind="inactivity", severity="critical", employee=employee, at=ref, link="/live",
-                title=f"{employee.full_name} has been inactive",
+                title=f"{employee.full_name} is not active at the seat",
                 body=f"No movement for {cfg.alert_inactivity_minutes} minutes at the seat.",
                 recipients=employee_user(employee) + branch_managers(db, employee.branch_id),
             ))
@@ -194,7 +194,7 @@ def restricted_zone(db: Session, camera, zone, people: int, at: datetime) -> boo
     recipients = branch_managers(db, camera.branch_id) + admins(db)
     alert = raise_alert(
         db, kind="restricted_zone", severity="high", branch_id=camera.branch_id, entity="zone", entity_id=zone.id, at=at,
-        title=f"Someone is in the restricted zone: {zone.name}",
+        title=f"Someone is in a restricted area: {zone.name}",
         body=f"{people} {'person' if people == 1 else 'people'} seen on camera {camera.name}.",
         link=f"/cameras/{camera.id}", recipients=recipients,
     )
@@ -252,10 +252,11 @@ def _score_drop(db: Session, employees: list[Employee], now: datetime) -> int:
             continue
         average = sum(history) / len(history)
         if live.score <= average - cfg.alert_score_drop_points:
+            when = "checked in the middle of the shift" if point == "mid" else "checked at the end of the shift"
             raised += bool(raise_alert(
                 db, kind="score_drop", severity="high", employee=e, link="/scores", dedupe_key=f"score_drop:{e.id}:{today}:{point}",
                 title=f"{e.full_name}'s score dropped to {live.score:.1f}",
-                body=f"{average - live.score:.1f} points below the 7-day average of {average:.1f} ({'mid-shift' if point == 'mid' else 'shift end'}).",
+                body=f"{average - live.score:.1f} points below the 7-day average of {average:.1f} ({when}).",
                 recipients=branch_managers(db, e.branch_id) or admins(db),
             ))
     return raised
@@ -274,7 +275,7 @@ def _late_and_overwork(db: Session, employees: list[Employee], now: datetime) ->
             raised += bool(raise_alert(
                 db, kind="late", severity="low", employee=e, link="/attendance", dedupe_key=f"late:{e.id}:{today}",
                 at=record.check_in_at, title=f"{e.full_name} arrived {record.late_minutes} min late",
-                body=f"Checked in at {att.local_hhmm(record.check_in_at)}; the shift starts at {att.shift_on(e, today).start_time.strftime('%H:%M')}.",
+                body=f"Checked in at {att.nice_time(record.check_in_at)}; the shift starts at {att.nice_time(att.shift_on(e, today).start_time)}.",
                 recipients=branch_managers(db, e.branch_id),
             ))
         end = att.at_local(today, att.shift_on(e, today).end_time)

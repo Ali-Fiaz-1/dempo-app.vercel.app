@@ -41,7 +41,7 @@ class _WebhooksTabState extends ConsumerState<WebhooksTab> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setLocal) => AlertDialog(
-          title: const Text('Add a webhook'),
+          title: const Text('Add a web address'),
           content: SizedBox(
             width: 420,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -88,9 +88,9 @@ class _WebhooksTabState extends ConsumerState<WebhooksTab> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Signing secret'),
+        title: const Text('Secret key'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Every call is signed with this secret (header X-DEMPO-Signature, HMAC SHA-256). It is shown only now, so copy it.'),
+          const Text('Every message is signed with this key, so the other system can trust it. It is shown only now, so copy it. (For the technical person: header X-DEMPO-Signature, HMAC SHA-256.)'),
           const SizedBox(height: 12),
           SelectableText(created.secret ?? '', style: const TextStyle(fontFamily: 'monospace')),
         ]),
@@ -118,7 +118,7 @@ class _WebhooksTabState extends ConsumerState<WebhooksTab> {
           builder: (context, snap) {
             if (snap.hasError) return ErrorView(message: friendlyError(snap.error!), onRetry: _reload);
             if (!snap.hasData) return const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator()));
-            if (snap.data!.isEmpty) return const EmptyView(message: 'No webhooks yet.', icon: Icons.webhook_outlined);
+            if (snap.data!.isEmpty) return const EmptyView(message: 'No web addresses yet.', icon: Icons.webhook_outlined);
             return Column(children: [
               for (final h in snap.data!)
                 ListTile(

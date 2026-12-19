@@ -82,7 +82,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       children: [
         PageHeader(
           title: 'Alerts',
-          subtitle: 'Inactivity, posture, score drops, cameras, restricted zones, lateness and overwork',
+          subtitle: 'Inactivity, posture, score drops, cameras, restricted areas, lateness and overwork',
           actions: [IconButton(tooltip: 'Refresh', onPressed: _reload, icon: const Icon(Icons.refresh_rounded))],
         ),
         const SizedBox(height: 12),
@@ -320,12 +320,12 @@ class _AlertCard extends StatelessWidget {
           const SizedBox(width: 12),
           if (alert.acknowledged)
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              const AppBadge('Acknowledged', color: AppColors.accent),
+              const AppBadge('Seen', color: AppColors.accent),
               const SizedBox(height: 4),
               Text('${alert.acknowledgedBy ?? 'Someone'} · ${DateFormat('d MMM, h:mm a').format(alert.acknowledgedAt!)}', style: TextStyle(color: c.textMuted, fontSize: 11)),
             ])
           else
-            OutlinedButton(onPressed: onAcknowledge, child: const Text('Acknowledge')),
+            OutlinedButton(onPressed: onAcknowledge, child: const Text('Mark as seen')),
         ],
     );
   }

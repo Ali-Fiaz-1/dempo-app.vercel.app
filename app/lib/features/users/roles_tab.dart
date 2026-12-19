@@ -61,7 +61,7 @@ class _RolesTabState extends ConsumerState<RolesTab> {
     setState(() => _saving = true);
     try {
       await ref.read(usersApiProvider).updateRole(_selected!.id, {'permissions': _draft.toList()..sort(), 'scope': _scope});
-      if (mounted) AppToast.show(context, 'Permissions saved. People with this role get them at their next sign-in.', kind: ToastKind.success);
+      if (mounted) AppToast.show(context, 'Saved. People with this role get the change at their next sign-in.', kind: ToastKind.success);
       await _load();
     } on ApiException catch (e) {
       if (mounted) AppToast.show(context, e.message, kind: ToastKind.error);
@@ -141,7 +141,7 @@ class _RolesTabState extends ConsumerState<RolesTab> {
         if (_locked)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('The Super Admin role always has every permission.', style: TextStyle(color: c.textSecondary)),
+            child: Text('The Super Admin role can always do everything.', style: TextStyle(color: c.textSecondary)),
           ),
         const SizedBox(height: 12),
         SegmentedButton<String>(

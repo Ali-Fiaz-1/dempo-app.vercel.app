@@ -154,7 +154,7 @@ def test_overdue_and_due_reminder(client, admin, manager_lhr, employee, clock):
 
     clock.set("2026-12-16 19:00")  # 23 hours before
     reminders = [n for n in notifications(client, employee, "reminders") if n["kind"] == "task_due"]
-    assert len(reminders) == 1 and reminders[0]["category"] == "reminder" and "17 Dec 2026, 18:00" in reminders[0]["body"]
+    assert len(reminders) == 1 and reminders[0]["category"] == "reminder" and "17 Dec 2026, 6:00 PM" in reminders[0]["body"]
     assert len([n for n in notifications(client, employee, "reminders") if n["kind"] == "task_due"]) == 1  # only once
 
     clock.set("2026-12-18 09:00")

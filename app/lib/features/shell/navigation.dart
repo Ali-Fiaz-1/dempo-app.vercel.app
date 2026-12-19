@@ -221,7 +221,7 @@ const navSections = [
       selectedIcon: Icons.videocam_rounded,
       permissions: Perm.anyCameras,
       keywords: ['zones', 'seats', 'live view', 'webcam', 'health'],
-      description: 'Cameras, seat zones, health and live view.',
+      description: 'Cameras, seat areas, health and live view.',
     ),
   ]),
   NavSection('Insights', [

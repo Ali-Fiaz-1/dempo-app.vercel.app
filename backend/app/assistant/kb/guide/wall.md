@@ -1,13 +1,13 @@
 # Office TV (/wall)
 ## What it is for
-A full-screen board for a TV or big monitor in the office. It shows today's counts of Working, Idle, Inactive, Absent and On leave, plus rotating lists.
+A full-screen board for a TV or big monitor in the office. It shows today's counts of Working, Short break, No activity, Absent and On leave, plus rotating lists.
 ## Who sees it
 Branch Managers and Super Admins have Office TV in the menu (under Insights). Employees and HR Managers do not. If they open the address they are sent to the Dashboard.
 ### Employee
 - Not available to Employees.
 ### Branch Manager
 - Open Office TV from the menu. The page opens full screen without the menu.
-- Top row: five count cards (Working, Idle, Inactive, Absent, On leave) for your own branch, and an "Average score" card when scores are available.
+- Top row: five count cards (Working, Short break, No activity, Absent, On leave) for your own branch, and an "Average score" card when scores are available.
 - Below, a panel changes every 15 seconds: "Top performers today" (up to 6), "Needs attention today (below N)" (up to 6, only when someone is below the low-performer line), and "Open alerts" (how many are open and critical, and a count for each kind).
 - The bottom line says when it was updated. The data refreshes every 10 seconds. The clock shows the time and date.
 - Press the X (Close the office TV) at the top right to go back to the Dashboard.

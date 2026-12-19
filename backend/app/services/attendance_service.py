@@ -48,6 +48,24 @@ def local_hhmm(value: datetime | None) -> str | None:
     return to_local(value).strftime("%H:%M") if value else None
 
 
+def nice_time(value) -> str:
+    """A time people read easily: 9:05 AM. Takes a time, or a date-time (shown in office time)."""
+    if isinstance(value, datetime):
+        value = to_local(value)
+    return value.strftime("%I:%M %p").lstrip("0")
+
+
+def nice_date(value) -> str:
+    """19 Dec 2026, from a date."""
+    return value.strftime("%d %b %Y").lstrip("0")
+
+
+def nice_date_time(value: datetime) -> str:
+    """19 Dec 2026, 9:05 AM (office time)."""
+    local = to_local(value)
+    return f"{local.strftime('%d %b %Y').lstrip('0')}, {nice_time(local.time())}"
+
+
 def to_utc(value: datetime) -> datetime:
     """Any time sent by a client as naive UTC. A time without a time zone is read as local time."""
     if value.tzinfo is None:

@@ -35,8 +35,8 @@ Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
 | **Setup** | The checklist above. |
 | **Company** | Company name, legal name, contact email, phone, website and head office address. |
 | **Branding** | Logo (PNG, JPG or WebP, up to 200 KB) and brand colour, shown on the sign-in page. |
-| **Scoring** | Weights of the daily score (attendance, posture, activity, tasks; must total 100), the bands, the low-performer line and the goal, valid **from a date you choose**. Older scores change only when you press *Recalculate* (up to 3 months). |
-| **AI profiles** | **Threshold profiles**: the limits the cameras use to judge posture and activity, per position or department. One position can be in only one profile. |
+| **Scoring** | Weights of the daily score (attendance, posture, activity, tasks; must total 100), the bands, the low-performer line and the goal, valid **from a date you choose**. Older scores change only when you press *Work out again* (up to 3 months). |
+| **Camera rules** | **Threshold profiles**: the limits the cameras use to judge posture and activity, per position or department. One position can be in only one profile. |
 | **Alerts** | When alerts fire: inactivity (standard 15 minutes), bad posture (10 minutes), score drop (15 points below the 7-day average), overwork (60 minutes after the shift), the repeat limit (30 minutes), and whether **critical alerts are also emailed**. Single alert types cannot be switched off. |
 | **Webhooks** | Send alerts to another system (chat, ticketing). Add an https address and choose events; each call is signed (see 7). |
 | **Data & privacy** | **Retention** in days (default 365): posture events, activity history entries and read notifications older than this are deleted by the nightly job; daily totals stay. Also the **monitoring notice** text, which each person accepts once, at the first sign-in. Changing the text does **not** ask people who already accepted it. Have a lawyer read it before launch. |
@@ -44,12 +44,12 @@ Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
 ## 4. Cameras and the AI service
 
 1. *Cameras > Add*: name, branch, the stream address (RTSP, for example `rtsp://user:pass@192.168.1.20/stream1`), frame interval.
-2. Draw the zones: **seat** (one employee; who it is comes from the seat), **entry / exit** (counts people at a door) and **restricted area** (raises an alert).
+2. Draw the areas: **seat** (one employee; who it is comes from the seat), **entry / exit** (counts people at a door) and **restricted area** (raises an alert).
 3. On a computer that can reach the cameras run the AI service: `python -m dempo_ai.run` (see `ai/README.md`; the Docker profile `ai` does the
    same). It reads each active camera, analyses posture and activity locally and sends only numbers (never video) to the API with the service token (`AI_SERVICE_TOKEN` on the server, `SERVICE_TOKEN` for the AI service; the same value).
 4. *Cameras* shows each camera's health (online, offline since, last frame). An offline camera raises an alert.
 5. **Check a real camera first:** on the AI computer run `python -m dempo_ai.check` (it tests the server, token, camera address, picture quality, people and seats and tells you what to fix). The whole real-camera procedure is in `docs/CAMERA-TEST-SHEET.md`.
-6. `BACKEND_URL` is the API address and ends with `/api/v1`. When DEMPO runs in the cloud, the server cannot reach an office camera: the *Connection test* button then says so and does not mark the camera offline; the AI program in the office turns it Online. To draw zones on an IP camera, press *Get picture from camera* in the zone editor: the AI program sends one still picture (kept 24 hours, deletable).
+6. `BACKEND_URL` is the API address and ends with `/api/v1`. When DEMPO runs in the cloud, the server cannot reach an office camera: the *Connection test* button then says so and does not mark the camera offline; the AI program in the office turns it Online. To draw areas on an IP camera, press *Get picture from camera* in the area editor: the AI program sends one still picture (kept 24 hours, deletable).
 
 CPU sizing is not measured yet for many cameras: test with the real cameras at handover and size the AI computer from that. Measured accuracy (AI rounds 1 and 2, public clips) is in `docs/AI-MEASUREMENT-ROUND-2.md`;
 posture 75% and movement 50% were below the 85% target, so treat the AI score as a helper and keep human review on. **My webcam** is an alternative
@@ -69,7 +69,7 @@ Every user has the headset icon (top bar): text and voice help, answers from `US
 
 ## 5. Alerts, suggestions and the nightly job
 
-- Alerts come from rules (inactivity, posture, score drop, camera offline, restricted zone, lateness, overwork). The same alert is not repeated inside the repeat limit.
+- Alerts come from rules (inactivity, posture, score drop, camera offline, restricted area, lateness, overwork). The same alert is not repeated inside the repeat limit.
   A manager *acknowledges* an alert; that is recorded.
 - **Push**: set the VAPID keys on the server (`python backend/scripts/make_vapid_keys.py`, keep the private key secret). Users switch it on themselves in Alerts.
 - **Email**: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. Until then emails (set-password, reset, critical alerts) are only written to the log.
@@ -116,5 +116,5 @@ shown once when you create it. Verify it before trusting a call. Only https addr
 | Camera shows offline | The stream address and network; is `dempo_ai.run` running? |
 | No push | VAPID keys set? Browser allowed notifications? On iPhone it needs *Add to Home Screen*. |
 | No emails | SMTP values; the logs show each attempt. |
-| Scores empty | The nightly job (Activity history) or *Recalculate* in Settings > Scoring. |
+| Scores empty | The nightly job (Activity history) or *Work out again* in Settings > Scoring. |
 | Slow with many users | See the load test in `PHASE-5.md`; the server needs about 4 vCPU and 8 GB RAM for 100 users online. |

@@ -50,7 +50,7 @@ class _FakeApi implements AlertsApi {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('history shows severity and who acknowledged, and Acknowledge sends the id', (tester) async {
+  testWidgets('history shows severity and who acknowledged, and Mark as seen sends the id', (tester) async {
     final api = _FakeApi([
       AppAlert.fromJson(_alert('a1', 'inactivity', 'critical')),
       AppAlert.fromJson(_alert('a2', 'bad_posture', 'medium', done: true)),
@@ -64,8 +64,8 @@ void main() {
     expect(find.text('Critical'), findsOneWidget);
     expect(find.text('Medium'), findsOneWidget);
     expect(find.textContaining('Usman Tariq'), findsOneWidget);
-    expect(find.text('Acknowledge'), findsOneWidget);
-    await tester.tap(find.text('Acknowledge'));
+    expect(find.text('Mark as seen'), findsOneWidget);
+    await tester.tap(find.text('Mark as seen'));
     await tester.pumpAndSettle();
     expect(AppToast.visibleMessages, isEmpty);
     expect(api.acknowledged, ['a1']);

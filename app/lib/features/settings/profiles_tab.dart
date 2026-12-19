@@ -169,11 +169,11 @@ class _ProfileCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               _Value('Neck', '${n(p.neck)}°'),
-              _Value('Torso lean', '${n(p.torso)}°'),
+              _Value('Body lean', '${n(p.torso)}°'),
               _Value('Shoulder tilt', '${n(p.tilt)}°'),
               _Value('Movement limit', n(p.movement)),
-              _Value('Idle after', '${p.idleAfter} min'),
-              _Value('Inactive after', '${p.inactiveAfter} min'),
+              _Value('Short break after', '${p.idleAfter} min'),
+              _Value('No activity after', '${p.inactiveAfter} min'),
             ],
           ),
           const SizedBox(height: 8),
@@ -262,7 +262,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
     if (!_form.currentState!.validate()) return;
     final idle = int.parse(_idle.text.trim()), inactive = int.parse(_inactive.text.trim());
     if (inactive <= idle) {
-      AppToast.show(context, 'Inactive must come after Idle (more minutes).', kind: ToastKind.error);
+      AppToast.show(context, 'No activity must come after Short break (more minutes).', kind: ToastKind.error);
       return;
     }
     Navigator.pop(context, {
@@ -305,7 +305,7 @@ class _ProfileDialogState extends State<ProfileDialog> {
                 const SizedBox(height: 14),
                 Wrap(spacing: 12, runSpacing: 12, children: [
                   _field(_neck, 'Neck forward (°)', 'Annex B: 30', _range(5, 80)),
-                  _field(_torso, 'Torso lean (°)', 'Annex B: 20', _range(5, 80)),
+                  _field(_torso, 'Body lean (°)', 'Annex B: 20', _range(5, 80)),
                   _field(_tilt, 'Shoulder tilt (°)', 'Annex B: 10', _range(2, 45)),
                 ]),
                 const SizedBox(height: 16),
@@ -313,8 +313,8 @@ class _ProfileDialogState extends State<ProfileDialog> {
                 const SizedBox(height: 14),
                 Wrap(spacing: 12, runSpacing: 12, children: [
                   _field(_movement, 'Movement limit', 'Annex B: 0.03', _range(0.001, 0.5)),
-                  _field(_idle, 'Idle after (min)', 'Still minutes in a row', _range(1, 60, whole: true)),
-                  _field(_inactive, 'Inactive after (min)', 'Still minutes in a row', _range(2, 240, whole: true)),
+                  _field(_idle, 'Short break after (min)', 'Still minutes in a row', _range(1, 60, whole: true)),
+                  _field(_inactive, 'No activity after (min)', 'Still minutes in a row', _range(2, 240, whole: true)),
                 ]),
                 const SizedBox(height: 16),
                 Text('Departments', style: context.text.titleSmall),

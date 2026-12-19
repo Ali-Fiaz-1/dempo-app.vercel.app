@@ -31,7 +31,7 @@ SCREENS: tuple[Screen, ...] = (
     Screen("/games", "Games", "Snake, 2048 and Memory match with a top-10 list.", "everyone", ("play", "snake", "2048", "memory")),
     Screen("/announcements", "Announcements", "Company or branch messages.", "Branch Manager, HR, Super Admin write; everyone reads", ("news", "notice")),
     Screen("/webcam", "My webcam", "Use this computer's camera for posture and activity (no video leaves the computer).", "employees", ("camera", "posture")),
-    Screen("/cameras", "Cameras", "Register IP cameras, draw seat zones, camera health.", "Super Admin", ("rtsp", "zones", "security camera")),
+    Screen("/cameras", "Cameras", "Register IP cameras, draw seat areas, camera health.", "Super Admin", ("rtsp", "zones", "security camera")),
     Screen("/alerts", "Alerts", "Inactivity, posture, score drop, camera offline and other alerts; acknowledge them; push notifications.", "everyone (own); managers (team)", ("warning", "push")),
     Screen("/suggestions", "Suggestions", "Written advice with evidence for managers.", "Branch Manager, HR, Super Admin", ("advice", "forecast")),
     Screen("/scores", "Scores", "Daily efficiency score, rankings, trends.", "everyone (own); managers (team)", ("performance", "efficiency", "rank")),

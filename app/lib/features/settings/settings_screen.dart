@@ -78,7 +78,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
-              tabs: [Tab(text: 'Setup'), Tab(text: 'Company'), Tab(text: 'Branding'), Tab(text: 'Scoring'), Tab(text: 'AI profiles'), Tab(text: 'Alerts'), Tab(text: 'Webhooks'), Tab(text: 'Data & privacy'), Tab(text: 'System status')],
+              tabs: [Tab(text: 'Setup'), Tab(text: 'Company'), Tab(text: 'Branding'), Tab(text: 'Scoring'), Tab(text: 'Camera rules'), Tab(text: 'Alerts'), Tab(text: 'Webhooks'), Tab(text: 'Data & privacy'), Tab(text: 'System status')],
             ),
             const SizedBox(height: 16),
             Expanded(
@@ -372,7 +372,7 @@ class _PrivacyTabState extends State<_PrivacyTab> {
     return ListView(
       children: [
         SectionCard(
-          title: 'Data retention',
+          title: 'How long data is kept',
           subtitle: 'Minute-by-minute details are deleted after this many days. Daily totals stay.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,7 +383,7 @@ class _PrivacyTabState extends State<_PrivacyTab> {
                   SizedBox(width: 90, child: Text('${_days.round()} days', textAlign: TextAlign.end, style: const TextStyle(fontFeatures: tabularFigures))),
                 ],
               ),
-              FilledButton(onPressed: () => widget.onSave({'data_retention_days': _days.round()}, 'Retention saved.'), child: const Text('Save retention')),
+              FilledButton(onPressed: () => widget.onSave({'data_retention_days': _days.round()}, 'Saved.'), child: const Text('Save retention')),
             ],
           ),
         ),

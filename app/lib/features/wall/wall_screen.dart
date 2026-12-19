@@ -43,8 +43,8 @@ final wallDataProvider = FutureProvider.autoDispose<WallData>((ref) async {
 
 const _wallStates = [
   ('working', 'Working', AppColors.accent),
-  ('idle', 'Idle', AppColors.warning),
-  ('inactive', 'Inactive', AppColors.danger),
+  ('idle', 'Short break', AppColors.warning),
+  ('inactive', 'No activity', AppColors.danger),
   ('absent', 'Absent', Color(0xFF8B93A7)),
   ('on_leave', 'On leave', AppColors.info),
 ];

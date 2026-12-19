@@ -7,8 +7,8 @@ const _grey = Color(0xFF8A97AB);
 /// Label and colour of each live state (DASH-04).
 (String, Color) liveState(String state) => switch (state) {
       'working' => ('Working', AppColors.accent),
-      'idle' => ('Idle', AppColors.warning),
-      'inactive' => ('Inactive', AppColors.danger),
+      'idle' => ('Short break', AppColors.warning),
+      'inactive' => ('No activity', AppColors.danger),
       'absent' => ('Absent', AppColors.danger),
       'present' => ('Checked in', AppColors.info),
       'on_leave' => ('On leave', AppColors.purple),

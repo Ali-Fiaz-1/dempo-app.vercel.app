@@ -95,7 +95,7 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete camera?'),
-        content: Text('"${camera.name}" and its ${camera.zoneCount} zones will be deleted. Results already stored are kept.'),
+        content: Text('"${camera.name}" and its ${camera.zoneCount} areas will be deleted. Results already stored are kept.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
           FilledButton(
@@ -132,7 +132,7 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
       children: [
         PageHeader(
           title: 'Cameras',
-          subtitle: 'Office cameras, seat zones, health and live view',
+          subtitle: 'Office cameras, seat areas, health and live view',
           actions: [
             OutlinedButton.icon(onPressed: _load, icon: const Icon(Icons.refresh_rounded, size: 18), label: const Text('Refresh')),
             if (me.can(Perm.camerasManage))
@@ -148,7 +148,7 @@ class _CamerasScreenState extends ConsumerState<CamerasScreen> {
           EmptyState(
             title: 'No cameras yet',
             message: me.can(Perm.camerasManage)
-                ? 'Add an IP camera (rtsp://…) or a simulated camera that plays a demo video.'
+                ? 'Add an office camera, or a test camera that plays a sample video.'
                 : 'The Super Admin adds the cameras.',
             icon: Icons.videocam_off_outlined,
           )
@@ -229,7 +229,7 @@ class _CameraCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 'Last frames: $seen${camera.lastFps == null ? '' : ' · ${camera.lastFps!.toStringAsFixed(1)} fps'}'
-                ' · every ${camera.frameInterval} s · ${camera.zoneCount} zones',
+                ' · every ${camera.frameInterval} s · ${camera.zoneCount} areas',
                 style: TextStyle(color: c.textMuted, fontSize: 12),
               ),
             ],
@@ -243,7 +243,7 @@ class _CameraCard extends StatelessWidget {
               runSpacing: 8,
               children: [
                 if (!camera.isWebcam) ...[
-                  OutlinedButton.icon(onPressed: onZones, icon: const Icon(Icons.crop_free_rounded, size: 18), label: const Text('Zones')),
+                  OutlinedButton.icon(onPressed: onZones, icon: const Icon(Icons.crop_free_rounded, size: 18), label: const Text('Areas')),
                   if (canWatch && camera.isActive)
                     OutlinedButton.icon(onPressed: onWatch, icon: const Icon(Icons.play_circle_outline_rounded, size: 18), label: const Text('Live view')),
                 ],

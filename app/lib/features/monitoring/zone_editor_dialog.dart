@@ -87,7 +87,7 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
         final fresh = await _api.snapshot(widget.cameraId);
         if (fresh != null && (_still == null || fresh.length != _still!.length)) {
           if (mounted) setState(() => _still = fresh);
-          if (mounted) showMessage(context, 'Picture received. Now draw the zones on it.');
+          if (mounted) showMessage(context, 'Picture received. Now draw the areas on it.');
           return;
         }
       }
@@ -135,7 +135,7 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
     await _run(() async {
       await _api.createZone(widget.cameraId, {...details.toJson(), 'polygon': toApi(points)});
       if (mounted) setState(() => _drawing = null);
-    }, 'Zone "${details.name}" added.');
+    }, 'Area "${details.name}" added.');
   }
 
   Future<void> _editDetails(CameraZone zone) async {
@@ -147,14 +147,14 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
       // The server wants a seat emptied before it gets a new person.
       if (oldEmployee != null && newEmployee != oldEmployee) await _api.updateZone(zone.id, {'employee_id': null});
       await _api.updateZone(zone.id, {'name': details.name, 'zone_type': details.type, 'employee_id': newEmployee});
-    }, 'Zone saved.');
+    }, 'Area saved.');
   }
 
   Future<void> _delete(CameraZone zone) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete zone?'),
+        title: const Text('Delete area?'),
         content: Text('"${zone.name}" will be removed from this camera.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
@@ -162,7 +162,7 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
         ],
       ),
     );
-    if (ok == true) await _run(() => _api.deleteZone(zone.id), 'Zone deleted.');
+    if (ok == true) await _run(() => _api.deleteZone(zone.id), 'Area deleted.');
   }
 
   // ---------------------------------------------------------------- canvas gestures
@@ -212,7 +212,7 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text('Zones: ${cam.name}', style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w600))),
+                        Expanded(child: Text('Areas: ${cam.name}', style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w600))),
                         if (widget.canEdit && cam.sourceType == 'rtsp')
                           TextButton.icon(
                             onPressed: _asking ? null : _askForPicture,
@@ -234,8 +234,8 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
                       _drawing != null
                           ? 'Click the corners of the new zone on the picture (${_drawing!.length} so far, at least 3).'
                           : widget.canEdit
-                              ? 'Click a zone to select it. Drag its corners to change the shape. A person counts for a seat when the middle of their body is inside it.'
-                              : 'The zones of this camera. Only the Super Admin can change them.',
+                              ? 'Click a area to select it. Drag its corners to change the shape. A person counts for a seat when the middle of their body is inside it.'
+                              : 'The areas of this camera. Only the Super Admin can change them.',
                       style: TextStyle(color: c.textSecondary),
                     ),
                     const SizedBox(height: 12),
@@ -316,7 +316,7 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
                 _moved = null;
               }),
               icon: const Icon(Icons.add),
-              label: const Text('Draw a new zone'),
+              label: const Text('Draw a new area'),
             )
           else
             Wrap(
@@ -349,7 +349,7 @@ class _ZoneEditorDialogState extends ConsumerState<ZoneEditorDialog> {
         const SizedBox(height: 12),
         Expanded(
           child: cam.zones.isEmpty
-              ? Center(child: Text('No zones yet.', style: TextStyle(color: c.textSecondary)))
+              ? Center(child: Text('No areas yet.', style: TextStyle(color: c.textSecondary)))
               : ListView(
                   children: [
                     for (final z in cam.zones)
@@ -493,7 +493,7 @@ class _ZoneFormState extends ConsumerState<_ZoneForm> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.zone == null ? 'New zone' : 'Edit zone'),
+      title: Text(widget.zone == null ? 'New area' : 'Edit area'),
       content: SizedBox(
         width: 420,
         child: Column(

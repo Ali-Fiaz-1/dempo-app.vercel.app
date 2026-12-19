@@ -34,7 +34,7 @@ class UsersScreen extends ConsumerWidget {
               const TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
-                tabs: [Tab(text: 'Accounts'), Tab(text: 'Roles & permissions')],
+                tabs: [Tab(text: 'Accounts'), Tab(text: 'Roles & what they can do')],
               ),
             const SizedBox(height: 12),
             Expanded(child: isAdmin ? const TabBarView(children: [_AccountsTab(), RolesTab()]) : const _AccountsTab()),

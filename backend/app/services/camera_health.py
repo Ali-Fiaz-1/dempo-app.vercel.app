@@ -66,7 +66,7 @@ def refresh(db: Session, camera: Camera, now: datetime | None = None) -> bool:
     if new == "offline" and previous in ("online", "degraded") and camera.last_seen_at is not None:
         alerts.camera_offline(
             db, camera, _recipients(db, camera), f"Camera offline: {camera.name}",
-            f"No frames since {att.to_local(camera.last_seen_at).strftime('%H:%M')}.",
+            f"No picture from the camera since {att.nice_time(camera.last_seen_at)}.",
         )
     return True
 

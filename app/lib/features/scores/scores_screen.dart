@@ -320,7 +320,7 @@ class _GoalsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) return const EmptyView(message: 'No employees in your scope.');
+    if (rows.isEmpty) return const EmptyView(message: 'No employees for you to see.');
     final onTrack = rows.where((r) => r.onTrack).length;
     return SectionCard(
       title: 'Goal progress · ${DateFormat('MMMM y').format(month)}',
