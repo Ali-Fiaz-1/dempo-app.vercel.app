@@ -50,10 +50,42 @@ class DashboardScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          PageHeader(
-            title: '${_greeting()}, ${me.firstName}',
-            subtitle: '${me.role.name}${me.branch != null ? ' · ${me.role.scope == 'all' ? 'All branches' : me.branch!.name}' : ''}'
-                ' · ${DateFormat('EEEE, d MMMM y').format(DateTime.now())}',
+          Appear(
+            child: Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                gradient: AppColors.brand,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.30), blurRadius: 30, offset: const Offset(0, 12))],
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${_greeting()}, ${me.firstName}', style: context.text.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${me.role.name}${me.branch != null ? ' · ${me.role.scope == 'all' ? 'All branches' : me.branch!.name}' : ''}'
+                          ' · ${DateFormat('EEEE, d MMMM y').format(DateTime.now())}',
+                          style: context.text.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (MediaQuery.sizeOf(context).width >= 560) ...[
+                    const SizedBox(width: 12),
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(16)),
+                      child: const Icon(Icons.waving_hand_rounded, color: Colors.white, size: 26),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           _QuickStart(me: me),
@@ -200,8 +232,10 @@ class _QuickStart extends ConsumerWidget {
       for (final j in me.role.scope == 'self' ? _employee : _manager)
         if (navItemFor(j.$1)?.visibleFor(me) ?? false) j,
     ];
-    return Container(
-      padding: const EdgeInsets.all(16),
+    return Appear(
+      delay: const Duration(milliseconds: 80),
+      child: Container(
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(AppRadius.lg)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,6 +255,7 @@ class _QuickStart extends ConsumerWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }

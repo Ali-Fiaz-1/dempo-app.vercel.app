@@ -115,14 +115,15 @@ class PageHeader extends StatelessWidget {
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3)),
+        Text(title, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.6)),
         if (subtitle != null) ...[
           const SizedBox(height: 4),
           Text(subtitle!, style: context.text.bodyMedium?.copyWith(color: context.colors.textSecondary)),
         ],
       ],
     );
-    return LayoutBuilder(
+    return Appear(
+      child: LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < 640 || actions.isEmpty) {
           return Column(
@@ -144,6 +145,7 @@ class PageHeader extends StatelessWidget {
           ],
         );
       },
+      ),
     );
   }
 }
@@ -170,16 +172,20 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return HoverCard(
+    return Appear(
+      child: HoverCard(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0.10)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                borderRadius: BorderRadius.circular(14),
+              ),
               child: Icon(icon, color: color, size: 22),
             ),
             const SizedBox(width: 14),
@@ -189,10 +195,7 @@ class StatCard extends StatelessWidget {
                 children: [
                   Text(label, style: context.text.bodySmall?.copyWith(color: c.textSecondary)),
                   const SizedBox(height: 4),
-                  Text(
-                    value,
-                    style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w700, fontFeatures: tabularFigures),
-                  ),
+                  _CountUp(value: value, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5, fontFeatures: tabularFigures)),
                   if (caption != null) Text(caption!, style: context.text.bodySmall?.copyWith(color: c.textMuted)),
                 ],
               ),
@@ -200,6 +203,27 @@ class StatCard extends StatelessWidget {
           ],
         ),
       ),
+      ),
+    );
+  }
+}
+
+/// A whole number counts up to its value when the card arrives; any other text is shown as it is.
+class _CountUp extends StatelessWidget {
+  const _CountUp({required this.value, this.style});
+
+  final String value;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = RegExp(r'^\d{1,6}$').hasMatch(value) ? int.parse(value) : null;
+    if (n == null || n == 0) return Text(value, style: style);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: n.toDouble()),
+      duration: const Duration(milliseconds: 700),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, _) => Text(v.round().toString(), style: style),
     );
   }
 }
@@ -223,6 +247,7 @@ class _HoverCardState extends State<HoverCard> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final active = _hover && widget.onTap != null;
+    final lift = _hover ? -2.0 : 0.0;
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -231,13 +256,14 @@ class _HoverCardState extends State<HoverCard> {
         duration: AppMotion.fast,
         curve: AppMotion.curve,
         padding: widget.padding,
+        transform: Matrix4.translationValues(0, lift, 0),
         decoration: BoxDecoration(
           color: c.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: active ? AppColors.primary.withValues(alpha: 0.5) : c.border),
-          boxShadow: active
-              ? [BoxShadow(color: Colors.black.withValues(alpha: context.isDark ? 0.3 : 0.06), blurRadius: 18, offset: const Offset(0, 6))]
-              : null,
+          boxShadow: _hover
+              ? [BoxShadow(color: (active ? AppColors.primary : Colors.black).withValues(alpha: context.isDark ? 0.28 : 0.08), blurRadius: 22, offset: const Offset(0, 8))]
+              : (context.isDark ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10, offset: const Offset(0, 2))]),
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -263,9 +289,10 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Appear(
+      child: Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -275,7 +302,7 @@ class SectionCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                      Text(title, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.2)),
                       if (subtitle != null)
                         Text(subtitle!, style: context.text.bodySmall?.copyWith(color: context.colors.textSecondary)),
                     ],
@@ -288,6 +315,7 @@ class SectionCard extends StatelessWidget {
             child,
           ],
         ),
+      ),
       ),
     );
   }
@@ -439,24 +467,73 @@ class BrandMark extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(size * 0.28),
-            gradient: const LinearGradient(
-              colors: [AppColors.primary, AppColors.accent],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            gradient: AppColors.brand,
+            boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: size * 0.4, offset: Offset(0, size * 0.12))],
           ),
-          child: Icon(Icons.insights_rounded, color: Colors.white, size: size * 0.6),
+          child: CustomPaint(painter: _LogoPainter()),
         ),
         if (showName) ...[
           const SizedBox(width: 10),
-          Text('DEMPO', style: TextStyle(fontSize: size * 0.48, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+          Text('DEMPO', style: TextStyle(fontSize: size * 0.48, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
         ],
       ],
     );
   }
 }
 
-/// Short message for the user. Kept for older screens; shows a toast.
+/// The logo mark: three rising bars and a dot above the tallest (growth, and a person reaching the goal).
+/// The same drawing is used for the app icons and the loading screen.
+class _LogoPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final u = size.width;
+    final paint = Paint()..color = Colors.white;
+    final w = u * 0.15, gap = u * 0.09, base = u * 0.77;
+    final left = (u - (3 * w + 2 * gap)) / 2;
+    const heights = [0.20, 0.33, 0.46];
+    for (var i = 0; i < 3; i++) {
+      final x = left + i * (w + gap);
+      canvas.drawRRect(RRect.fromLTRBR(x, base - u * heights[i], x + w, base, Radius.circular(w / 2)), paint);
+    }
+    final r = w * 0.62;
+    canvas.drawCircle(Offset(left + 2 * (w + gap) + w / 2, base - u * 0.46 - r * 1.9), r, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Lets a card or section arrive softly: it fades in and rises a little, once. [delay] staggers a row of them.
+class Appear extends StatefulWidget {
+  const Appear({super.key, required this.child, this.delay = Duration.zero});
+
+  final Widget child;
+  final Duration delay;
+
+  @override
+  State<Appear> createState() => _AppearState();
+}
+
+class _AppearState extends State<Appear> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: widget.delay + AppMotion.enter)..forward();
+  late final Animation<double> _t = CurvedAnimation(
+    parent: _c,
+    curve: Interval(widget.delay.inMilliseconds / (widget.delay + AppMotion.enter).inMilliseconds, 1, curve: Curves.easeOutCubic),
+  );
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: _t,
+        child: SlideTransition(position: Tween(begin: const Offset(0, 0.06), end: Offset.zero).animate(_t), child: widget.child),
+      );
+}
+
 void showMessage(BuildContext context, String message, {bool error = false}) {
   AppToast.show(context, message, kind: error ? ToastKind.error : ToastKind.success);
 }

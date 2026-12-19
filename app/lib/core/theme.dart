@@ -3,13 +3,17 @@ import 'package:google_fonts/google_fonts.dart';
 
 /// Brand and status colours. They are the same in the light and dark theme.
 class AppColors {
-  static const primary = Color(0xFF4F7CFF);
-  static const primaryDark = Color(0xFF3557D6);
-  static const accent = Color(0xFF22C3A6); // success, on time, present
-  static const warning = Color(0xFFF5A524); // late, pending
-  static const danger = Color(0xFFF04452); // absent, alert, error
-  static const info = Color(0xFF38BDF8);
-  static const purple = Color(0xFF9B6BFF);
+  static const primary = Color(0xFF6D5DF6); // violet: buttons, links, the selected page
+  static const primaryDark = Color(0xFF5746D9);
+  static const brandBlue = Color(0xFF3FA3FF); // second colour of the brand gradient
+  static const accent = Color(0xFF14B88A); // success, on time, present
+  static const warning = Color(0xFFF59F0A); // late, pending
+  static const danger = Color(0xFFEF4565); // absent, alert, error
+  static const info = Color(0xFF22B8E6);
+  static const purple = Color(0xFFD957C8);
+
+  /// The brand gradient: logo, main buttons on the sign-in page, highlights.
+  static const brand = LinearGradient(colors: [primary, brandBlue], begin: Alignment.topLeft, end: Alignment.bottomRight);
 }
 
 /// Spacing scale (8-pixel grid).
@@ -24,10 +28,10 @@ class AppSpace {
 
 /// Corner radius scale.
 class AppRadius {
-  static const sm = 6.0;
-  static const md = 10.0;
-  static const lg = 14.0;
-  static const xl = 18.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 18.0;
+  static const xl = 24.0;
 }
 
 /// Motion: short and soft, no bouncing.
@@ -35,6 +39,7 @@ class AppMotion {
   static const fast = Duration(milliseconds: 150);
   static const normal = Duration(milliseconds: 220);
   static const slow = Duration(milliseconds: 320);
+  static const enter = Duration(milliseconds: 480); // a card or section arriving on the page
   static const curve = Curves.easeOutCubic;
 }
 
@@ -69,31 +74,31 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color skeletonHighlight;
 
   static const dark = AppPalette(
-    background: Color(0xFF0B1120),
-    sidebar: Color(0xFF0E1628),
-    surface: Color(0xFF131C31),
-    surfaceHigh: Color(0xFF1A2540),
-    border: Color(0xFF243150),
-    hover: Color(0xFF1C2742),
-    textPrimary: Color(0xFFE8EDF7),
-    textSecondary: Color(0xFF94A3C0),
-    textMuted: Color(0xFF64748B),
-    skeleton: Color(0xFF1A2540),
-    skeletonHighlight: Color(0xFF24314F),
+    background: Color(0xFF0B0C14),
+    sidebar: Color(0xFF0F111B),
+    surface: Color(0xFF151827),
+    surfaceHigh: Color(0xFF1C2033),
+    border: Color(0xFF282D45),
+    hover: Color(0xFF1E2238),
+    textPrimary: Color(0xFFECEEF8),
+    textSecondary: Color(0xFFA0A6C0),
+    textMuted: Color(0xFF6B7190),
+    skeleton: Color(0xFF1C2033),
+    skeletonHighlight: Color(0xFF282D45),
   );
 
   static const light = AppPalette(
-    background: Color(0xFFF6F7FB),
+    background: Color(0xFFF5F5FB),
     sidebar: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
-    surfaceHigh: Color(0xFFF1F3F8),
-    border: Color(0xFFE3E7EF),
-    hover: Color(0xFFF1F4FA),
-    textPrimary: Color(0xFF0F172A),
-    textSecondary: Color(0xFF475569),
-    textMuted: Color(0xFF8A97AB),
-    skeleton: Color(0xFFE9EDF4),
-    skeletonHighlight: Color(0xFFF6F8FB),
+    surfaceHigh: Color(0xFFF0F0F8),
+    border: Color(0xFFE4E5F0),
+    hover: Color(0xFFF1F1FA),
+    textPrimary: Color(0xFF12131D),
+    textSecondary: Color(0xFF4A4F68),
+    textMuted: Color(0xFF8B90A8),
+    skeleton: Color(0xFFE9EAF3),
+    skeletonHighlight: Color(0xFFF6F6FB),
   );
 
   @override
@@ -173,7 +178,7 @@ ThemeData buildTheme(Brightness brightness) {
   );
   final base = ThemeData(useMaterial3: true, brightness: brightness, colorScheme: scheme, scaffoldBackgroundColor: c.background);
 
-  final text = GoogleFonts.interTextTheme(base.textTheme).apply(bodyColor: c.textPrimary, displayColor: c.textPrimary);
+  final text = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(bodyColor: c.textPrimary, displayColor: c.textPrimary);
 
   OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -219,10 +224,10 @@ ThemeData buildTheme(Brightness brightness) {
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 18),
+        minimumSize: const Size(0, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -298,7 +303,7 @@ ThemeData buildTheme(Brightness brightness) {
     tooltipTheme: TooltipThemeData(
       waitDuration: const Duration(milliseconds: 400),
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF26324F) : const Color(0xFF1E293B),
+        color: dark ? const Color(0xFF2A2F4A) : const Color(0xFF1B1D2C),
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       textStyle: const TextStyle(color: Colors.white, fontSize: 12),

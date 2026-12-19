@@ -137,7 +137,7 @@ class _Sidebar extends ConsumerWidget {
     return AnimatedContainer(
       duration: AppMotion.normal,
       curve: AppMotion.curve,
-      width: collapsed ? 76 : 256,
+      width: collapsed ? 76 : 260,
       decoration: BoxDecoration(color: c.sidebar, border: Border(right: BorderSide(color: c.border))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,7 +148,7 @@ class _Sidebar extends ConsumerWidget {
               padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 20),
               child: Align(
                 alignment: collapsed ? Alignment.center : Alignment.centerLeft,
-                child: BrandMark(size: 32, showName: !collapsed),
+                child: BrandMark(size: 34, showName: !collapsed),
               ),
             ),
           ),
@@ -211,16 +211,19 @@ class _SidebarTileState extends State<_SidebarTile> {
     final c = context.colors;
     final item = widget.item;
     final selected = widget.selected;
-    final color = selected ? AppColors.primary : (_hover ? c.textPrimary : c.textSecondary);
+    final color = selected ? Colors.white : (_hover ? c.textPrimary : c.textSecondary);
     final tile = MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: AnimatedContainer(
         duration: AppMotion.fast,
-        margin: const EdgeInsets.only(bottom: 2),
+        margin: const EdgeInsets.only(bottom: 3),
+        transform: Matrix4.translationValues(_hover && !selected && !widget.collapsed ? 3 : 0, 0, 0),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary.withValues(alpha: context.isDark ? 0.16 : 0.10) : (_hover ? c.hover : Colors.transparent),
+          gradient: selected ? AppColors.brand : null,
+          color: selected ? null : (_hover ? c.hover : Colors.transparent),
           borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: selected ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 5))] : null,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -228,7 +231,7 @@ class _SidebarTileState extends State<_SidebarTile> {
             borderRadius: BorderRadius.circular(AppRadius.md),
             onTap: () => context.go(item.path),
             child: SizedBox(
-              height: 40,
+              height: 42,
               child: Row(
                 mainAxisAlignment: widget.collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
                 children: [
@@ -241,8 +244,8 @@ class _SidebarTileState extends State<_SidebarTile> {
                         item.label,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            color: selected ? c.textPrimary : color,
-                            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                            color: color,
+                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                             fontSize: 14),
                       ),
                     ),
