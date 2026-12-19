@@ -10,7 +10,7 @@ Only the Super Admin has Settings in the menu (under Admin). Others are sent to 
 ### HR Manager
 - Not available to HR Managers.
 ### Super Admin
-- Open Settings. There are nine tabs: Setup, Company, Branding, Scoring, Camera rules, Alerts, Webhooks, Data & privacy, System status.
+- Open Settings. There are nine tabs: Setup, Company, Branding, Scoring, Camera rules, Alerts, Other systems, Data & privacy, System status.
 - Setup: shows the steps Company profile, Branches, Departments, Shifts, Holidays and Employees with a progress bar. Press a step to open its page. At the end press Mark setup as finished.
 - Company: fill Company name (required), Legal name (optional), Contact email, Mobile number, Website, Head office address. Press Save.
 - Branding: press Choose logo (PNG, JPG or WebP, up to 200 KB; Remove clears it). Pick one of 8 brand colours. Press Save branding. The logo shows on the sign-in page.
@@ -18,7 +18,7 @@ Only the Super Admin has Settings in the menu (under Admin). Others are sent to 
 - Scoring, Work out again: press Choose dates (up to 3 months), then Work out again to re-score old days with the rules valid on each day. Rule history lists past rules; the bin icon (Remove) deletes one, except when only one is left.
 - Camera rules: Add profile, with Name, optional Description, Neck forward, Body lean, Shoulder tilt, Movement limit, Short break after (min), No activity after (min), then the Departments and Positions it covers. A card menu offers Edit, Make default and Delete.
 - Alerts: set Inactivity (minutes), Bad posture (minutes in a row), Score drop (points), Repeat limit (minutes), Overwork (minutes after shift), and the switch E-mail critical alerts. Press Save alert settings.
-- Webhooks: press Add, enter Name and Address (https://…), switch New alerts and New Suggestions, press Add. Copy the signing secret now, it is shown once. Use the send icon to send a test call and the bin to delete.
+- Other systems (webhooks): press Add, enter Name and Address (https://…), switch New alerts and New Suggestions, press Add. Copy the signing secret now, it is shown once. Use the send icon to send a test call and the bin to delete.
 - Data & privacy: set How long data is kept with the slider (30 to 1095 days) and press Save retention. Edit the Monitoring notice and press Save notice, or Use the default text.
 - System status: press Refresh to see the Database, the Five-minute job, the Nightly job, services (Email, Push notifications, AI service, Error tracking) and recent errors with their codes.
 ## Tips and common problems

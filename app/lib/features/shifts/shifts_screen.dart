@@ -130,7 +130,7 @@ class _ShiftsTabState extends ConsumerState<_ShiftsTab> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('${s.name}  ·  ${s.start} – ${s.end}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                                  Text('${s.name}  ·  ${t12(s.start)} – ${t12(s.end)}', style: const TextStyle(fontWeight: FontWeight.w600)),
                                   Text(
                                     '${branches[s.branchId] ?? 'Branch'} · ${s.graceMinutes} min grace · ${s.breakAllowance} min breaks · ${s.employeeCount} employees',
                                     style: TextStyle(color: c.textSecondary, fontSize: 13),

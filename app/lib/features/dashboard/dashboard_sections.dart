@@ -144,7 +144,7 @@ class MyDaySection extends ConsumerWidget {
                     value: dayLabel(d.status),
                     icon: Icons.event_available_outlined,
                     color: dayColor(d.status),
-                    caption: d.checkIn == null ? 'Not checked in' : 'In at ${d.checkIn}',
+                    caption: d.checkIn == null ? 'Not checked in' : 'In at ${t12(d.checkIn)}',
                     onTap: () => context.go('/attendance'),
                   ),
                 ),

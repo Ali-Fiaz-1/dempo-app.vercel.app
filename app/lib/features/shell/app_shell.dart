@@ -372,7 +372,7 @@ class _TopBar extends ConsumerWidget {
             child: Text.rich(
               TextSpan(
                 children: [
-                  if (!phone && sectionOf(current) != null) ...[
+                  if (!phone && MediaQuery.sizeOf(context).width >= 1250 && sectionOf(current) != null) ...[
                     TextSpan(text: sectionOf(current), style: TextStyle(color: c.textMuted)),
                     TextSpan(text: '  ›  ', style: TextStyle(color: c.textMuted)),
                   ],

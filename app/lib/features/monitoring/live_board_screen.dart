@@ -273,8 +273,8 @@ class _Rows extends StatelessWidget {
                       flex: 2,
                       child: Text(
                         [
-                          if (r.checkIn != null) 'In ${r.checkIn}',
-                          if (r.checkOut != null) 'Out ${r.checkOut}',
+                          if (r.checkIn != null) 'In ${t12(r.checkIn)}',
+                          if (r.checkOut != null) 'Out ${t12(r.checkOut)}',
                           if (r.breakMinutes > 0) 'Breaks ${r.breakMinutes} min',
                           if (r.source == 'camera') 'by camera',
                         ].join(' · '),

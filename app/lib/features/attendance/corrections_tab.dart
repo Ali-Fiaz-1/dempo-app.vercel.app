@@ -188,7 +188,7 @@ class _CorrectionsTabState extends ConsumerState<CorrectionsTab> {
                           itemBuilder: (_, i) {
                             final r = items[i];
                             final mine = r.employeeCode == me.employeeCode;
-                            final times = [if (r.checkIn != null) 'in ${r.checkIn}', if (r.checkOut != null) 'out ${r.checkOut}'].join(' · ');
+                            final times = [if (r.checkIn != null) 'in ${t12(r.checkIn)}', if (r.checkOut != null) 'out ${t12(r.checkOut)}'].join(' · ');
                             return HoverCard(
                               child: Padding(
                                 padding: const EdgeInsets.all(16),

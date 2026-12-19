@@ -152,7 +152,7 @@ class _MyDayTabState extends ConsumerState<_MyDayTab> {
     } else if (r?.checkIn == null) {
       headline = 'You have not checked in yet';
     } else if (r?.checkOut == null) {
-      headline = 'Checked in at ${r!.checkIn}';
+      headline = 'Checked in at ${t12(r!.checkIn)}';
     } else {
       headline = 'Day complete';
     }
@@ -160,7 +160,7 @@ class _MyDayTabState extends ConsumerState<_MyDayTab> {
       children: [
         SectionCard(
           title: DateFormat('EEEE, d MMMM').format(DateTime.now()),
-          subtitle: t.shift == null ? 'No shift assigned' : '${t.shift!.name} shift  ${t.shift!.start} – ${t.shift!.end}  ·  ${t.shift!.graceMinutes} min grace',
+          subtitle: t.shift == null ? 'No shift assigned' : '${t.shift!.name} shift  ${t12(t.shift!.start)} – ${t12(t.shift!.end)}  ·  ${t.shift!.graceMinutes} min grace',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -271,7 +271,7 @@ class _CalendarGrid extends StatelessWidget {
             DateFormat('d MMM').format(d.date),
             dayLabel(d.status),
             if (d.note != null) d.note!,
-            if (d.checkIn != null) '${d.checkIn} – ${d.checkOut ?? '…'}',
+            if (d.checkIn != null) '${t12(d.checkIn)} – ${t12(d.checkOut)}',
           ].join('\n'),
           child: Container(
             decoration: BoxDecoration(
@@ -421,7 +421,7 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
                                     if (r.checkIn != null)
                                       Padding(
                                         padding: const EdgeInsets.only(right: 12),
-                                        child: Text('${r.checkIn} – ${r.checkOut ?? '…'}', style: TextStyle(color: c.textSecondary, fontFeatures: tabularFigures)),
+                                        child: Text('${t12(r.checkIn)} – ${t12(r.checkOut)}', style: TextStyle(color: c.textSecondary, fontFeatures: tabularFigures)),
                                       ),
                                     if (r.lateMinutes > 0)
                                       Padding(padding: const EdgeInsets.only(right: 8), child: AppBadge('${r.lateMinutes}m late', color: AppColors.warning, dot: false)),
@@ -556,7 +556,7 @@ class _RecordsTabState extends ConsumerState<_RecordsTab> {
                                               children: [
                                                 Text(r.employeeName, style: const TextStyle(fontWeight: FontWeight.w600)),
                                                 Text(
-                                                  r.checkIn == null ? 'No check-in' : '${r.checkIn} – ${r.checkOut ?? '…'}${r.checkInSource == 'camera' ? '  · camera' : ''}${r.corrected ? '  · corrected' : ''}',
+                                                  r.checkIn == null ? 'No check-in' : '${t12(r.checkIn)} – ${t12(r.checkOut)}${r.checkInSource == 'camera' ? '  · camera' : ''}${r.corrected ? '  · corrected' : ''}',
                                                   style: TextStyle(color: c.textMuted, fontSize: 12),
                                                 ),
                                               ],

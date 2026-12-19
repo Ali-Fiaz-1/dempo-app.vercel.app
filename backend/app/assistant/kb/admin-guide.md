@@ -38,7 +38,7 @@ Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
 | **Scoring** | Weights of the daily score (attendance, posture, activity, tasks; must total 100), the bands, the low-performer line and the goal, valid **from a date you choose**. Older scores change only when you press *Work out again* (up to 3 months). |
 | **Camera rules** | **Threshold profiles**: the limits the cameras use to judge posture and activity, per position or department. One position can be in only one profile. |
 | **Alerts** | When alerts fire: inactivity (standard 15 minutes), bad posture (10 minutes), score drop (15 points below the 7-day average), overwork (60 minutes after the shift), the repeat limit (30 minutes), and whether **critical alerts are also emailed**. Single alert types cannot be switched off. |
-| **Webhooks** | Send alerts to another system (chat, ticketing). Add an https address and choose events; each call is signed (see 7). |
+| **Other systems** (webhooks) | Send alerts to another system (chat, ticketing). Add an https address and choose events; each call is signed (see 7). |
 | **Data & privacy** | **Retention** in days (default 365): posture events, activity history entries and read notifications older than this are deleted by the nightly job; daily totals stay. Also the **monitoring notice** text, which each person accepts once, at the first sign-in. Changing the text does **not** ask people who already accepted it. Have a lawyer read it before launch. |
 
 ## 4. Cameras and the AI service
@@ -83,7 +83,7 @@ Every user has the headset icon (top bar): text and voice help, answers from `US
 Reports (Performance, Employee, Attendance, Tasks, Posture, Posture log, Branch comparison) export to PDF, Excel and CSV. Managers get their branch; HR and the Super Admin get all.
 Employee exports show one person only. Exports for 500 employees have not been timed yet; narrow the dates if one feels slow.
 
-## 7. Webhooks
+## 7. Other systems (webhooks)
 
 Each call is a JSON POST: `{"event", "sent_at", "data"}` with headers `X-DEMPO-Event` and `X-DEMPO-Signature: sha256=<hex>`. The signature is HMAC-SHA-256 of the raw body with the webhook secret
 shown once when you create it. Verify it before trusting a call. Only https addresses on public servers are accepted. The last status of each call is shown next to the webhook; a failed call is not retried, so make your receiver reliable.

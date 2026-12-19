@@ -110,7 +110,7 @@ class _WebhooksTabState extends ConsumerState<WebhooksTab> {
     final c = context.colors;
     return ListView(padding: const EdgeInsets.only(top: 16), children: [
       SectionCard(
-        title: 'Webhooks',
+        title: 'Send alerts to other systems',
         subtitle: 'DEMPO sends a message to these web addresses when an alert or a suggestion is created. If one address fails, alerts still work.',
         trailing: FilledButton.icon(icon: const Icon(Icons.add_rounded, size: 16), label: const Text('Add'), onPressed: _add),
         child: FutureBuilder<List<Webhook>>(

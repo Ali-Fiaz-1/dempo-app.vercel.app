@@ -460,3 +460,12 @@ class BrandMark extends StatelessWidget {
 void showMessage(BuildContext context, String message, {bool error = false}) {
   AppToast.show(context, message, kind: error ? ToastKind.error : ToastKind.success);
 }
+
+/// A stored 24-hour time ("18:05") as people read it in the office: 6:05 PM. Null shows as "…".
+String t12(String? hhmm) {
+  if (hhmm == null) return '…';
+  final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(hhmm);
+  if (m == null) return hhmm;
+  final h = int.parse(m.group(1)!);
+  return '${h % 12 == 0 ? 12 : h % 12}:${m.group(2)} ${h < 12 ? 'AM' : 'PM'}';
+}

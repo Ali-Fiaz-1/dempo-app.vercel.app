@@ -78,7 +78,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
-              tabs: [Tab(text: 'Setup'), Tab(text: 'Company'), Tab(text: 'Branding'), Tab(text: 'Scoring'), Tab(text: 'Camera rules'), Tab(text: 'Alerts'), Tab(text: 'Webhooks'), Tab(text: 'Data & privacy'), Tab(text: 'System status')],
+              tabs: [Tab(text: 'Setup'), Tab(text: 'Company'), Tab(text: 'Branding'), Tab(text: 'Scoring'), Tab(text: 'Camera rules'), Tab(text: 'Alerts'), Tab(text: 'Other systems'), Tab(text: 'Data & privacy'), Tab(text: 'System status')],
             ),
             const SizedBox(height: 16),
             Expanded(

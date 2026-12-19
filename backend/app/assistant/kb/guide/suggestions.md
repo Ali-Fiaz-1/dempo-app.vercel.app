@@ -17,7 +17,7 @@ Branch Managers, HR Managers and Super Admins. Branch Managers see their own bra
 - Same as the Branch Manager, for all branches.
 ### Super Admin
 - Same as the HR Manager.
-- Webhooks, which send a call to another system when a suggestion or alert is created, are set up in Settings by the Super Admin.
+- Other systems (webhooks), which send a call to another system when a suggestion or alert is created, are set up in Settings by the Super Admin.
 ## Tips and common problems
 - The page is empty: the message is "No suggestions here. Press "Check now" to apply the rules." Click Check now, and make sure the filter is not on a status with no cards.
 - Where did a suggestion go after I accepted it? It moved to the Accepted list. Click Accepted or All to see it. Dismissed and Done suggestions can be found the same way.

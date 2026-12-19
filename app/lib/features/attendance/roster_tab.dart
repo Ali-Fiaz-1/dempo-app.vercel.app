@@ -254,7 +254,7 @@ class _RosterTabState extends ConsumerState<RosterTab> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(d.works ? (d.shiftName ?? 'Work') : 'Off', style: TextStyle(fontWeight: FontWeight.w600, color: d.works ? null : c.textMuted)),
-                            if (d.works && d.start != null) Text('${d.start}–${d.end}', style: TextStyle(color: c.textSecondary, fontSize: 12)),
+                            if (d.works && d.start != null) Text('${t12(d.start)}–${t12(d.end)}', style: TextStyle(color: c.textSecondary, fontSize: 12)),
                           ],
                         ),
                       ),
