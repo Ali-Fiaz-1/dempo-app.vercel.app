@@ -1,6 +1,6 @@
 # Live board (/live)
 ## What it is for
-Shows every employee of your scope right now: working, idle, away, absent and so on. A manager can also ask an employee to share their screen or webcam live.
+Shows every employee you are allowed to see, right now: working, idle, away, absent and so on. A manager can also ask an employee to share their screen or webcam live.
 ## Who sees it
 Branch Managers and Super Admins have Live board in the menu (under Overview). Employees and HR Managers do not have it. If they open the address they are sent to the Dashboard.
 ### Employee

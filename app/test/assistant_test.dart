@@ -131,12 +131,15 @@ void voiceTests() {
       expect(isInterruption('press request leave choose the type', spoken), isFalse);
     });
 
-    test('a different sentence stops it; a cough or one tiny word does not', () {
-      const spoken = 'Open Leave. Press Request leave, choose the type and the dates, then press Send request.';
-      expect(isInterruption('stop show me Karachi instead', spoken), isTrue);
+    test('only a stop word interrupts; its own misheard voice never does', () {
+      const spoken = 'Sure, here is what I found. About Live board: shows every employee of your scope right now.';
+      expect(isInterruption('So here\'s what I found', spoken), isFalse); // the loop from the screen recording
+      expect(isEcho('So here\'s what I found', spoken), isTrue);
+      expect(isInterruption('show me Karachi instead', spoken), isFalse);
       expect(isInterruption('stop', spoken), isTrue);
-      expect(isInterruption('uh', spoken), isFalse);
+      expect(isInterruption('ruko ruko', spoken), isTrue);
       expect(isInterruption('', spoken), isFalse);
+      expect(isInterruption('stop', 'Press Stop to end the timer.'), isFalse); // the answer itself says stop
     });
 
     test('one clear voice is chosen, natural ones first, at a normal pitch', () {

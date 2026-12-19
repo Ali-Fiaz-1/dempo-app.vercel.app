@@ -77,6 +77,10 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
   bool _interrupted = false;
   String _spoken = '';
   bool _showVoice = false;
+  DateTime _spokeEndAt = DateTime(2000);
+  int _echoSkips = 0;
+
+  bool get _open => ref.read(assistantOpenProvider);
 
   String get _lang => _languages[_language]!;
 
@@ -159,31 +163,47 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
     setState(() => _speaking = true);
     if (_handsFree && voice.canListen()) voice.listenWhileSpeaking(_lang, _onCutIn);
     voice.speak(spoken, _lang, _chosenVoice(), voicePitch, voiceRate, () {
-      if (_interrupted) return; // the person is already talking: that sentence is being taken as the next question
       voice.stopListeningWhileSpeaking();
-      if (!mounted) return;
+      _spokeEndAt = DateTime.now();
+      if (_interrupted || !mounted) return;
       setState(() => _speaking = false);
-      if (_handsFree && !_busy) _mic();
+      // A short pause first, so the microphone does not catch the end of its own sentence.
+      if (_handsFree && !_busy) _timers.add(Timer(const Duration(milliseconds: 800), _listenAgain));
     });
   }
 
-  /// The microphone heard something while the assistant was talking. Its own voice coming back is ignored; a real sentence stops it at once.
+  void _listenAgain() {
+    if (mounted && _handsFree && _open && !_busy && !_speaking && !_listening) _mic();
+  }
+
+  /// While it talks, only a stop word ("stop", "wait", "ruko", "bas") interrupts it. Anything else heard then is most likely its own voice.
   void _onCutIn(String heard, bool isFinal) {
-    if (!mounted) return;
-    if (!_interrupted) {
-      if (!isInterruption(heard, _spoken)) return;
-      _interrupted = true;
-      voice.stopSpeaking();
-      setState(() => _speaking = false);
-    }
-    setState(() => _input.text = heard);
-    if (isFinal) {
-      voice.stopListeningWhileSpeaking();
-      _send(heard);
+    if (!mounted || _interrupted || !isInterruption(heard, _spoken)) return;
+    _interrupted = true;
+    voice.stopSpeaking();
+    voice.stopListeningWhileSpeaking();
+    _spokeEndAt = DateTime.now();
+    setState(() => _speaking = false);
+    _timers.add(Timer(const Duration(milliseconds: 500), _listenAgain));
+  }
+
+  /// Closing the panel ends all voice work: nothing speaks or listens in the background.
+  void _silence() {
+    voice.stopSpeaking();
+    voice.stopListening();
+    voice.stopListeningWhileSpeaking();
+    _interrupted = true;
+    if (mounted) {
+      setState(() {
+        _speaking = false;
+        _listening = false;
+        _handsFree = false;
+      });
     }
   }
 
   void _mic() {
+    if (!_open && _handsFree) return;
     if (_listening) {
       voice.stopListening();
       return;
@@ -197,8 +217,17 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
       _lang,
       (text, isFinal) {
         if (!mounted) return;
+        if (isFinal && _handsFree && DateTime.now().difference(_spokeEndAt).inSeconds < 10 && isEcho(text, _spoken) && _echoSkips < 2) {
+          _echoSkips++; // its own voice came back: drop it and listen again
+          setState(() => _input.clear());
+          _timers.add(Timer(const Duration(milliseconds: 600), _listenAgain));
+          return;
+        }
         setState(() => _input.text = text);
-        if (isFinal) _send(text);
+        if (isFinal) {
+          _echoSkips = 0;
+          _send(text);
+        }
       },
       (error) {
         if (!mounted) return;
@@ -206,7 +235,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
         final problem = switch (error) {
           '' || 'aborted' => null,
           'not-allowed' || 'service-not-allowed' => 'The microphone is blocked. Allow it in the browser address bar, then try again.',
-          'no-speech' => 'I did not hear anything. Press the microphone and speak.',
+          'no-speech' => _handsFree ? null : 'I did not hear anything. Press the microphone and speak.',
           'unsupported' => 'Voice typing is not available in this browser. Use Chrome or Edge, or type your question.',
           _ => 'The microphone did not work ($error). You can type your question.',
         };
@@ -253,6 +282,9 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(assistantOpenProvider, (_, open) {
+      if (!open) _silence(); // closed by the X, the headset button or a page change on a phone
+    });
     final c = context.colors;
     final size = MediaQuery.sizeOf(context);
     final phone = size.width < 700;
@@ -298,11 +330,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                       ),
                       IconButton(
                         tooltip: 'Close (your chat is kept)',
-                        onPressed: () {
-                          voice.stopSpeaking();
-                          voice.stopListening();
-                          ref.read(assistantOpenProvider.notifier).close();
-                        },
+                        onPressed: () => ref.read(assistantOpenProvider.notifier).close(),
                         icon: const Icon(Icons.close_rounded, color: Colors.white),
                       ),
                     ],
@@ -355,9 +383,23 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
                     ],
                   ),
                 ),
-                if (_listening)
+                if (_handsFree)
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                    padding: const EdgeInsets.only(left: 12),
+                    decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.md)),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.record_voice_over_rounded, size: 16, color: AppColors.primary),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(_speaking ? 'Speaking. Say "stop" to interrupt.' : (_listening ? 'Listening. Speak now.' : 'Hands-free is on.'), style: TextStyle(fontSize: 13, color: c.textPrimary))),
+                        TextButton(onPressed: _silence, child: const Text('Turn off')),
+                      ],
+                    ),
+                  ),
+                if (_listening && !_handsFree)
                   const Padding(padding: EdgeInsets.only(bottom: 4), child: Text('Listening... speak now', style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600))),
-                if (_speaking)
+                if (_speaking && !_handsFree)
                   TextButton.icon(
                     onPressed: () {
                       voice.stopSpeaking();
@@ -432,7 +474,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
               contentPadding: EdgeInsets.zero,
               dense: true,
               title: const Text('Hands-free conversation'),
-              subtitle: const Text('It listens while it talks, stops when you speak, and listens again after each answer. Headphones work best.'),
+              subtitle: const Text('It reads each answer and then listens for your next question. Say "stop" or "ruko" to interrupt it. It turns off when you close the helper.'),
               value: _handsFree,
               onChanged: (v) => setState(() {
                 _handsFree = v;
@@ -457,9 +499,40 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
           border: m.mine ? null : Border.all(color: c.border),
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
-        child: Text(m.text, style: TextStyle(color: m.mine ? Colors.white : c.textPrimary, height: 1.35)),
+        child: m.mine ? Text(m.text, style: const TextStyle(color: Colors.white, height: 1.35)) : _formatted(context, m.text),
       ),
     );
+  }
+
+  /// An answer laid out for easy reading: bold headings, real bullet points, and small grey notes.
+  Widget _formatted(BuildContext context, String text) {
+    final c = context.colors;
+    final base = TextStyle(color: c.textPrimary, height: 1.4);
+    final rows = <Widget>[];
+    for (final raw in text.split('\n')) {
+      final line = raw.trim();
+      if (line.isEmpty) {
+        if (rows.isNotEmpty) rows.add(const SizedBox(height: 8));
+      } else if (line.startsWith('• ')) {
+        rows.add(Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(padding: EdgeInsets.only(top: 7, right: 8), child: Icon(Icons.circle, size: 6, color: AppColors.primary)),
+              Expanded(child: Text(line.substring(2), style: base)),
+            ],
+          ),
+        ));
+      } else if (line.endsWith(':') && line.length < 70) {
+        rows.add(Text(line.substring(0, line.length - 1), style: base.copyWith(fontWeight: FontWeight.w700)));
+      } else if (line.startsWith('That is the short version')) {
+        rows.add(Text(line, style: TextStyle(color: c.textMuted, fontSize: 12.5)));
+      } else {
+        rows.add(Text(line, style: base));
+      }
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: rows);
   }
 
   Widget _actionCard(BuildContext context, _Msg m, AssistantAction a) {

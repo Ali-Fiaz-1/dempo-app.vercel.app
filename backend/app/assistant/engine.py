@@ -229,9 +229,7 @@ def guide_answer(body: ChatIn, admin: bool, role: str | None = None) -> ChatOut:
         shown = "\n\n".join(_block(_title(c), body_of(c)) if c.source == "guide" else f"{c.title.split(' > ')[0]}: {_clean(c.text)}" for c in text_chunks)
         if body.level != "detailed" and any(len(c.text.splitlines()) > 3 for c in text_chunks):
             shown += "\n\nThat is the short version. Switch to Detailed for every step."
-        answer = note + ("Sure, here is what I found.\n\n" if not note else "") + shown
-        if actions and actions[0].type == "navigate":
-            answer += f"\n\nI can take you there: just press \"{actions[0].label}\" below."
+        answer = note + shown
     elif pages:
         s = pages[0]
         answer = f"{s.label}: {s.what} Who sees it: {s.who}."

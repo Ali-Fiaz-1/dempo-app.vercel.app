@@ -37,18 +37,22 @@ String spokenVersion(String text, {int maxChars = 360}) {
 List<String> _words(String text) => text.toLowerCase().split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)).where((w) => w.isNotEmpty).toList();
 
 /// True when what the microphone heard is the assistant's own voice coming back through the speakers.
-/// [heard] is what the microphone guessed; [spoken] is the answer being read. Most of the heard words being in the answer means echo.
+/// [heard] is what the microphone guessed; [spoken] is the answer being read. Speech recognition mishears a little
+/// ("here is" becomes "here's"), so half of the heard words being in the answer already means echo.
 bool isEcho(String heard, String spoken) {
   final h = _words(heard);
   if (h.isEmpty) return true;
   final s = _words(spoken).toSet();
   final hits = h.where(s.contains).length;
-  return hits / h.length >= 0.7;
+  return hits / h.length >= 0.5;
 }
 
-/// An interruption needs a real word or two, not a cough: at least 2 words, or one word of 4+ letters.
+/// Words that stop the assistant while it is talking (English, Urdu and Roman Urdu).
+const stopWords = {'stop', 'wait', 'pause', 'enough', 'quiet', 'ruko', 'ruk', 'bas', 'chup', 'theher', 'thehro'};
+
+/// While the assistant talks, only a clear stop word interrupts it. Anything else the microphone hears then is most likely
+/// its own voice, and treating that as a question makes it answer itself in a loop.
 bool isInterruption(String heard, String spoken) {
-  final h = _words(heard);
-  if (h.isEmpty || isEcho(heard, spoken)) return false;
-  return h.length >= 2 || h.first.length >= 4;
+  final s = _words(spoken).toSet();
+  return _words(heard).any((w) => stopWords.contains(w) && !s.contains(w));
 }
