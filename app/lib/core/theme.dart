@@ -180,7 +180,7 @@ ThemeData buildTheme(Brightness brightness) {
 
   final text = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(bodyColor: c.textPrimary, displayColor: c.textPrimary);
 
-  OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
+  OutlineInputBorder border(Color color, [double width = 1]) => _SoftInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
         borderSide: BorderSide(color: color, width: width),
       );
@@ -209,9 +209,11 @@ ThemeData buildTheme(Brightness brightness) {
       filled: true,
       fillColor: c.surfaceHigh,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      constraints: const BoxConstraints(minHeight: 54), // search boxes and dropdowns in one row get the same height
       hintStyle: TextStyle(color: c.textMuted),
       labelStyle: TextStyle(color: c.textSecondary),
+      floatingLabelStyle: TextStyle(color: c.textSecondary, fontWeight: FontWeight.w600),
       prefixIconColor: c.textSecondary,
       suffixIconColor: c.textSecondary,
       border: border(c.border),
@@ -315,4 +317,18 @@ ThemeData buildTheme(Brightness brightness) {
       thickness: const WidgetStatePropertyAll(6),
     ),
   );
+}
+
+
+/// A rounded box border whose small label sits inside the box, not on the border line.
+/// (On the line the label was cut off wherever the field touched the top of its area.)
+class _SoftInputBorder extends OutlineInputBorder {
+  const _SoftInputBorder({super.borderSide, super.borderRadius});
+
+  @override
+  bool get isOutline => false;
+
+  @override
+  _SoftInputBorder copyWith({BorderSide? borderSide, BorderRadius? borderRadius, double? gapPadding}) =>
+      _SoftInputBorder(borderSide: borderSide ?? this.borderSide, borderRadius: borderRadius ?? this.borderRadius);
 }
