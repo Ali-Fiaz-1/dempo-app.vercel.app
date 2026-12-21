@@ -76,7 +76,7 @@ Settings (`ai/.env` or environment): `BACKEND_URL`, `SERVICE_TOKEN` (= `AI_SERVI
   toward the camera = in, away = out (`toward_camera_is_entry` flips this). Counts go out each minute (`/ai/zone-counts`).
 - **Heartbeats** every 30 s with frames analysed; an error such as a missing video is reported in the heartbeat, so the camera
   shows Offline in the web app.
-- Browser webcam mode needs no AI service: see `docs/PHASE-3.md`.
+- Browser webcam mode needs no AI service.
 
 ## Accuracy measurement (Section 7.2)
 

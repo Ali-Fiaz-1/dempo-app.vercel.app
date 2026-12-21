@@ -2,9 +2,10 @@
  * DEMPO service worker (PWA-03).
  * - Caches the app shell so the installed app opens quickly and still opens offline.
  * - Network first: users always get the newest build when online; the cache is only a fallback.
+ * - Files that never change between builds (face models, icons) are served from the cache first, so they load at once.
  * - API calls (another origin) are never cached; live data needs a connection.
  */
-const CACHE = 'dempo-shell-v4';
+const CACHE = 'dempo-shell-v5';
 const SHELL = [
   './',
   'index.html',
@@ -36,6 +37,20 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+
+  const path = new URL(request.url).pathname;
+  if (/\/(face\/model\/|icons\/)/.test(path)) {
+    event.respondWith(
+      caches.match(request).then((hit) => hit || fetch(request).then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      }))
+    );
+    return;
+  }
 
   event.respondWith(
     // "no-cache" asks the server whether the file changed, so a new build is picked up at once (PWA-05).

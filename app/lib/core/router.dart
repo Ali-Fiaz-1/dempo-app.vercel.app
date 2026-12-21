@@ -9,35 +9,36 @@ import '../features/auth/auth_controller.dart';
 import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/attendance/attendance_screen.dart';
-import '../features/branches/branches_screen.dart';
+import '../features/branches/branches_screen.dart' deferred as branches;
 import '../features/leave/leave_screen.dart';
-import '../features/settings/settings_screen.dart';
-import '../features/shifts/shifts_screen.dart';
-import '../features/users/users_screen.dart';
+import '../features/settings/settings_screen.dart' deferred as settings;
+import '../features/shifts/shifts_screen.dart' deferred as shifts;
+import '../features/users/users_screen.dart' deferred as users;
 import '../features/dashboard/dashboard_screen.dart';
-import '../features/employees/employees_screen.dart';
+import '../features/employees/employees_screen.dart' deferred as employees;
 import '../features/profile/profile_screen.dart';
 import '../features/announcements/announcements_screen.dart';
-import '../features/face/face_enrolment_screen.dart';
-import '../features/face/kiosk_screen.dart';
-import '../features/monitoring/cameras_screen.dart';
-import '../features/monitoring/live_board_screen.dart';
-import '../features/monitoring/webcam_screen.dart';
-import '../features/audit/audit_screen.dart';
+import '../features/face/face_enrolment_screen.dart' deferred as faces;
+import '../features/face/kiosk_screen.dart' deferred as kiosk;
+import '../features/monitoring/cameras_screen.dart' deferred as cameras;
+import '../features/monitoring/live_board_screen.dart' deferred as live;
+import '../features/monitoring/webcam_screen.dart' deferred as webcam;
+import '../features/audit/audit_screen.dart' deferred as audit;
 import '../features/notifications/notifications_screen.dart';
 import '../features/tasks/tasks_screen.dart';
-import '../features/wallet/wallet_screen.dart';
-import '../features/chat/chat_screen.dart';
-import '../features/games/games_screen.dart';
+import '../features/wallet/wallet_screen.dart' deferred as wallet;
+import '../features/chat/chat_screen.dart' deferred as chat;
+import '../features/games/games_screen.dart' deferred as games;
 import '../features/shell/app_shell.dart';
 import '../features/alerts/alerts_screen.dart';
-import '../features/scores/scores_screen.dart';
-import '../features/wall/wall_screen.dart';
-import '../features/reports/reports_screen.dart';
-import '../features/suggestions/suggestions_screen.dart';
+import '../features/scores/scores_screen.dart' deferred as scores;
+import '../features/wall/wall_screen.dart' deferred as wall;
+import '../features/reports/reports_screen.dart' deferred as reports;
+import '../features/suggestions/suggestions_screen.dart' deferred as suggestions;
 import '../features/shell/coming_soon_screen.dart';
 import '../features/shell/navigation.dart';
 import '../features/shell/splash_screen.dart';
+import 'lazy.dart';
 import 'permissions.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -84,36 +85,36 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state) => page(SetPasswordScreen(token: state.uri.queryParameters['token'], isNewAccount: false)),
       ),
       GoRoute(path: '/monitoring-notice', pageBuilder: (_, _) => page(const MonitoringNoticeScreen())),
-      GoRoute(path: '/wall', pageBuilder: (_, _) => page(const WallScreen())),
+      GoRoute(path: '/wall', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('wall'), load: wall.loadLibrary, build: () => wall.WallScreen()))),
       ShellRoute(
         builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
         routes: [
           GoRoute(path: '/dashboard', pageBuilder: (_, _) => page(const DashboardScreen())),
-          GoRoute(path: '/branches', pageBuilder: (_, _) => page(const BranchesScreen())),
+          GoRoute(path: '/branches', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('branches'), load: branches.loadLibrary, build: () => branches.BranchesScreen()))),
           GoRoute(path: '/attendance', pageBuilder: (_, _) => page(const AttendanceScreen())),
           GoRoute(path: '/tasks', pageBuilder: (_, _) => page(const TasksScreen())),
-          GoRoute(path: '/wallet', pageBuilder: (_, _) => page(const WalletScreen())),
-          GoRoute(path: '/chat', pageBuilder: (_, _) => page(const ChatScreen())),
-          GoRoute(path: '/games', pageBuilder: (_, _) => page(const GamesScreen())),
+          GoRoute(path: '/wallet', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('wallet'), load: wallet.loadLibrary, build: () => wallet.WalletScreen()))),
+          GoRoute(path: '/chat', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('chat'), load: chat.loadLibrary, build: () => chat.ChatScreen()))),
+          GoRoute(path: '/games', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('games'), load: games.loadLibrary, build: () => games.GamesScreen()))),
           GoRoute(path: '/announcements', pageBuilder: (_, _) => page(const AnnouncementsScreen())),
           GoRoute(path: '/notifications', pageBuilder: (_, _) => page(const NotificationsScreen())),
-          GoRoute(path: '/audit', pageBuilder: (_, _) => page(const AuditScreen())),
-          GoRoute(path: '/faces', pageBuilder: (_, _) => page(const FaceEnrolmentScreen())),
-          GoRoute(path: '/kiosk', pageBuilder: (_, _) => page(const KioskScreen())),
-          GoRoute(path: '/webcam', pageBuilder: (_, _) => page(const WebcamScreen())),
-          GoRoute(path: '/live', pageBuilder: (_, _) => page(const LiveBoardScreen())),
-          GoRoute(path: '/cameras', pageBuilder: (_, _) => page(const CamerasScreen())),
+          GoRoute(path: '/audit', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('audit'), load: audit.loadLibrary, build: () => audit.AuditScreen()))),
+          GoRoute(path: '/faces', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('faces'), load: faces.loadLibrary, build: () => faces.FaceEnrolmentScreen()))),
+          GoRoute(path: '/kiosk', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('kiosk'), load: kiosk.loadLibrary, build: () => kiosk.KioskScreen()))),
+          GoRoute(path: '/webcam', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('webcam'), load: webcam.loadLibrary, build: () => webcam.WebcamScreen()))),
+          GoRoute(path: '/live', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('live'), load: live.loadLibrary, build: () => live.LiveBoardScreen()))),
+          GoRoute(path: '/cameras', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('cameras'), load: cameras.loadLibrary, build: () => cameras.CamerasScreen()))),
           GoRoute(path: '/leave', pageBuilder: (_, _) => page(const LeaveScreen())),
-          GoRoute(path: '/shifts', pageBuilder: (_, _) => page(const ShiftsScreen())),
-          GoRoute(path: '/users', pageBuilder: (_, _) => page(const UsersScreen())),
-          GoRoute(path: '/settings', pageBuilder: (_, _) => page(const SettingsScreen())),
-          GoRoute(path: '/scores', pageBuilder: (_, _) => page(const ScoresScreen())),
+          GoRoute(path: '/shifts', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('shifts'), load: shifts.loadLibrary, build: () => shifts.ShiftsScreen()))),
+          GoRoute(path: '/users', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('users'), load: users.loadLibrary, build: () => users.UsersScreen()))),
+          GoRoute(path: '/settings', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('settings'), load: settings.loadLibrary, build: () => settings.SettingsScreen()))),
+          GoRoute(path: '/scores', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('scores'), load: scores.loadLibrary, build: () => scores.ScoresScreen()))),
           GoRoute(path: '/alerts', pageBuilder: (_, _) => page(const AlertsScreen())),
-          GoRoute(path: '/reports', pageBuilder: (_, _) => page(const ReportsScreen())),
-          GoRoute(path: '/suggestions', pageBuilder: (_, _) => page(const SuggestionsScreen())),
+          GoRoute(path: '/reports', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('reports'), load: reports.loadLibrary, build: () => reports.ReportsScreen()))),
+          GoRoute(path: '/suggestions', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('suggestions'), load: suggestions.loadLibrary, build: () => suggestions.SuggestionsScreen()))),
           GoRoute(
             path: '/employees',
-            pageBuilder: (_, state) => page(EmployeesScreen(initialSearch: state.uri.queryParameters['q'])),
+            pageBuilder: (_, state) => page(LazyPage(key: const ValueKey('employees'), load: employees.loadLibrary, build: () => employees.EmployeesScreen(initialSearch: state.uri.queryParameters['q']))),
           ),
           GoRoute(path: '/profile', pageBuilder: (_, _) => page(const ProfileScreen())),
           // Pages that later parts build. Each shows what it will do and which part builds it.

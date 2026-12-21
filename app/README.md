@@ -50,7 +50,7 @@ web/
 ├── manifest.json             PWA manifest
 ├── sw.js                     Service worker: cached app shell, offline launch
 ├── offline.html              Shown when offline and nothing is cached
-└── icons/                    App icons (regenerate with tool/make_icons.ps1)
+└── icons/                    App icons
 ```
 
 ## Checks

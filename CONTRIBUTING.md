@@ -20,18 +20,6 @@
 7. Never commit passwords, API keys or `.env` files. Use `.env.example` for settings.
 8. Large files (videos, model weights) stay out of git.
 
-## Phase tags
-
-Each phase ends with a tag and a GitHub Release that lists what A, B and C completed.
-
-| Tag | Date |
-|---|---|
-| `phase-1` | Tue 15 Dec 2026 |
-| `phase-2` | Thu 31 Dec 2026 |
-| `phase-3` | Fri 8 Jan 2027 (feature freeze) |
-| `v1.0-rc` | Fri 15 Jan 2027 |
-| `v1.0` | Mon 18 Jan 2027 |
-
 ## Before opening a pull request
 
 - Backend: `cd backend && ruff check app tests && pytest`
