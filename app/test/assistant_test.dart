@@ -41,7 +41,14 @@ class _FakeApi implements AssistantApi {
 
 void main() {
   voiceTests();
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUpAll(() async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    // Load the bundled font now, so it cannot finish loading in the middle of a test.
+    for (final w in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700, FontWeight.w800]) {
+      GoogleFonts.plusJakartaSans(fontWeight: w);
+    }
+    await GoogleFonts.pendingFonts();
+  });
 
   test('actions explain themselves in plain words', () {
     final leave = AssistantAction.fromJson({'type': 'apply_leave', 'label': 'x', 'leave_type': 'sick', 'start_date': '2026-12-21', 'end_date': '2026-12-22', 'reason': 'Fever'});

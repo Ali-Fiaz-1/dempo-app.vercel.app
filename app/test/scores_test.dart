@@ -24,7 +24,14 @@ Future<void> _show(WidgetTester tester, DailyScore score) async {
 }
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUpAll(() async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    // Load the bundled font now, so it cannot finish loading in the middle of a test.
+    for (final w in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700, FontWeight.w800]) {
+      GoogleFonts.plusJakartaSans(fontWeight: w);
+    }
+    await GoogleFonts.pendingFonts();
+  });
 
   test('the points add up to the score', () {
     final s = _score();
