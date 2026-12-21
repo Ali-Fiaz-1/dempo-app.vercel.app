@@ -233,10 +233,12 @@ class _SidebarTileState extends State<_SidebarTile> {
     final tile = MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
+      // Only the slide is animated. A fading background made the selected tile pale with white text for a moment (light theme).
       child: AnimatedContainer(
         duration: AppMotion.fast,
         margin: const EdgeInsets.only(bottom: 3),
         transform: Matrix4.translationValues(_hover && !selected && !widget.collapsed ? 3 : 0, 0, 0),
+        child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: selected ? AppColors.brand : null,
           color: selected ? null : (_hover ? c.hover : Colors.transparent),
@@ -247,6 +249,11 @@ class _SidebarTileState extends State<_SidebarTile> {
           type: MaterialType.transparency,
           child: InkWell(
             borderRadius: BorderRadius.circular(AppRadius.md),
+            // The tile paints its own hover colour. The default white hover layer hid the blue tile and its white text in the light theme.
+            hoverColor: Colors.transparent,
+            focusColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            splashColor: AppColors.primary.withValues(alpha: 0.10),
             onTap: () => context.go(item.path),
             child: SizedBox(
               height: 44,
@@ -286,6 +293,7 @@ class _SidebarTileState extends State<_SidebarTile> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );
