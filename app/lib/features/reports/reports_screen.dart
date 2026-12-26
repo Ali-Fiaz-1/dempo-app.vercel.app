@@ -96,6 +96,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         const SizedBox(height: 12),
         Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
           OutlinedButton.icon(
+            style: kFilterButton,
             icon: const Icon(Icons.date_range_outlined, size: 16),
             label: Text('${fmt.format(_range.start)} – ${fmt.format(_range.end)}'),
             onPressed: _pickRange,
@@ -120,6 +121,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           const SizedBox(width: 8),
           for (final f in const [('pdf', 'PDF', Icons.picture_as_pdf_outlined), ('xlsx', 'Excel', Icons.table_chart_outlined), ('csv', 'CSV', Icons.description_outlined)])
             FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 54)),
               icon: _exporting == f.$1 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(f.$3, size: 16),
               label: Text(f.$2),
               onPressed: _exporting == null ? () => _export(f.$1) : null,

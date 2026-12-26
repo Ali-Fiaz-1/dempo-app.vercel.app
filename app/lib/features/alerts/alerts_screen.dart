@@ -149,6 +149,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               },
             ),
             OutlinedButton.icon(
+              style: kFilterButton,
               icon: const Icon(Icons.date_range_outlined, size: 16),
               label: Text(_range == null ? 'Any date' : '${DateFormat('d MMM').format(_range!.start)} – ${DateFormat('d MMM').format(_range!.end)}'),
               onPressed: _pickRange,

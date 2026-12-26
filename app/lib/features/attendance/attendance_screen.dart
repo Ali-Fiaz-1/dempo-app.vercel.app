@@ -369,7 +369,7 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
           runSpacing: 12,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            OutlinedButton.icon(onPressed: _pick, icon: const Icon(Icons.calendar_today_outlined, size: 18), label: Text(DateFormat('EEE, d MMM yyyy').format(_date))),
+            OutlinedButton.icon(style: kFilterButton, onPressed: _pick, icon: const Icon(Icons.calendar_today_outlined, size: 18), label: Text(DateFormat('EEE, d MMM yyyy').format(_date))),
             if (me.role.scope == 'all')
               SizedBox(
                 width: 220,
@@ -501,6 +501,7 @@ class _RecordsTabState extends ConsumerState<_RecordsTab> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             OutlinedButton.icon(
+              style: kFilterButton,
               onPressed: _pickRange,
               icon: const Icon(Icons.date_range_outlined, size: 18),
               label: Text('${DateFormat('d MMM').format(_range.start)} – ${DateFormat('d MMM yyyy').format(_range.end)}'),

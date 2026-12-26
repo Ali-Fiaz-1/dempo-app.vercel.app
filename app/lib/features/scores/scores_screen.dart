@@ -93,7 +93,7 @@ class _TeamScoresState extends ConsumerState<_TeamScores> {
                   _reload();
                 },
               ),
-              OutlinedButton.icon(onPressed: _pickDate, icon: const Icon(Icons.calendar_today_outlined, size: 16), label: Text(_periodText)),
+              OutlinedButton.icon(style: kFilterButton, onPressed: _pickDate, icon: const Icon(Icons.calendar_today_outlined, size: 16), label: Text(_periodText)),
               IconButton(tooltip: 'Refresh', onPressed: _reload, icon: const Icon(Icons.refresh_rounded)),
             ],
           ),

@@ -622,3 +622,6 @@ String t12(String? hhmm) {
   final h = int.parse(m.group(1)!);
   return '${h % 12 == 0 ? 12 : h % 12}:${m.group(2)} ${h < 12 ? 'AM' : 'PM'}';
 }
+
+/// Buttons that sit in a row with search boxes and dropdowns (date pickers, Refresh): same height as those fields.
+final ButtonStyle kFilterButton = OutlinedButton.styleFrom(minimumSize: const Size(0, 54));
