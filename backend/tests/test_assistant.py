@@ -260,3 +260,26 @@ def test_short_is_shorter_than_detailed():
 def test_small_talk_gets_a_friendly_reply():
     assert "DEMPO assistant" in guide("hello", "employee").answer
     assert "welcome" in guide("thanks", "employee").answer.lower()
+
+
+# ---------------------------------------------------------------- accuracy: the question sets must keep landing on the right page
+def test_the_guide_lands_on_the_right_page_for_most_questions():
+    from app.assistant import evaluate
+
+    for name, minimum in (("questions.json", 0.9), ("questions_unseen.json", 0.85)):
+        evaluate.QUESTIONS = evaluate.Path(evaluate.__file__).with_name(name)
+        wrong, _ = evaluate.run(model=False)
+        total = len(evaluate.questions())
+        assert (total - len(wrong)) / total >= minimum, f"{name}: {wrong}"
+
+
+def test_urdu_and_roman_urdu_are_understood():
+    assert any(c.route == "/leave" for c in kb.search("مجھے چھٹی چاہیے", admin=False))
+    assert any(c.route == "/wallet" for c in kb.search("meri tankhwah kahan hai", admin=False))
+
+
+def test_a_cut_off_model_reply_is_not_shown_as_code(client, employee, monkeypatch):
+    monkeypatch.setattr(settings, "anthropic_api_key", "sk-test")
+    mock_claude(monkeypatch, '{"answer": "Open the Leave pa')
+    out = ask(client, employee, "how do I request leave").json()
+    assert out["mode"] == "guide" and "{" not in out["answer"]

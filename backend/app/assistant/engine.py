@@ -146,7 +146,7 @@ SMALL_TALK = [
      "I am the DEMPO assistant, a helper built into this app. I know every page and what each role does there. Ask me, for example: How do I request leave?"),
     (re.compile(r"^\s*(bye|goodbye|good night|see you|allah hafiz|khuda hafiz)\b", re.I), "Goodbye! I am here whenever you need help."),
 ]
-HOW = re.compile(r"\bhow\b|\bsteps?\b|\bcan i\b|\bwhere\b|\bwhat do i do\b|\bkaise\b", re.I)
+HOW = re.compile(r"\bhow\b|\bsteps?\b|\bcan i\b|\bwhere\b|\bwhat do i do\b|\bkaise\b|\bkese\b|کیسے", re.I)
 
 
 def _title(c) -> str:
@@ -264,7 +264,8 @@ def call_model(engine_name: str, system: str, messages: list[dict]) -> str | Non
             json={
                 "systemInstruction": {"parts": [{"text": system}]},
                 "contents": [{"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["content"]}]} for m in messages],
-                "generationConfig": {"maxOutputTokens": 900, "temperature": 0.2, "responseMimeType": "application/json"},
+                # Gemini counts its thinking in this limit, so a small one cuts the answer off.
+                "generationConfig": {"maxOutputTokens": 4000, "temperature": 0.2, "responseMimeType": "application/json"},
             },
         )
         response.raise_for_status()
@@ -296,6 +297,8 @@ def model_answer(engine_name: str, user: User, body: ChatIn, admin: bool, role: 
             answer, raw_actions = str(data.get("answer", "")).strip() or text, data.get("actions") or []
         except ValueError:
             pass
+    if answer.lstrip().startswith(("{", "```")):
+        return None  # a cut-off or wrapped reply: better the guide's answer than raw code on the screen
     return ChatOut(answer=answer[:3500], actions=clean_actions(raw_actions if isinstance(raw_actions, list) else [], body), mode=engine_name, suggestions=starters(body))
 
 

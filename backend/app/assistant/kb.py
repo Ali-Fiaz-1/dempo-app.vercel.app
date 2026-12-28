@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from app.assistant.language import expand, intent_routes
 from app.assistant.screens import SCREENS
 
 KB_DIR = Path(__file__).parent / "kb"
@@ -147,9 +148,10 @@ ROLE_SECTIONS = {"Branch Manager": ("branch_manager", "hr_manager", "super_admin
 
 def search_scored(question: str, *, admin: bool, limit: int = 6, role: str | None = None) -> list[tuple[Chunk, float]]:
     chunks, idf = load()
-    q = tokens(question)
+    q = tokens(expand(question))
     if not q:
         return []
+    meant = intent_routes(question)
     scored = []
     for c in chunks:
         if c.admin_only and not admin:
@@ -163,9 +165,13 @@ def search_scored(question: str, *, admin: bool, limit: int = 6, role: str | Non
         for t in c.tokens:
             counts[t] = counts.get(t, 0) + 1
         score = sum(idf.get(t, 0.0) * (1 + math.log(counts[t])) for t in set(q) if t in counts)
-        if score > 0:
+        wanted = c.source == "guide" and c.route in meant
+        if score > 0 or wanted:
             head = set(tokens(c.text[:45]))  # the bold label at the start of a row names its topic: a match there counts double
             score *= 1 + 0.7 * len(set(tokens(c.title)) & set(q)) + 2.0 * len(head & set(q))
-            scored.append((score / math.sqrt(len(c.tokens) + 20), c))
+            score /= math.sqrt(len(c.tokens) + 20)
+            if wanted:  # the page the phrase means: ahead of pages that only share a word
+                score = score * 2.5 + 2.0
+            scored.append((score, c))
     scored.sort(key=lambda x: -x[0])
     return [(c, s) for s, c in scored[:limit]]
