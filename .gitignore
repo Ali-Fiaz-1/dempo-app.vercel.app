@@ -14,7 +14,7 @@ __pycache__/
 
 # AI models and media (large files stay out of git)
 *.pt
-ai/samples/*.mp4
+ai/samples/**/*.mp4
 ai/output/
 
 # Flutter / Dart

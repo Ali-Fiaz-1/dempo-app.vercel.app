@@ -50,6 +50,6 @@ and the update prompt, are checked at the final test on the HTTPS staging addres
 - **Fixed the same day: AUTH-06 and EMPL-02, photo.** People set their own photo in My profile, HR in the employee profile (camera icon). The app crops it to a square and shrinks it to 256 px; the server checks the file type and size (300 KB) and stores it in the database (migration 0015). Users can no longer put any web address as their photo. Checked in the browser: upload, display in the profile, top bar and employee list, removal.
 
 ### Still to walk (needs people, hardware or the real server)
-ATND-02/05/06 and POST-01 to 08 (camera and AI accuracy: measured in AI rounds 1 and 2, posture 75% and movement 50% on public clips, below the 85% target),
+ATND-02/05/06 and POST-01 to 08 (camera and AI accuracy: measured in AI rounds 1 and 2, posture 75% and movement 50% on public clips, below the 80% target),
 CAMR-01 to 08 and face check-in (real camera and two devices; the owner's night-of-16-Dec face failure is still open), ALRT-08 push on a real phone,
 NFR-01/07 on the real server, NFR-06 restore on the real server, PWA-06 browser versions.

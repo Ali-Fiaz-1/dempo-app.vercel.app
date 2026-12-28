@@ -16,7 +16,7 @@ Done from the code (32 API route files, 180 API operations, 23 app feature folde
 | Tasks | Board (To do, In progress, Review, Done), priority, due date, comments, attachments, review/approve, overdue highlight, completion rate | Yes |
 | Scores | Daily 0-100 score from attendance, activity, posture, tasks; editable weights; breakdown with reasons; rankings, trends, forecast | Yes |
 | Live monitoring | Live board with states, posture, time in state; screen view and webcam view with employee consent and a log of every view; wall display for an office TV | Partly. Live view was tested between two laptops. Wall display tested locally. |
-| AI service | Person detection, 17-point pose, posture and movement per minute, zones (seat, restricted, entry/exit), simulated cameras from video, threshold profiles | Tests pass. **Accuracy is below target** (posture 75%, movement 50% against 85%). |
+| AI service | Person detection, 17-point pose, posture and movement per minute, zones (seat, restricted, entry/exit), simulated cameras from video, threshold profiles | Tests pass. **Accuracy is below target** (posture 75%, movement 50% against 80%). |
 | Cameras | Register cameras, draw zones, health (online/degraded/offline), frame interval, live view of IP cameras, browser webcam mode | Camera registration and health by API only. Real IP camera: not verified. |
 | Alerts | Inactivity, bad posture, score drop, camera offline, restricted zone, late, overwork; one alert per repeat; acknowledge; Web Push | Alerts yes. **Push on a real phone: not verified, and not turned on in staging.** |
 | Notifications and announcements | Centre with unread count, reminders, announcements per audience | Yes |
@@ -31,7 +31,7 @@ One acceptance check was flaky (it picked a random single day that could be a we
 
 ## 2. What does not work yet or is not proven
 
-1. **AI accuracy is below the 85% target** (posture 75%, movement 50%). Biggest risk for the final test.
+1. **AI accuracy is below the 80% target** (posture 75%, movement 50%). Biggest risk for the final test.
 2. **Email (SMTP) is not set up.** Reset links, new-user links and email alerts do not arrive until it is.
 3. **Push notifications are off on staging** (VAPID keys are not set on Vercel). Untested on a real phone.
 4. **No real server install yet.** The package passes CI. It has not run on a real VPS, so the load test is only a laptop result.

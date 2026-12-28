@@ -7,14 +7,16 @@ from dempo_ai.keypoints import Keypoint, PersonPose
 
 
 class PoseEstimator:
-    def __init__(self, model_path: str | None = None, detection_confidence: float = 0.25):
+    def __init__(self, model_path: str | None = None, detection_confidence: float = 0.25, image_size: int | None = None):
         from ultralytics import YOLO  # imported here so the rest of the package works without torch
 
         self.model = YOLO(model_path or settings.pose_model)
         self.detection_confidence = detection_confidence
+        # The picture is scaled to this many pixels before the model looks at it. Bigger finds small, far people but is slower.
+        self.image_size = image_size or settings.pose_image_size
 
     def detect(self, image: np.ndarray) -> list[PersonPose]:
-        result = self.model.predict(image, conf=self.detection_confidence, classes=[0], verbose=False)[0]
+        result = self.model.predict(image, conf=self.detection_confidence, imgsz=self.image_size, classes=[0], verbose=False)[0]
         if result.boxes is None or result.keypoints is None or len(result.boxes) == 0:
             return []
         boxes = result.boxes.xyxy.cpu().numpy()

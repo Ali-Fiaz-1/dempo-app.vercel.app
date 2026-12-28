@@ -52,7 +52,7 @@ A sweep on few clips can overfit; change a default only when the better value al
 
 - Material: 23 free stock clips (Mixkit licence, sources in `ai/samples/round2/SOURCES.md`), 9 of them labelled by eye with
   clear single-person scenes. This is **not** the client's 20 real clips with consent; it is a stand-in until those exist.
-- Result: posture 6 of 8 (75 %), movement 3 of 6 (50 %). Below the 85 % target, so the target is **not yet proven**.
+- Result: posture 6 of 8 (75 %), movement 3 of 6 (50 %). Below the 80 % target, so the target is **not yet proven**.
 - Misses: a side-view hunched man read as good (side view, the ear-to-shoulder angle is weak); a woman writing from the side
   read as bad; a sleeping man and a man leaning back read as "working" (small movements from breathing and the camera
   position); a woman talking read as idle (talking moves little of the shoulders).

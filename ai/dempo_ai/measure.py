@@ -123,7 +123,7 @@ def clip_poses(path: Path, interval: float, cache_dir: Path, detector=None) -> t
     """Every person in every analysed frame of the clip, with the frame size. Cached by file size and time."""
     stat = path.stat()
     cache = cache_dir / f"{path.stem}_{interval:g}s.json"
-    key = [stat.st_size, int(stat.st_mtime), interval]
+    key = [stat.st_size, int(stat.st_mtime), interval, settings.pose_image_size]
     if cache.exists():
         saved = json.loads(cache.read_text(encoding="utf-8"))
         if saved.get("key") == key:

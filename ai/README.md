@@ -57,7 +57,7 @@ python -m dempo_ai.run --camera Lahore       # only cameras whose name contains 
 
 Settings (`ai/.env` or environment): `BACKEND_URL`, `SERVICE_TOKEN` (= `AI_SERVICE_TOKEN` of the backend), and optional
 `WORKING_MOTION`, `IDLE_AFTER_MINUTES`, `INACTIVE_AFTER_MINUTES`, `ABSENT_PRESENT_RATIO`, `BAD_POSTURE_RATIO`, `HEARTBEAT_SECONDS`, `PROFILE_REFRESH_SECONDS`,
-`MIN_PERSON_CONFIDENCE`.
+`MIN_PERSON_CONFIDENCE`, `POSE_IMAGE_SIZE` (1280; 640 is about three times as fast but misses small, far people).
 
 - **Before the first real test run `python -m dempo_ai.check`** (see `docs/CAMERA-TEST-SHEET.md`). RTSP is read over TCP with 10 s timeouts; passwords are hidden in every message;
   a dropped camera or a down server is retried and never stops the program; unsent results are kept and resent; cameras added in DEMPO start within about 20 s; a still picture is
@@ -86,7 +86,8 @@ python -m dempo_ai.measure --sweep         # also tries other limits
 ```
 
 The labels file lists each clip's stretches with the human label (good/bad, working/idle). See the top of
-`dempo_ai/measure.py`. Round 1: `docs/AI-MEASUREMENT-ROUND-1.md`.
+`dempo_ai/measure.py`. Results: `docs/AI-MEASUREMENT-ROUND-1.md`, `-2.md` and `-3.md`.
+Round 3 (many people in one office picture): `python -m dempo_ai.measure_crowd`.
 
 ## Test clips
 
