@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/providers.dart';
 import '../../core/theme.dart';
+import '../../shared/save_file.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
 
@@ -19,7 +21,8 @@ class ChatMessage {
         mine = j['mine'] as bool,
         canDelete = j['can_delete'] as bool,
         senderName = ((j['sender'] as Map)['nickname'] ?? (j['sender'] as Map)['full_name']) as String,
-        senderAvatar = (j['sender'] as Map)['avatar_url'] as String?;
+        senderAvatar = (j['sender'] as Map)['avatar_url'] as String?,
+        file = j['attachment'] == null ? null : ChatFile.fromJson(j['attachment'] as Map<String, dynamic>);
 
   final String id;
   final String body;
@@ -28,6 +31,21 @@ class ChatMessage {
   final bool canDelete;
   final String senderName;
   final String? senderAvatar;
+  final ChatFile? file;
+}
+
+/// A file sent with a message.
+class ChatFile {
+  ChatFile.fromJson(Map<String, dynamic> j)
+      : filename = j['filename'] as String,
+        size = j['size_bytes'] as int,
+        isImage = j['is_image'] as bool;
+
+  final String filename;
+  final int size;
+  final bool isImage;
+
+  String get sizeText => size >= 1024 * 1024 ? '${(size / 1024 / 1024).toStringAsFixed(1)} MB' : '${(size / 1024).ceil()} KB';
 }
 
 class ChatPerson {
@@ -147,6 +165,36 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         setState(() => _sending = false);
         _focus.requestFocus();
       }
+    }
+  }
+
+  static const _types = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'docx', 'xlsx', 'pptx', 'txt', 'csv'];
+
+  Future<void> _attach() async {
+    if (_sending) return;
+    final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: _types);
+    final file = picked.firstOrNull;
+    if (file == null || !mounted) return;
+    final bytes = await file.readAsBytes();
+    if (bytes.length > 5 * 1024 * 1024) {
+      if (mounted) showMessage(context, 'This file is larger than 5 MB.', error: true);
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      final j = await ref.read(apiClientProvider).upload(
+        '/chat/messages/file',
+        fileName: file.name,
+        bytes: bytes,
+        fields: {'channel': _channel, if (_with != null) 'recipient_id': _with!.id, 'body': _input.text.trim()},
+      ) as Map<String, dynamic>;
+      _input.clear();
+      if (mounted) setState(() => _messages = [..._messages, ChatMessage.fromJson(j)]);
+      _toEnd();
+    } catch (e) {
+      if (mounted) showMessage(context, friendlyError(e), error: true);
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
   }
 
@@ -272,6 +320,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
+                    IconButton(tooltip: 'Attach a file (picture, PDF, Office file, up to 5 MB)', onPressed: _sending ? null : _attach, icon: const Icon(Icons.attach_file_rounded)),
                     IconButton.filled(tooltip: 'Send', onPressed: _sending ? null : _send, icon: const Icon(Icons.send_rounded)),
                   ]),
                 ),
@@ -286,7 +335,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   static String _day(DateTime t) => DateFormat('yyyy-MM-dd').format(t.toLocal());
 }
 
-class _Bubble extends StatelessWidget {
+class _Bubble extends ConsumerWidget {
   const _Bubble({required this.message, required this.onDelete, required this.showName, required this.first});
 
   final ChatMessage message;
@@ -295,7 +344,7 @@ class _Bubble extends StatelessWidget {
   final bool first;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final m = message;
     final time = DateFormat('h:mm a').format(m.at.toLocal());
@@ -311,7 +360,8 @@ class _Bubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (showName && !m.mine) Text(m.senderName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.info)),
-          SelectableText(m.body),
+          if (m.file != null) _FileView(messageId: m.id, file: m.file!),
+          if (m.body.isNotEmpty) SelectableText(m.body),
           const SizedBox(height: 2),
           Text(time, style: TextStyle(fontSize: 10, color: c.textMuted)),
         ],
@@ -337,6 +387,96 @@ class _Bubble extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A picture shows as a small preview; any other file as a tile. Both download with the sign-in, so only people in the chat can open them.
+class _FileView extends ConsumerStatefulWidget {
+  const _FileView({required this.messageId, required this.file});
+
+  final String messageId;
+  final ChatFile file;
+
+  @override
+  ConsumerState<_FileView> createState() => _FileViewState();
+}
+
+class _FileViewState extends ConsumerState<_FileView> {
+  Uint8List? _bytes;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.file.isImage) _loadPreview();
+  }
+
+  Future<List<int>> _fetch() => ref.read(apiClientProvider).download('/chat/messages/${widget.messageId}/file');
+
+  Future<void> _loadPreview() async {
+    try {
+      final data = await _fetch();
+      if (mounted) setState(() => _bytes = Uint8List.fromList(data));
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _save() async {
+    try {
+      saveFile(widget.file.filename, _bytes ?? await _fetch());
+    } catch (e) {
+      if (mounted) showMessage(context, friendlyError(e), error: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final f = widget.file;
+    if (f.isImage && !_failed) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: _bytes == null
+            ? Container(width: 220, height: 140, alignment: Alignment.center, child: const CircularProgressIndicator(strokeWidth: 2))
+            : InkWell(
+                onTap: _save,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.memory(_bytes!, width: 260, fit: BoxFit.cover, semanticLabel: f.filename),
+                ),
+              ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: InkWell(
+        onTap: _save,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: c.border)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.insert_drive_file_outlined),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(f.filename, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(f.sizeText, style: TextStyle(fontSize: 11, color: c.textMuted)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.download_outlined, size: 18),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

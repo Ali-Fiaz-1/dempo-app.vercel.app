@@ -1,12 +1,13 @@
 # Team chat (/chat)
 ## What it is for
-Plain-text chat with everyone, with your branch, or with one colleague. Messages are kept on the company server.
+Chat (text and files) with everyone, with your branch, or with one colleague. Messages are kept on the company server.
 ## Who sees it
 Every signed-in role has Team chat in the menu (under Work): Employee, Branch Manager, HR Manager and Super Admin.
 ### Employee
 - Open Team chat. Choose a chip at the top: Everyone, My branch, or Direct message.
 - For a direct message press Direct message, search the name in "Write to a colleague", and pick the person. The chip then reads "Chat with <name>".
 - Type in the box (up to 1000 characters). Press Enter or the Send button.
+- Send a file: press the paperclip, choose a picture, PDF, Word, Excel, PowerPoint, TXT or CSV file (up to 5 MB). You may type a text first and it is sent with the file. Pictures show as a preview; other files show as a tile, and a click downloads them. Only people who can read that chat can download the file.
 - New messages appear by themselves every few seconds. The newest 100 messages are shown when you open a chat.
 - Your own messages have a Delete message (bin) icon. Press it to delete.
 - Names shown are nicknames when set (set it in My profile).
@@ -18,6 +19,7 @@ Every signed-in role has Team chat in the menu (under Work): Employee, Branch Ma
 - Same as the HR Manager.
 ## Tips and common problems
 - I cannot see My branch: the chip shows only when your account belongs to a branch. Use Everyone.
+- "The file is larger than 5 MB." or "Only PDF, JPG, ... files can be sent.": choose a smaller file or a supported type.
 - "Slow down a little.": you sent more than 8 messages in 10 seconds. Wait and send again.
 - I cannot send an empty message: the message must have at least one character. "The message is empty."
 - "Colleague not found.": the person may be deactivated, or it is yourself. Pick another colleague.

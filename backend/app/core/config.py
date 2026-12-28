@@ -79,6 +79,7 @@ class Settings(BaseSettings):
 
     # Tasks, reminders and the live status board (TASK-01, TASK-04, ALRT-09, DASH-04)
     max_task_attachments: int = 5
+    max_chat_file_mb: int = 5  # one file per chat message
     task_reminder_hours: int = 24  # the assignee is reminded this long before the due time
     live_stale_seconds: int = 180  # an AI result older than this no longer counts as the live state
 

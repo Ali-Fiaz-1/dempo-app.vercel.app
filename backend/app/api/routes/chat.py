@@ -3,17 +3,18 @@
 import uuid
 from datetime import datetime, timedelta
 from typing import Literal
+from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, func, or_, select
 
 from app.api.deps import CurrentUser, DbSession, has_permission
 from app.core.permissions import P
 from app.core.timeutil import utcnow
-from app.models import ChatMessage, User
+from app.models import ChatAttachment, ChatMessage, User
 from app.schemas.common import ORMModel, UtcDatetime
-from app.services import audit
+from app.services import audit, chat_files, documents
 
 router = APIRouter(prefix="/chat", tags=["Chat"])
 
@@ -28,6 +29,14 @@ class SenderOut(ORMModel):
     avatar_url: str | None = None
 
 
+class AttachmentOut(BaseModel):
+    id: uuid.UUID
+    filename: str
+    content_type: str
+    size_bytes: int
+    is_image: bool
+
+
 class MessageOut(BaseModel):
     id: uuid.UUID
     channel: Channel
@@ -37,6 +46,7 @@ class MessageOut(BaseModel):
     created_at: UtcDatetime
     mine: bool
     can_delete: bool
+    attachment: AttachmentOut | None = None
 
 
 class MessageIn(BaseModel):
@@ -67,6 +77,12 @@ def _out(user: User, m: ChatMessage, senders: dict) -> MessageOut:
         created_at=m.created_at,
         mine=m.sender_id == user.id,
         can_delete=m.sender_id == user.id or _moderator(user),
+        attachment=None
+        if m.attachment is None
+        else AttachmentOut(
+            id=m.attachment.id, filename=m.attachment.filename, content_type=m.attachment.content_type,
+            size_bytes=m.attachment.size_bytes, is_image=chat_files.is_image(m.attachment.content_type),
+        ),
     )
 
 
@@ -110,30 +126,80 @@ def messages(user: CurrentUser, db: DbSession, channel: Channel = "all", with_us
     return [_out(user, m, senders) for m in rows]
 
 
-@router.post("/messages", response_model=MessageOut, status_code=status.HTTP_201_CREATED, summary="Send a message")
-def send(body: MessageIn, user: CurrentUser, db: DbSession) -> MessageOut:
-    text = body.body.strip()
-    if not text:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "The message is empty.")
+def _create(user: User, db, channel: str, recipient_id: uuid.UUID | None, text: str) -> ChatMessage:
     recent = db.scalar(
         select(func.count()).select_from(ChatMessage).where(ChatMessage.sender_id == user.id, ChatMessage.created_at > utcnow() - timedelta(seconds=10))
     )
     if (recent or 0) >= BURST_LIMIT:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Slow down a little.")
-    message = ChatMessage(channel=body.channel, sender_id=user.id, body=text)
-    if body.channel == "branch":
+    message = ChatMessage(channel=channel, sender_id=user.id, body=text)
+    if channel == "branch":
         if user.branch_id is None:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "You are not in a branch.")
         message.branch_id = user.branch_id
-    elif body.channel == "dm":
-        target = db.get(User, body.recipient_id) if body.recipient_id else None
+    elif channel == "dm":
+        target = db.get(User, recipient_id) if recipient_id else None
         if target is None or not target.is_active or target.id == user.id:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Colleague not found.")
         message.recipient_id = target.id
+    return message
+
+
+@router.post("/messages", response_model=MessageOut, status_code=status.HTTP_201_CREATED, summary="Send a message")
+def send(body: MessageIn, user: CurrentUser, db: DbSession) -> MessageOut:
+    text = body.body.strip()
+    if not text:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "The message is empty.")
+    message = _create(user, db, body.channel, body.recipient_id, text)
     db.add(message)
     db.commit()
     db.refresh(message)
     return _out(user, message, {user.id: user})
+
+
+@router.post("/messages/file", response_model=MessageOut, status_code=status.HTTP_201_CREATED, summary="Send a file (and an optional text), max 5 MB")
+def send_file(
+    user: CurrentUser,
+    db: DbSession,
+    request: Request,
+    file: UploadFile = File(description="PDF, picture, Office file or text file"),
+    channel: Channel = Form("all"),
+    recipient_id: uuid.UUID | None = Form(None),
+    body: str = Form("", max_length=1000),
+) -> MessageOut:
+    data = file.file.read(chat_files.max_bytes() + 1)
+    filename = documents.clean_filename(file.filename)
+    content_type = chat_files.check(filename, data)
+    message = _create(user, db, channel, recipient_id, body.strip())
+    message.attachment = ChatAttachment(filename=filename, content_type=content_type, size_bytes=len(data), content=data)
+    db.add(message)
+    db.flush()
+    details = {"file": filename, "bytes": len(data), "channel": channel}
+    audit.record(db, "chat_file_sent", user=user, entity="chat", entity_id=message.id, details=details, request=request)
+    db.commit()
+    db.refresh(message)
+    return _out(user, message, {user.id: user})
+
+
+def _may_read(user: User, m: ChatMessage) -> bool:
+    if m.channel == "all":
+        return True
+    if m.channel == "branch":
+        return m.branch_id == user.branch_id
+    return user.id in (m.sender_id, m.recipient_id)  # private: never visible to anyone else, moderators included
+
+
+@router.get("/messages/{message_id}/file", summary="Download the file of a message")
+def download_file(message_id: uuid.UUID, user: CurrentUser, db: DbSession) -> Response:
+    message = db.get(ChatMessage, message_id)
+    if message is None or message.attachment is None or not _may_read(user, message):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "File not found.")
+    item = message.attachment
+    return Response(
+        content=item.content,
+        media_type=item.content_type,
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(item.filename)}", "X-Content-Type-Options": "nosniff"},
+    )
 
 
 @router.delete("/messages/{message_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete my message (HR and the Super Admin can delete any)")

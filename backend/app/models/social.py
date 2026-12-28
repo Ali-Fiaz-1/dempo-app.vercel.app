@@ -2,8 +2,8 @@
 
 import uuid
 
-from sqlalchemy import ForeignKey, Index, Integer, String, UniqueConstraint, Uuid
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import ForeignKey, Index, Integer, LargeBinary, String, UniqueConstraint, Uuid
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.models.mixins import Timestamps, UUIDPk
@@ -19,7 +19,23 @@ class ChatMessage(UUIDPk, Timestamps, Base):
     sender_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     branch_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("branches.id", ondelete="CASCADE"))
     recipient_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    body: Mapped[str] = mapped_column(String(1000), nullable=False)
+    body: Mapped[str] = mapped_column(String(1000), nullable=False)  # may be empty when a file is sent
+
+    attachment: Mapped["ChatAttachment | None"] = relationship(back_populates="message", uselist=False, cascade="all, delete-orphan", lazy="joined")
+
+
+class ChatAttachment(UUIDPk, Base):
+    """One file on a chat message (up to max_chat_file_mb). Bytes live in the database, like task attachments."""
+
+    __tablename__ = "chat_attachments"
+
+    message_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("chat_messages.id", ondelete="CASCADE"), unique=True, nullable=False)
+    filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(100), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    content: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, deferred=True)
+
+    message: Mapped[ChatMessage] = relationship(back_populates="attachment")
 
 
 class GameScore(UUIDPk, Timestamps, Base):
