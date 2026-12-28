@@ -53,7 +53,7 @@ Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
 
 A laptop without a graphics card needs about 0.45 s per camera picture, so plan at most two cameras at one picture per second on it; test with the real cameras at handover.
 Put each camera close to the desks: on a wide office view 29 of 31 near people were found but only 7 of 20 in the far rows (`docs/AI-MEASUREMENT-ROUND-3.md`). Measured accuracy (AI rounds 1 and 2, public clips) is in `docs/AI-MEASUREMENT-ROUND-2.md`;
-posture 75% and movement 50% were below the 80% target, so treat the AI score as a helper and keep human review on. **My webcam** is an alternative
+posture 75% and movement 50% were below the 80% target, so treat the AI score as a helper and keep human review on. A later test of working / idle on new clips was right only 4 times in 9 (`docs/AI-MEASUREMENT-ROUND-4.md`): until it is proven, consider a lower *Active time* weight in Settings > Scoring. **My webcam** is an alternative
 for people at a computer.
 
 Live screen and webcam viewing between browsers needs a relay on most networks: set the Cloudflare TURN key (or your own TURN server) in the server settings (`.env.prod`).
