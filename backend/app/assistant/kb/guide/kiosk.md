@@ -24,4 +24,5 @@ Branch Managers, HR Managers and Super Admins. Employees cannot open it.
 - The screen says the liveness check expired: the check lasts 60 seconds. Start again and follow the instruction quickly.
 - Frames error such as "The frames do not show one steady face": keep your face still in front of the camera and try again.
 - The camera does not start: allow camera access in the browser, then press Start again.
+- The screen shows a large message: "Welcome, <name>. You are on time." (or "You are N minutes late today."), and on the way out "Goodbye, <name>. You worked 8 h 5 min today." It stays for 5 seconds.
 - The check-in desk keeps running until you press Stop. Each person who steps up is checked in, then out on the next time.

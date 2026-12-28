@@ -71,7 +71,8 @@ You see only your own branch. In addition to everything an employee has:
   Acknowledging records who handled it.
 - **Suggestions** — written advice with the evidence behind it (for example "Hira was idle 38% on 4 of the last 5 days"). *Accept*, *Dismiss* or mark *Done*.
   *Check now* runs the rules immediately; they also run every night. Each employee also has a short **score forecast**.
-- **Check-in desk** — a face check-in screen for a tablet at the door (HR and the Super Admin have it too).
+- **Check-in desk** — a face check-in screen for a tablet at the door (HR and the Super Admin have it too). It greets the person ("Welcome, Hira. You are on time." / "Goodbye, Hira. You worked 8 h 5 min today.").
+- **Attendance > Team** — for today, press *Check in* or *Check out* on a person's row to mark them yourself.
 - **Reports** — Performance, Employee, Attendance, Tasks, Posture, Posture log and Branch comparison for a period, as PDF, Excel or CSV.
 
 ## 3b. Team Lead

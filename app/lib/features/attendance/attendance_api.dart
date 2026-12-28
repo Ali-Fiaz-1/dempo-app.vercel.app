@@ -195,6 +195,9 @@ class AttendanceApi {
         if (checkOut != null || clearCheckOut) 'check_out_at': checkOut,
       });
 
+  /// A manager checks someone in or out right now (Team table).
+  Future<void> mark(String employeeId, String action) => _api.post('/attendance/mark', data: {'employee_id': employeeId, 'action': action});
+
   Future<List<ShiftInfo>> shifts({String? branchId}) async =>
       ((await _api.get('/shifts', query: {'branch_id': branchId})) as List).map((e) => ShiftInfo.fromJson(e as Map<String, dynamic>)).toList();
 }

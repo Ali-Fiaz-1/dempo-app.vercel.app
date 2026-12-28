@@ -347,6 +347,21 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
     }
   }
 
+  bool get _isToday {
+    final n = DateTime.now();
+    return _date.year == n.year && _date.month == n.month && _date.day == n.day;
+  }
+
+  Future<void> _mark(DailyRow r, String action) async {
+    try {
+      await ref.read(attendanceApiProvider).mark(r.employeeId, action);
+      if (mounted) AppToast.show(context, action == 'check_in' ? '${r.name} is checked in.' : '${r.name} is checked out.', kind: ToastKind.success);
+      _load();
+    } on ApiException catch (e) {
+      if (mounted) AppToast.show(context, e.message, kind: ToastKind.error);
+    }
+  }
+
   Future<void> _pick() async {
     final p = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2024), lastDate: DateTime.now());
     if (p != null) {
@@ -426,6 +441,10 @@ class _TeamTabState extends ConsumerState<_TeamTab> {
                                     if (r.lateMinutes > 0)
                                       Padding(padding: const EdgeInsets.only(right: 8), child: AppBadge('${r.lateMinutes}m late', color: AppColors.warning, dot: false)),
                                     AppBadge(dayLabel(r.status), color: dayColor(r.status)),
+                                    if (_isToday && me.can(Perm.attendanceManage) && r.checkIn == null && const ['absent', 'not_marked'].contains(r.status))
+                                      Padding(padding: const EdgeInsets.only(left: 10), child: OutlinedButton(onPressed: () => _mark(r, 'check_in'), child: const Text('Check in'))),
+                                    if (_isToday && me.can(Perm.attendanceManage) && r.checkIn != null && r.checkOut == null)
+                                      Padding(padding: const EdgeInsets.only(left: 10), child: OutlinedButton(onPressed: () => _mark(r, 'check_out'), child: const Text('Check out'))),
                                   ],
                                 ),
                               ),

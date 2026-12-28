@@ -15,7 +15,7 @@ All roles. Employees see My day, Corrections and Roster. Branch Managers, HR Man
 - Roster tab: shows the week plan of your branch. Press This week to come back. Press Ask to swap a day, choose the Day, the colleague in Swap with, an optional reason, and Send request.
 - A swap needs your colleague to press Agree, then a manager to approve. Press Decline to refuse a swap that was sent to you.
 ### Branch Manager
-- Team tab: choose a date and a branch to see who is in, with check-in and check-out times. Your branch only.
+- Team tab: choose a date and a branch to see who is in, with check-in and check-out times. Your branch only. For today, each row has a Check in button (for someone not marked) or a Check out button (for someone who is in), so you can mark a person at the desk. It is saved as a manual entry with your name in the activity history.
 - Records tab: choose a date range and a status (All, Present, Late, Absent). Use the pencil icon (Correct) to fix an entry: set Check-in and Check-out, write a reason of at least 3 characters and press Save correction. Clear check-out removes the check-out.
 - Corrections tab: you see requests from your branch. Press Approve, or Reject and write a reason. You cannot decide your own request.
 - Roster tab: tap a day for a person to choose a shift, Rest day or Back to the usual shift. Approve or Reject swap requests.

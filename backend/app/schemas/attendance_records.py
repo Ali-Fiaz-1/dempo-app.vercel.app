@@ -72,6 +72,14 @@ class ManualEntryRequest(CorrectionRequest):
         return self
 
 
+class MarkRequest(BaseModel):
+    """A manager checks someone in or out right now, from the Team table."""
+
+    employee_id: uuid.UUID
+    action: Literal["check_in", "check_out"]
+    reason: str | None = Field(default=None, max_length=300)
+
+
 class TodayOut(BaseModel):
     work_date: date
     timezone: str

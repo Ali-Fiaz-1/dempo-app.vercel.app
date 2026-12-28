@@ -266,3 +266,24 @@ def test_scheduler_endpoint_needs_the_secret(client, monkeypatch):
     assert client.get(path, headers={"Authorization": "Bearer wrong"}).status_code == 401
     good = client.get(path, headers={"Authorization": "Bearer s3cret-value"})
     assert good.status_code == 200 and "absent_marked" in good.json()
+
+
+# ------------------------------------------------------------------ marking from the Team table
+
+
+def test_manager_marks_check_in_and_out_from_the_team_table(client, employee, manager_lhr, hr, clock):
+    clock.set("2026-12-16 09:30")
+    emp = hira(client, hr)
+    MARK = f"{API}/attendance/mark"
+    assert client.post(MARK, json={"employee_id": emp["id"], "action": "check_out"}, headers=manager_lhr).status_code == 409  # not in yet
+    done = client.post(MARK, json={"employee_id": emp["id"], "action": "check_in"}, headers=manager_lhr)
+    assert done.status_code == 200, done.text
+    assert done.json()["check_in_source"] == "manual" and done.json()["status"] == "late"
+    assert client.post(MARK, json={"employee_id": emp["id"], "action": "check_in"}, headers=manager_lhr).status_code == 409
+    clock.set("2026-12-16 18:10")
+    out = client.post(MARK, json={"employee_id": emp["id"], "action": "check_out", "reason": "Left from the desk"}, headers=manager_lhr)
+    assert out.status_code == 200 and out.json()["check_out_at"]
+    assert client.post(MARK, json={"employee_id": emp["id"], "action": "check_out"}, headers=manager_lhr).status_code == 409
+    row = next(r for r in client.get(f"{API}/attendance/daily?date=2026-12-16", headers=manager_lhr).json()["rows"] if r["employee_id"] == emp["id"])
+    assert row["check_in_local"] == "09:30" and row["check_out_local"] == "18:10"
+    assert client.post(MARK, json={"employee_id": emp["id"], "action": "check_in"}, headers=employee).status_code == 403

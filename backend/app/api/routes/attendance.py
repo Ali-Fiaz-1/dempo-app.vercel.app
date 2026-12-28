@@ -5,7 +5,7 @@ import hmac
 import re
 import uuid
 from collections import Counter
-from datetime import date, timedelta
+from datetime import UTC, date, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
@@ -28,6 +28,7 @@ from app.schemas.attendance_records import (
     DailyRow,
     DailySummary,
     ManualEntryRequest,
+    MarkRequest,
     ShiftRef,
     TodayOut,
 )
@@ -158,6 +159,37 @@ def manual_entry(body: ManualEntryRequest, actor: Manager, request: Request, db:
     audit.record(
         db, "attendance_added", user=actor, entity="attendance", entity_id=record.id,
         details={"employee": employee.employee_code, "date": str(body.work_date), "reason": body.reason}, request=request,
+    )
+    db.commit()
+    return to_out(record)
+
+
+@router.post("/mark", response_model=AttendanceOut, summary="Check someone in or out right now from the Team table (manager or HR)")
+def mark(body: MarkRequest, actor: Manager, request: Request, db: DbSession) -> AttendanceOut:
+    employee = employee_in_scope(db, actor, body.employee_id)
+    day = svc.today_local()
+    record = svc.get_record(db, employee.id, day)
+    now = svc.utcnow().replace(tzinfo=UTC)  # with a time zone, so it is not read as local time
+    reason = (body.reason or "").strip() or f"Marked {body.action.replace('_', ' ')} by {actor.full_name}"
+    if body.action == "check_in":
+        if record is not None and record.check_in_at is not None:
+            raise HTTPException(status.HTTP_409_CONFLICT, f"{employee.full_name} is already checked in today.")
+        if record is None:
+            record = Attendance(employee_id=employee.id, work_date=day)
+            record.employee = employee
+            db.add(record)
+        changes = {"check_in_at": now}
+    else:
+        if record is None or record.check_in_at is None:
+            raise HTTPException(status.HTTP_409_CONFLICT, f"{employee.full_name} has not checked in today.")
+        if record.check_out_at is not None:
+            raise HTTPException(status.HTTP_409_CONFLICT, f"{employee.full_name} is already checked out today.")
+        changes = {"check_out_at": now}
+    svc.correct(db, record, actor, changes, reason, shift=svc.shift_on(employee, day))
+    db.flush()
+    audit.record(
+        db, f"attendance_marked_{body.action}", user=actor, entity="attendance", entity_id=record.id,
+        details={"employee": employee.employee_code, "date": str(day), "reason": reason}, request=request,
     )
     db.commit()
     return to_out(record)

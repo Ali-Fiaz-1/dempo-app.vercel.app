@@ -154,9 +154,10 @@ def test_kiosk_checks_in_then_out_and_ignores_strangers(client, admin, employee,
     assert stranger["recognised"] is False
     first = punch(person(1)).json()
     assert first["recognised"] and first["action"] == "check_in" and first["employee_name"] == emp["full_name"]
+    assert first["message"].startswith("Welcome") and "on time" in first["message"]  # 09:05 is inside the grace period
     clock.set("2026-12-16 18:02")
     second = punch(person(1), seed=12).json()
-    assert second["action"] == "check_out"
+    assert second["action"] == "check_out" and "Goodbye" in second["message"] and "worked 8 h" in second["message"]
     third = punch(person(1), seed=13).json()
     assert third["recognised"] and third["action"] is None and "already checked out" in third["message"]
     assert client.post(f"{FACE}/kiosk/challenge", headers=employee).status_code == 403

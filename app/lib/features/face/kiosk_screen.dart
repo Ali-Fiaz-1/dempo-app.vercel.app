@@ -72,7 +72,7 @@ class _KioskScreenState extends ConsumerState<KioskScreen> {
           _result = punch;
           _error = null;
         });
-        await Future<void>.delayed(const Duration(seconds: 4));
+        await Future<void>.delayed(const Duration(seconds: 5));
       } on FaceCameraException catch (e) {
         if (_live) setState(() => _status = e.message);
         await Future<void>.delayed(const Duration(seconds: 2));
@@ -127,10 +127,10 @@ class _KioskScreenState extends ConsumerState<KioskScreen> {
                         child: Column(
                           children: [
                             if (r != null) ...[
-                              Icon(ok ? Icons.check_circle_rounded : Icons.help_outline_rounded, size: 40, color: ok ? AppColors.accent : AppColors.warning),
+                              Icon(ok ? Icons.check_circle_rounded : Icons.help_outline_rounded, size: 64, color: ok ? AppColors.accent : AppColors.warning),
                               const SizedBox(height: 8),
-                              Text(r.message, textAlign: TextAlign.center, style: context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                              if (r.time != null) Text('${r.action == 'check_in' ? 'Checked in' : 'Checked out'} at ${r.time}', style: TextStyle(color: c.textSecondary)),
+                              Text(r.message, textAlign: TextAlign.center, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                              if (r.time != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${r.action == 'check_in' ? 'Checked in' : 'Checked out'} at ${r.time}', style: context.text.titleMedium?.copyWith(color: c.textSecondary))),
                             ] else
                               Text(_status, textAlign: TextAlign.center, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                             if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: const TextStyle(color: AppColors.danger))),

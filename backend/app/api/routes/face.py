@@ -151,6 +151,11 @@ def kiosk_punch(body: CaptureIn, user: Manager, request: Request, db: DbSession)
         return PunchOut(recognised=True, employee_name=employee.full_name, message=f"{employee.full_name}, you have already checked out today.")
     audit.record(db, f"face_{action}", user=user, entity="employee", entity_id=employee.id, details={"kiosk": True}, request=request)
     db.commit()
-    label = "Welcome" if action == "check_in" else "Goodbye"
-    return PunchOut(recognised=True, employee_name=employee.full_name, action=action, time_local=att.local_hhmm(at), message=f"{label}, {employee.full_name}.")
+    if action == "check_in":
+        late = result.late_minutes or 0
+        message = f"Welcome, {employee.full_name}." + (f" You are {late} minutes late today." if late > 0 else " You are on time.")
+    else:
+        minutes = int((result.check_out_at - result.check_in_at).total_seconds() // 60) if result.check_in_at and result.check_out_at else 0
+        message = f"Goodbye, {employee.full_name}." + (f" You worked {minutes // 60} h {minutes % 60} min today." if minutes > 0 else "")
+    return PunchOut(recognised=True, employee_name=employee.full_name, action=action, time_local=att.local_hhmm(at), message=message)
 
