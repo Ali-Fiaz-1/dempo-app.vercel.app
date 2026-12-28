@@ -37,7 +37,8 @@ class Settings(BaseSettings):
     smtp_password: str | None = None
     smtp_from: str = "DEMPO <no-reply@dempo.local>"
     app_base_url: str = "http://localhost:5000"  # where the web app lives; used in email links
-    set_password_hours: int = 48  # how long a new account's set-password link works
+    set_password_hours: int = 48  # old-style set-password link (accounts made before activation links)
+    activation_hours: int = 24  # how long a new account's activation link works
     reset_password_minutes: int = 30  # AUTH-05
 
     # AUTH-11: text shown on the first login. The final wording is supplied by the client.

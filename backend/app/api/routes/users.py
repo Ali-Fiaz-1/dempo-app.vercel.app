@@ -25,8 +25,9 @@ Deactivator = Annotated[User, Depends(require(P.USERS_DEACTIVATE, P.USERS_MANAGE
 
 def to_out(user: User) -> UserOut:
     out = UserOut.model_validate(user)
-    out.has_password = bool(user.password_hash)
+    out.has_password = bool(user.password_hash) and not user.activation_pending
     out.mfa_enabled = user.totp_enabled_at is not None
+    out.activation_pending = user.activation_pending
     out.employee_id = user.employee.id if user.employee else None
     out.employee_code = user.employee.employee_code if user.employee else None
     return out
@@ -130,11 +131,10 @@ def create_user(body: UserCreate, actor: CurrentUser, request: Request, db: DbSe
     audit.record(
         db, "user_created", user=actor, entity="user", entity_id=user.id, details={"email": address, "role": role.key}, request=request
     )
-    sent = account_service.send_set_password(db, user)
+    sent, generated = account_service.invite(db, user, temporary_password=body.initial_password or None)
     db.commit()
     db.refresh(user)
-    out = UserCreated(**to_out(user).model_dump(), email_sent=sent)
-    return out
+    return UserCreated(**to_out(user).model_dump(), email_sent=sent, temporary_password=generated)
 
 
 @router.get("/{user_id}", response_model=UserOut, dependencies=[Viewer], summary="One account")
@@ -225,14 +225,20 @@ def reset_mfa(user_id: uuid.UUID, actor: Annotated[User, Depends(require(P.USERS
     return to_out(user)
 
 
-@router.post("/{user_id}/resend-setup", response_model=UserCreated, summary="Send a new set-password email")
-def resend_setup(user_id: uuid.UUID, actor: CurrentUser, request: Request, db: DbSession) -> UserCreated:
+@router.post("/{user_id}/resend-setup", response_model=UserCreated, summary="Send a new activation link (or set-password link)")
+def resend_setup(
+    user_id: uuid.UUID, actor: CurrentUser, request: Request, db: DbSession, new_temporary_password: bool = False
+) -> UserCreated:
     user = _get(db, user_id)
     if not _can_manage(actor, user.role.key if user.role else ""):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You do not have permission to do this.")
     if not user.is_active:
         raise HTTPException(status.HTTP_409_CONFLICT, "This account is deactivated.")
-    sent = account_service.send_set_password(db, user)
+    generated: str | None = None
+    if user.activation_pending:
+        sent, generated = account_service.invite(db, user, new_temporary_password=new_temporary_password)
+    else:
+        sent = account_service.send_set_password(db, user)
     audit.record(db, "setup_email_resent", user=actor, entity="user", entity_id=user.id, request=request)
     db.commit()
-    return UserCreated(**to_out(user).model_dump(), email_sent=sent)
+    return UserCreated(**to_out(user).model_dump(), email_sent=sent, temporary_password=generated)

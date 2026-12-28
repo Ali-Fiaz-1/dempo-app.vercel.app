@@ -107,7 +107,7 @@ def begin_setup(db: Session, user: User) -> dict:
     return {"secret": secret, "otpauth_uri": uri}
 
 
-def enable(db: Session, user: User, code: str, request: Request | None) -> list[str]:
+def enable(db: Session, user: User, code: str, request: Request | None, *, commit: bool = True) -> list[str]:
     if user.totp_enabled_at:
         raise HTTPException(status.HTTP_409_CONFLICT, "Two-step sign-in is already on.")
     if not _secret_of(user):
@@ -118,7 +118,8 @@ def enable(db: Session, user: User, code: str, request: Request | None) -> list[
     user.totp_recovery = [_hash(c) for c in codes]
     user.totp_enabled_at = utcnow()
     audit.record(db, "mfa_enabled", user=user, entity="user", entity_id=user.id, request=request)
-    db.commit()
+    if commit:
+        db.commit()
     return codes
 
 

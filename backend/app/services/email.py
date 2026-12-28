@@ -58,6 +58,25 @@ def send_set_password_email(to: str, full_name: str, token: str) -> bool:
     )
 
 
+def send_activation_email(to: str, full_name: str, token: str, temporary_password: str | None = None) -> bool:
+    hours = settings.activation_hours
+    password_line = (
+        f"Your temporary password: {temporary_password}\n\n"
+        if temporary_password
+        else "Your administrator will give you your temporary password.\n\n"
+    )
+    return send_email(
+        to,
+        "Welcome to DEMPO: activate your account",
+        f"Hello {full_name},\n\nAn account was created for you in DEMPO. Your user name is this e-mail address: {to}\n\n"
+        f"{password_line}"
+        f"Open this link within {hours} hours (it works once, and only for this e-mail address) to activate your account:\n\n"
+        f"{link('activate', token)}\n\n"
+        "You will choose your own password and connect the Google Authenticator app. After that, every sign-in asks for a 6-digit code.\n\n"
+        "If you did not expect this email, you can ignore it.",
+    )
+
+
 def send_reset_password_email(to: str, full_name: str, token: str) -> bool:
     minutes = settings.reset_password_minutes
     return send_email(

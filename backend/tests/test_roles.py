@@ -1,7 +1,7 @@
 """AUTH-10: roles, permission checkboxes and custom roles."""
 
 from tests.conftest import login
-from tests.helpers import API, bearer, branch_id, find_user, last_token
+from tests.helpers import API, activate, bearer, branch_id, find_user
 
 
 def roles_by_key(client, headers):
@@ -41,8 +41,7 @@ def test_custom_role_can_be_assigned_and_works(client, admin):
         headers=admin,
     )
     assert made.status_code == 201, made.text
-    client.post(f"{API}/auth/reset-password", json={"token": last_token(), "new_password": "Audit@Pass99"})
-    session = login(client, "audit@dempo.test", "Audit@Pass99").json()
+    session = activate(client, "audit@dempo.test", made.json()["temporary_password"], "Audit@Pass99").json()
     headers = bearer(session["access_token"])
     assert client.get(f"{API}/audit-logs", headers=headers).status_code == 200
     assert client.get(f"{API}/users", headers=headers).status_code == 403

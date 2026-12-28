@@ -4,6 +4,8 @@ from app.api.deps import CurrentUser, DbSession
 from app.core.timeutil import utcnow
 from app.models import User
 from app.schemas.auth import (
+    ActivationDone,
+    ActivationSetupOut,
     LoginRequest,
     LoginResponse,
     MeOut,
@@ -19,6 +21,8 @@ from app.schemas.auth import (
 )
 from app.schemas.common import Message
 from app.schemas.users import (
+    ActivationCompleteRequest,
+    ActivationStartRequest,
     ChangePasswordRequest,
     ForgotPasswordRequest,
     MonitoringNotice,
@@ -56,6 +60,19 @@ def login(body: LoginRequest, request: Request, db: DbSession) -> LoginResponse 
     if tokens is None:  # two-step sign-in is on: the code comes next
         return MfaChallenge(mfa_token=mfa_service.make_token(user))
     return LoginResponse(**tokens.model_dump(), user=to_me(user))
+
+
+@router.post("/activate/start", response_model=ActivationSetupOut, summary="Activation link, step 1: check the details, get the authenticator key")
+def activate_start(body: ActivationStartRequest, request: Request, db: DbSession) -> ActivationSetupOut:
+    return ActivationSetupOut(**account_service.activation_start(db, body.token, body.email, body.temporary_password, request))
+
+
+@router.post("/activate/complete", response_model=ActivationDone, summary="Activation link, step 2: own password and first authenticator code")
+def activate_complete(body: ActivationCompleteRequest, request: Request, db: DbSession) -> ActivationDone:
+    user, codes, pair = account_service.activation_complete(
+        db, body.token, body.email, body.temporary_password, body.new_password, body.code, request
+    )
+    return ActivationDone(**pair.model_dump(), user=to_me(user), recovery_codes=codes)
 
 
 @router.post("/mfa/login", response_model=LoginResponse, summary="Second step of sign-in: the 6-digit code or a recovery code")

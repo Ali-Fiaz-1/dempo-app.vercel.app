@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +10,7 @@ import '../../core/permissions.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../auth/auth_controller.dart';
+import '../account/account_api.dart' show passwordProblem;
 import '../branches/branches_api.dart';
 import '../notifications/notifications_api.dart' show timeAgo;
 import 'roles_tab.dart';
@@ -114,10 +116,15 @@ class _AccountsTabState extends ConsumerState<_AccountsTab> {
     }
   }
 
-  Future<void> _resend(UserAccount u) async {
+  Future<void> _resend(UserAccount u, {bool newPassword = false}) async {
     try {
-      await ref.read(usersApiProvider).resendSetup(u.id);
-      if (mounted) AppToast.show(context, 'A new set-password link was sent to ${u.email}.', kind: ToastKind.success);
+      final r = await ref.read(usersApiProvider).resendSetup(u.id, newTemporaryPassword: newPassword);
+      if (!mounted) return;
+      if (r.temporaryPassword != null) {
+        await showCredentials(context, email: u.email, temporaryPassword: r.temporaryPassword!, emailSent: r.emailSent);
+      } else {
+        AppToast.show(context, u.activationPending ? 'A new activation link was sent to ${u.email}.' : 'A new set-password link was sent to ${u.email}.', kind: ToastKind.success);
+      }
     } on ApiException catch (e) {
       if (mounted) AppToast.show(context, e.message, kind: ToastKind.error);
     }
@@ -153,7 +160,7 @@ class _AccountsTabState extends ConsumerState<_AccountsTab> {
   Widget _row(UserAccount u, String myId) {
     final c = context.colors;
     final self = u.id == myId;
-    final last = !u.hasPassword ? 'Waiting to set a password' : (u.lastLoginAt == null ? 'Never signed in' : 'Last sign-in ${timeAgo(u.lastLoginAt!)}');
+    final last = u.activationPending ? 'Waiting for activation' : !u.hasPassword ? 'Waiting to set a password' : (u.lastLoginAt == null ? 'Never signed in' : 'Last sign-in ${timeAgo(u.lastLoginAt!)}');
     return HoverCard(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -186,11 +193,16 @@ class _AccountsTabState extends ConsumerState<_AccountsTab> {
                 if (v == 'edit') _form(u);
                 if (v == 'toggle') _toggle(u);
                 if (v == 'resend') _resend(u);
+                if (v == 'resend_new') _resend(u, newPassword: true);
                 if (v == 'mfa') _resetMfa(u);
               },
               itemBuilder: (_) => [
                 const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                if (!u.hasPassword) const PopupMenuItem(value: 'resend', child: Text('Resend set-password email')),
+                if (u.activationPending) ...const [
+                  PopupMenuItem(value: 'resend', child: Text('Resend activation link')),
+                  PopupMenuItem(value: 'resend_new', child: Text('New temporary password + link')),
+                ] else if (!u.hasPassword)
+                  const PopupMenuItem(value: 'resend', child: Text('Resend set-password email')),
                 if (!self && u.mfaEnabled && ref.read(currentUserProvider).can(Perm.usersManage)) const PopupMenuItem(value: 'mfa', child: Text('Turn off two-step sign-in')),
                 if (!self) PopupMenuItem(value: 'toggle', child: Text(u.isActive ? 'Deactivate' : 'Reactivate')),
               ],
@@ -306,6 +318,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
   late final _name = TextEditingController(text: widget.user?.fullName);
   late final _email = TextEditingController(text: widget.user?.email);
   late final _phone = TextEditingController(text: widget.user?.phone);
+  final _initial = TextEditingController();
   late String _role = widget.user?.roleKey ?? 'employee';
   late String? _branch = widget.user?.branch?.id;
   bool _saving = false;
@@ -316,6 +329,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
     _name.dispose();
     _email.dispose();
     _phone.dispose();
+    _initial.dispose();
     super.dispose();
   }
 
@@ -329,14 +343,22 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
     final branch = _role == 'super_admin' ? null : _branch;
     try {
       if (widget.user == null) {
-        final sent = await api.create(email: _email.text.trim(), fullName: _name.text.trim(), roleKey: _role, branchId: branch, phone: _phone.text.trim());
+        final made = await api.create(
+          email: _email.text.trim(),
+          fullName: _name.text.trim(),
+          roleKey: _role,
+          branchId: branch,
+          phone: _phone.text.trim(),
+          initialPassword: _initial.text,
+        );
         if (mounted) {
-          Navigator.of(context).pop(true);
-          AppToast.show(
+          await showCredentials(
             context,
-            sent ? 'Account created. A set-password email was sent.' : 'Account created. Email is not set up yet, so the link is only in the server log.',
-            kind: sent ? ToastKind.success : ToastKind.warning,
+            email: _email.text.trim(),
+            temporaryPassword: made.temporaryPassword ?? _initial.text,
+            emailSent: made.emailSent,
           );
+          if (mounted) Navigator.of(context).pop(true);
         }
       } else {
         await api.update(widget.user!.id, {
@@ -415,8 +437,15 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                 ],
                 if (widget.user == null) ...[
                   const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _initial,
+                    decoration: const InputDecoration(labelText: 'Temporary password (optional)', helperText: 'Leave empty and DEMPO makes one for you.'),
+                    validator: (v) => (v ?? '').isEmpty ? null : passwordProblem(v!),
+                  ),
+                  const SizedBox(height: 10),
                   Text(
-                    'We email a link so the person sets their own password. It works for 48 hours.',
+                    'We email an activation link (24 hours, works once, only for this e-mail address). You give the person the temporary password yourself. '
+                    'They choose their own password and connect Google Authenticator.',
                     style: TextStyle(color: context.colors.textMuted, fontSize: 12),
                   ),
                 ],
@@ -431,4 +460,62 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
       ],
     );
   }
+}
+
+
+/// Shown once after an account is created (or a new temporary password is made): the administrator hands this over in person.
+Future<void> showCredentials(BuildContext context, {required String email, required String temporaryPassword, required bool emailSent}) {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) {
+      final c = ctx.colors;
+      Widget row(String label, String value) => Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(color: c.surfaceHigh, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: c.border)),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: TextStyle(color: c.textMuted, fontSize: 12)),
+                      SelectableText(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    ],
+                  ),
+                ),
+                IconButton(tooltip: 'Copy', icon: const Icon(Icons.copy, size: 18), onPressed: () => Clipboard.setData(ClipboardData(text: value))),
+              ],
+            ),
+          );
+      return AlertDialog(
+        title: const Text('Account created'),
+        content: SizedBox(
+          width: 440,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                emailSent
+                    ? 'The activation link was e-mailed. It works for 24 hours, once, and only for this address.'
+                    : 'The e-mail could not be sent (e-mail is not set up on the server). Use Resend activation link once it is.',
+                style: TextStyle(color: emailSent ? c.textSecondary : AppColors.warning),
+              ),
+              const SizedBox(height: 14),
+              row('User name (e-mail)', email),
+              row('Temporary password', temporaryPassword),
+              Text(
+                'Give these two to the person yourself. The password is shown only now and is not in the e-mail. '
+                'They open the link, choose their own password and connect Google Authenticator.',
+                style: TextStyle(color: c.textMuted, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done'))],
+      );
+    },
+  );
 }

@@ -5,9 +5,12 @@ side is in `ADMIN-GUIDE.md`. What you see depends on your role: **Employee**, **
 
 ## 1. Getting started
 
-1. **Set your password.** Your administrator creates your account. You get an email with a link; open it and choose a password (at least 8
-   characters with upper case, lower case and a number). The link works once, for 48 hours.
-2. **Sign in** with your email and password. Tick *Remember me* to stay signed in for 30 days (otherwise 7). After 5 wrong passwords the account is
+1. **Activate your account.** Your administrator creates your account and gives you your user name (your email address) and a temporary
+   password. You also get an email with an activation link. Within **24 hours** open the link (it works once, and only with your own email
+   address), enter the temporary password and choose your own password (at least 8 characters with upper case, lower case and a number). Then
+   scan the picture with the **Google Authenticator** app, type the first 6-digit code and save your 8 recovery codes. If the link expired, ask
+   your administrator to send a new one.
+2. **Sign in** with your email and password, then the 6-digit code from the authenticator app. Tick *Remember me* to stay signed in for 30 days (otherwise 7). After 5 wrong passwords the account is
    locked for 15 minutes. *Forgot password?* sends a new link that works once, for 30 minutes.
 3. **Read the monitoring notice** the first time. It says what is measured (posture and activity through the camera) and that only scores and
    events are kept, never video. You must accept it to continue.
@@ -79,7 +82,7 @@ All branches. HR has no live board (it is about people, not monitoring). HR can:
 - **Monthly salary** — a field in the employee form (Rs). Only the person, HR and the Super Admin can see it; branch managers cannot. It feeds the employee's *My Wallet*.
 - **Documents** on each employee (contract, ID copy and so on): upload and download (PDF, JPG or PNG, up to 10 MB each).
 - **Register faces** — see who has registered their face; reset one person's face if their look changed.
-- **Accounts & access** — create **Employee** accounts, resend the set-password email, deactivate and reactivate users.
+- **Accounts & access** — create **Employee** accounts, resend the activation link (or make a new temporary password), deactivate and reactivate users.
 - **Shifts & holidays** — shifts per branch (start, end, grace minutes) and the holiday list per branch.
 - **Attendance, Leave, Announcements, Scores, Reports, Alerts, Suggestions** as the manager, but for every branch.
 - **Corrections and Roster** (Attendance page) — approve or reject correction requests and shift swaps; in *Roster* tap a day to give someone another shift or a rest day (from today on).

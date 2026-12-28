@@ -259,7 +259,7 @@ async def import_employees(
     )
     db.commit()
     for account in accounts:
-        account_service.send_set_password(db, account)
+        account_service.invite(db, account, email_the_password=True)  # bulk: the temporary password is in the e-mail
     db.commit()
     result.created = len(creates)
     result.invited = len(accounts)

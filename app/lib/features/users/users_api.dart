@@ -15,6 +15,7 @@ class UserAccount {
         branch = j['branch'] == null ? null : BranchRef.fromJson(j['branch'] as Map<String, dynamic>),
         isActive = j['is_active'] as bool,
         hasPassword = j['has_password'] as bool? ?? false,
+        activationPending = j['activation_pending'] as bool? ?? false,
         mfaEnabled = j['mfa_enabled'] as bool? ?? false,
         lastLoginAt = DateTime.tryParse(j['last_login_at'] as String? ?? '');
 
@@ -28,7 +29,16 @@ class UserAccount {
   final BranchRef? branch;
   final bool isActive;
   final bool hasPassword;
+  final bool activationPending; // created, but the person has not finished the activation link yet
   final DateTime? lastLoginAt;
+}
+
+/// What came back when an account was created or its link was sent again.
+class AccountInvite {
+  const AccountInvite(this.emailSent, this.temporaryPassword);
+
+  final bool emailSent;
+  final String? temporaryPassword; // only when the server made the password: shown once
 }
 
 class RoleDetail {
@@ -79,23 +89,34 @@ class UsersApi {
     );
   }
 
-  /// Returns whether the set-password email could be sent.
-  Future<bool> create({required String email, required String fullName, required String roleKey, String? branchId, String? phone}) async {
+  /// Returns whether the activation e-mail could be sent, and the temporary password when the server made one.
+  Future<AccountInvite> create({
+    required String email,
+    required String fullName,
+    required String roleKey,
+    String? branchId,
+    String? phone,
+    String? initialPassword,
+  }) async {
     final d = await _api.post('/users', data: {
       'email': email,
       'full_name': fullName,
       'role_key': roleKey,
       'branch_id': branchId,
       'phone': (phone ?? '').isEmpty ? null : phone,
+      if ((initialPassword ?? '').isNotEmpty) 'initial_password': initialPassword,
     }) as Map<String, dynamic>;
-    return d['email_sent'] as bool? ?? false;
+    return AccountInvite(d['email_sent'] as bool? ?? false, d['temporary_password'] as String?);
   }
 
   Future<void> update(String id, Map<String, dynamic> body) => _api.patch('/users/$id', data: body);
 
   Future<void> setActive(String id, bool active) => _api.post('/users/$id/${active ? 'activate' : 'deactivate'}');
 
-  Future<void> resendSetup(String id) => _api.post('/users/$id/resend-setup');
+  Future<AccountInvite> resendSetup(String id, {bool newTemporaryPassword = false}) async {
+    final d = await _api.post('/users/$id/resend-setup${newTemporaryPassword ? '?new_temporary_password=true' : ''}') as Map<String, dynamic>;
+    return AccountInvite(d['email_sent'] as bool? ?? false, d['temporary_password'] as String?);
+  }
 
   Future<void> resetMfa(String id) => _api.post('/users/$id/mfa/reset');
 

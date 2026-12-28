@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/account/monitoring_notice_screen.dart';
+import '../features/account/activate_screen.dart';
 import '../features/account/set_password_screen.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/auth/forgot_password_screen.dart';
@@ -54,7 +55,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     debugLogDiagnostics: kDebugMode,
     redirect: (context, state) {
       final location = state.matchedLocation;
-      final isLink = location == '/set-password' || location == '/reset-password';
+      final isLink = location == '/set-password' || location == '/reset-password' || location == '/activate';
       final isPublic = location == '/login' || location == '/forgot-password' || isLink;
       final current = auth.value;
 
@@ -84,6 +85,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/reset-password',
         pageBuilder: (_, state) => page(SetPasswordScreen(token: state.uri.queryParameters['token'], isNewAccount: false)),
       ),
+      GoRoute(path: '/activate', pageBuilder: (_, state) => page(ActivateScreen(token: state.uri.queryParameters['token']))),
       GoRoute(path: '/monitoring-notice', pageBuilder: (_, _) => page(const MonitoringNoticeScreen())),
       GoRoute(path: '/wall', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('wall'), load: wall.loadLibrary, build: () => wall.WallScreen()))),
       ShellRoute(

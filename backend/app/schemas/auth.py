@@ -88,3 +88,11 @@ class MfaDisableIn(BaseModel):
 
 class MfaRecoveryOut(BaseModel):
     recovery_codes: list[str]
+
+
+class ActivationSetupOut(MfaSetupOut):
+    full_name: str
+
+
+class ActivationDone(LoginResponse):
+    recovery_codes: list[str]

@@ -132,7 +132,7 @@ def test_import_creates_employees_and_invites(client, hr, admin):
     found = client.get(f"{API}/employees", params={"search": "Zara"}, headers=hr).json()["items"][0]
     assert found["department"]["name"] == "Engineering" and found["joining_date"] == "2026-12-01" and found["employee_code"].startswith("EMP")
     assert find_user(client, admin, "omar@example.com")["role"]["key"] == "employee"
-    assert len(mail.outbox) == 2 and "set-password" in mail.outbox[-1]["body"]
+    assert len(mail.outbox) == 2 and "/#/activate?token=" in mail.outbox[-1]["body"] and "temporary password:" in mail.outbox[-1]["body"]
 
 
 def test_excel_file_imports_too(client, hr):

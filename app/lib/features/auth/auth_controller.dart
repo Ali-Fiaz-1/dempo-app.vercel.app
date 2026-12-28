@@ -68,6 +68,9 @@ class AuthController extends Notifier<AuthState> {
     await _finishLogin(data);
   }
 
+  /// The activation link signs the person in with the tokens it returns.
+  Future<void> signInWith(Map<String, dynamic> data) => _finishLogin(data);
+
   Future<void> _finishLogin(Map<String, dynamic> data) async {
     await ref.read(tokenStorageProvider).save(
           accessToken: data['access_token'] as String,

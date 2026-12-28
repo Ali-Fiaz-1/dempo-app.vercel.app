@@ -7,8 +7,9 @@ from sqlalchemy import select
 from app.core.timeutil import utcnow
 from app.models import PasswordToken
 from app.services import email as mail
+from app.services import mfa_service
 from tests.conftest import PASSWORD, login
-from tests.helpers import API, bearer, branch_id, find_employee, find_user, last_token
+from tests.helpers import API, activate, bearer, branch_id, find_employee, find_user, last_token
 
 NEW_PASSWORD = "Fresh@Pass99"
 
@@ -22,7 +23,7 @@ def create(client, headers, **overrides):
 # ------------------------------------------------------------------ AUTH-01 create accounts
 
 
-def test_admin_creates_account_and_set_password_email_is_sent(client, admin):
+def test_admin_creates_account_and_activation_email_is_sent(client, admin):
     response = create(client, admin, email="New.Manager@dempo.test", branch_id=branch_id(client, admin, "KHI"))
     assert response.status_code == 201, response.text
     data = response.json()
@@ -32,7 +33,9 @@ def test_admin_creates_account_and_set_password_email_is_sent(client, admin):
     assert data["email_sent"] is False  # no SMTP server in tests; the email is only logged
     assert len(mail.outbox) == 1
     assert mail.outbox[0]["to"] == "new.manager@dempo.test"
-    assert "/#/set-password?token=" in mail.outbox[0]["body"]
+    assert "/#/activate?token=" in mail.outbox[0]["body"]
+    assert data["activation_pending"] is True and data["temporary_password"]  # made by the server, shown once
+    assert data["temporary_password"] not in mail.outbox[0]["body"]  # handed over by the administrator, not by e-mail
 
 
 def test_duplicate_email_is_rejected(client, admin):
@@ -84,42 +87,85 @@ def test_list_users_with_filters(client, admin, hr, manager_lhr):
 # ------------------------------------------------------------------ set / reset password (AUTH-01, AUTH-05, AUTH-09)
 
 
-def test_new_account_sets_password_with_the_link_and_can_sign_in(client, admin):
-    create(client, admin, branch_id=branch_id(client, admin, "KHI"))
-    assert login(client, "new.manager@dempo.test", NEW_PASSWORD).status_code == 401  # no password yet
-    token = last_token()
-    done = client.post(f"{API}/auth/reset-password", json={"token": token, "new_password": NEW_PASSWORD})
+def _make(client, admin, **overrides):
+    created = create(client, admin, branch_id=branch_id(client, admin, "KHI"), **overrides).json()
+    return created, created["temporary_password"]
+
+
+def test_new_account_is_activated_with_the_link_and_then_needs_a_code_at_every_sign_in(client, admin):
+    created, temp = _make(client, admin)
+    email = "new.manager@dempo.test"
+    blocked = login(client, email, temp)
+    assert blocked.status_code == 403 and "not activated" in blocked.text  # the temporary password alone never signs in
+    done = activate(client, email, temp, NEW_PASSWORD)
     assert done.status_code == 200, done.text
-    assert login(client, "new.manager@dempo.test", NEW_PASSWORD).status_code == 200
+    body = done.json()
+    assert body["access_token"] and len(body["recovery_codes"]) == 8 and body["user"]["mfa_enabled"] is True
+    assert login(client, email, temp).status_code == 401  # the temporary password is gone
+    challenge = login(client, email, NEW_PASSWORD)
+    assert challenge.status_code == 200 and "mfa_token" in challenge.json() and "access_token" not in challenge.json()
 
 
-def test_link_works_once_and_weak_password_does_not_use_it_up(client, admin):
-    create(client, admin, branch_id=branch_id(client, admin, "KHI"))
+def test_activation_needs_the_right_email_and_temporary_password(client, admin):
+    created, temp = _make(client, admin)
     token = last_token()
-    assert client.post(f"{API}/auth/reset-password", json={"token": token, "new_password": "weak"}).status_code == 422
-    assert client.post(f"{API}/auth/reset-password", json={"token": token, "new_password": NEW_PASSWORD}).status_code == 200
-    assert client.post(f"{API}/auth/reset-password", json={"token": token, "new_password": "Another@Pass1"}).status_code == 400
+    base = {"token": token, "email": "new.manager@dempo.test", "temporary_password": temp}
+    assert client.post(f"{API}/auth/activate/start", json={**base, "email": "someone.else@dempo.test"}).status_code == 400
+    assert client.post(f"{API}/auth/activate/start", json={**base, "temporary_password": "Wrong@Pass1"}).status_code == 400
+    assert client.post(f"{API}/auth/activate/start", json={**base, "token": "not-a-real-token-at-all"}).status_code == 400
+    assert client.post(f"{API}/auth/activate/start", json=base).status_code == 200
+
+
+def test_link_works_once_and_a_weak_password_or_wrong_code_does_not_use_it_up(client, admin):
+    created, temp = _make(client, admin)
+    email, token = "new.manager@dempo.test", last_token()
+    started = client.post(f"{API}/auth/activate/start", json={"token": token, "email": email, "temporary_password": temp}).json()
+    base = {"token": token, "email": email, "temporary_password": temp, "code": mfa_service.code_at(started["secret"], mfa_service.current_step())}
+    assert client.post(f"{API}/auth/activate/complete", json={**base, "new_password": "weak"}).status_code == 422
+    assert client.post(f"{API}/auth/activate/complete", json={**base, "new_password": temp}).status_code == 422
+    assert client.post(f"{API}/auth/activate/complete", json={**base, "new_password": NEW_PASSWORD, "code": "000000"}).status_code == 422
+    assert client.post(f"{API}/auth/activate/complete", json={**base, "new_password": NEW_PASSWORD}).status_code == 200
+    assert client.post(f"{API}/auth/activate/start", json={"token": token, "email": email, "temporary_password": temp}).status_code == 400
+
+
+def test_the_activation_link_cannot_be_used_as_a_password_reset(client, admin):
+    _made, _temp = _make(client, admin)
+    stolen = client.post(f"{API}/auth/reset-password", json={"token": last_token(), "new_password": NEW_PASSWORD})
+    assert stolen.status_code == 400  # it would skip the authenticator step
 
 
 def test_expired_link_is_rejected(client, admin, db_session):
-    create(client, admin, branch_id=branch_id(client, admin, "KHI"))
+    created, temp = _make(client, admin)
     token = last_token()
     with db_session() as db:
         for row in db.scalars(select(PasswordToken)):
             row.expires_at = utcnow() - timedelta(minutes=1)
         db.commit()
-    assert client.post(f"{API}/auth/reset-password", json={"token": token, "new_password": NEW_PASSWORD}).status_code == 400
-    assert client.post(f"{API}/auth/reset-password", json={"token": "not-a-real-token-at-all", "new_password": NEW_PASSWORD}).status_code == 400
+    body = {"token": token, "email": "new.manager@dempo.test", "temporary_password": temp}
+    assert client.post(f"{API}/auth/activate/start", json=body).status_code == 400
+    assert login(client, "new.manager@dempo.test", temp).status_code == 403  # still waiting; the administrator resends
 
 
 def test_resend_gives_a_new_link_and_the_old_one_stops_working(client, admin):
-    created = create(client, admin, branch_id=branch_id(client, admin, "KHI")).json()
+    created, temp = _make(client, admin)
     first = last_token()
-    assert client.post(f"{API}/users/{created['id']}/resend-setup", headers=admin).status_code == 200
+    resent = client.post(f"{API}/users/{created['id']}/resend-setup", headers=admin)
+    assert resent.status_code == 200 and resent.json()["temporary_password"] is None  # the same password stays
     second = last_token()
     assert first != second
-    assert client.post(f"{API}/auth/reset-password", json={"token": first, "new_password": NEW_PASSWORD}).status_code == 400
-    assert client.post(f"{API}/auth/reset-password", json={"token": second, "new_password": NEW_PASSWORD}).status_code == 200
+    body = {"email": "new.manager@dempo.test", "temporary_password": temp}
+    assert client.post(f"{API}/auth/activate/start", json={**body, "token": first}).status_code == 400
+    assert client.post(f"{API}/auth/activate/start", json={**body, "token": second}).status_code == 200
+
+
+def test_administrator_can_choose_the_temporary_password_or_make_a_new_one(client, admin):
+    created = create(client, admin, branch_id=branch_id(client, admin, "KHI"), initial_password="Given@Pass77").json()
+    assert created["temporary_password"] is None
+    again = client.post(f"{API}/users/{created['id']}/resend-setup?new_temporary_password=true", headers=admin).json()
+    assert again["temporary_password"] and again["temporary_password"] != "Given@Pass77"
+    assert activate(client, "new.manager@dempo.test", again["temporary_password"], NEW_PASSWORD).status_code == 200
+    weak = create(client, admin, email="x.weak@dempo.test", branch_id=branch_id(client, admin, "KHI"), initial_password="weak")
+    assert weak.status_code == 422
 
 
 def test_forgot_password_does_not_reveal_which_emails_exist(client):

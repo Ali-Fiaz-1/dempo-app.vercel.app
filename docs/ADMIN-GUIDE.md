@@ -12,7 +12,7 @@ departments, shifts, holidays and employees. This is the full order, including w
 2. **Branches** — add each branch: name, code, city, working days (Lahore: Monday to Saturday), hours, and the **office network**
    (public IP or range; check-in from outside it can be refused). Choose how people check in: **button**, **face or button**, or **face** only.
 3. **Departments, shifts, holidays** (Shifts & holidays): a shift has a start, an end and **grace minutes**; late = check-in after start + grace.
-4. **Users** (Accounts & access): create the managers and HR. A set-password email goes out; if email is not connected yet, see 6.
+4. **Users** (Accounts & access): create the managers and HR. DEMPO shows a temporary password once (or you type one): give it to the person yourself. An activation link (24 hours, works once, only for that email address) is e-mailed; the person sets their own password and connects Google Authenticator, and every later sign-in asks for a code. If email is not connected yet, see 6.
 5. **Employees**: add one by one or **Import** a CSV or Excel file (use the template; nothing is saved while a row has an error). Then create each person's login in
    Accounts & access with the **same email**, which links the account to the employee.
 6. **Cameras** (Cameras): see 4.
@@ -72,7 +72,7 @@ Every user has the headset icon (top bar): text and voice help, answers from `US
 - Alerts come from rules (inactivity, posture, score drop, camera offline, restricted area, lateness, overwork). The same alert is not repeated inside the repeat limit.
   A manager *acknowledges* an alert; that is recorded.
 - **Push**: set the VAPID keys on the server (`python backend/scripts/make_vapid_keys.py`, keep the private key secret). Users switch it on themselves in Alerts.
-- **Email**: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. Until then emails (set-password, reset, critical alerts) are only written to the log.
+- **Email**: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`. For Gmail use `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, your address as `SMTP_USER` and `SMTP_FROM`, a Google **app password** as `SMTP_PASSWORD`, and `APP_BASE_URL` (the app address). Until then emails (activation, reset, critical alerts) are only written to the log.
 - **Scheduler**: every 5 minutes the time-based alert rules; every night (after 00:10) close the day (Absent, automatic check-out), finalise scores, run the AI suggestion
   rules and the retention clean-up. Look for `job_tick` and `job_nightly` in the Activity history. A failed run shows `*_failed` with the reason. Super Admin can run one by hand:
   `POST /api/v1/system/run/nightly`. On Vercel staging the same jobs run from cron and need `CRON_SECRET`.

@@ -80,6 +80,15 @@ def login(db: Session, email: str, password: str, remember_me: bool, request: Re
         db.commit()
         raise HTTPException(status.HTTP_403_FORBIDDEN, "This account is deactivated. Contact your administrator.")
 
+    if user.activation_pending:
+        audit.record(db, "login_failed", user=user, details={"reason": "not_activated"}, request=request)
+        db.commit()
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Your account is not activated yet. Open the activation link from your e-mail (it works for 24 hours). "
+            "If it has expired, ask your administrator to send a new one.",
+        )
+
     if user.role is None:
         audit.record(db, "login_failed", user=user, details={"reason": "no_role"}, request=request)
         db.commit()

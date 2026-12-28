@@ -16,6 +16,26 @@ class AccountApi {
     return data['detail'] as String;
   }
 
+  /// Activation link, step 1: returns the key for the authenticator app (and the person's name).
+  Future<Map<String, dynamic>> activateStart({required String token, required String email, required String temporaryPassword}) async =>
+      await _api.post('/auth/activate/start', data: {'token': token, 'email': email, 'temporary_password': temporaryPassword}) as Map<String, dynamic>;
+
+  /// Step 2: own password + first code. Returns the tokens, the user and the recovery codes.
+  Future<Map<String, dynamic>> activateComplete({
+    required String token,
+    required String email,
+    required String temporaryPassword,
+    required String newPassword,
+    required String code,
+  }) async =>
+      await _api.post('/auth/activate/complete', data: {
+        'token': token,
+        'email': email,
+        'temporary_password': temporaryPassword,
+        'new_password': newPassword,
+        'code': code,
+      }) as Map<String, dynamic>;
+
   Future<void> changePassword(String current, String next) =>
       _api.post('/auth/change-password', data: {'current_password': current, 'new_password': next});
 
