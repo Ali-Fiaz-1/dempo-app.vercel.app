@@ -414,9 +414,9 @@ class _TopBar extends ConsumerWidget {
       decoration: BoxDecoration(color: c.background, border: Border(bottom: BorderSide(color: c.border))),
       child: Row(
         children: [
-          if (phone) ...[const BrandMark(size: 28, showName: false), const SizedBox(width: 12)],
-          // Breadcrumb: the page header below carries the big title.
-          Expanded(
+          if (phone) ...[const BrandMark(size: 28), const Spacer()],
+          // Breadcrumb: the page header below carries the big title. On a phone the title is shown only once, in the page.
+          if (!phone) Expanded(
             child: Text.rich(
               TextSpan(
                 children: [

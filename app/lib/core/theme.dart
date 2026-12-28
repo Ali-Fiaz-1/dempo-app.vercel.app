@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Brand and status colours. They are the same in the light and dark theme.
 class AppColors {
@@ -176,9 +175,11 @@ ThemeData buildTheme(Brightness brightness) {
     outline: c.border,
     outlineVariant: c.border,
   );
-  final base = ThemeData(useMaterial3: true, brightness: brightness, colorScheme: scheme, scaffoldBackgroundColor: c.background);
+  final base = ThemeData(fontFamily: 'PlusJakartaSans', useMaterial3: true, brightness: brightness, colorScheme: scheme, scaffoldBackgroundColor: c.background);
 
-  final text = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(bodyColor: c.textPrimary, displayColor: c.textPrimary);
+  final text = base.textTheme.apply(fontFamily: 'PlusJakartaSans', bodyColor: c.textPrimary, displayColor: c.textPrimary);
+  // Styles written by hand must name the font, or bold text falls back to the browser's default font.
+  const family = 'PlusJakartaSans';
 
   OutlineInputBorder border(Color color, [double width = 1]) => _SoftInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -211,9 +212,9 @@ ThemeData buildTheme(Brightness brightness) {
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       constraints: const BoxConstraints(minHeight: 54), // search boxes and dropdowns in one row get the same height
-      hintStyle: TextStyle(color: c.textMuted),
-      labelStyle: TextStyle(color: c.textSecondary),
-      floatingLabelStyle: TextStyle(color: c.textSecondary, fontWeight: FontWeight.w600),
+      hintStyle: TextStyle(fontFamily: family, color: c.textMuted),
+      labelStyle: TextStyle(fontFamily: family, color: c.textSecondary),
+      floatingLabelStyle: TextStyle(fontFamily: family, color: c.textSecondary, fontWeight: FontWeight.w600),
       prefixIconColor: c.textSecondary,
       suffixIconColor: c.textSecondary,
       border: border(c.border),
@@ -229,7 +230,7 @@ ThemeData buildTheme(Brightness brightness) {
         minimumSize: const Size(0, 46),
         padding: const EdgeInsets.symmetric(horizontal: 20),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: family, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -283,7 +284,7 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: c.surfaceHigh,
-      contentTextStyle: TextStyle(color: c.textPrimary),
+      contentTextStyle: TextStyle(fontFamily: family, color: c.textPrimary),
       behavior: SnackBarBehavior.floating,
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -295,7 +296,7 @@ ThemeData buildTheme(Brightness brightness) {
         (s) => IconThemeData(color: s.contains(WidgetState.selected) ? AppColors.primary : c.textSecondary),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => TextStyle(
+        (s) => TextStyle(fontFamily: family, 
           fontSize: 11,
           fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
           color: s.contains(WidgetState.selected) ? c.textPrimary : c.textSecondary,
