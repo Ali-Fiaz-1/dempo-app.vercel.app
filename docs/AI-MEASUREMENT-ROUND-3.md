@@ -1,5 +1,8 @@
 # AI measurement, round 3: a busy office (28 Dec 2026)
 
+**Update (round 4):** the app now reads each picture twice, at 1280 and at 640. Found and posture numbers here are unchanged; the time per
+picture is now about 0.8 s, so plan one camera per laptop at one picture per second. See `AI-MEASUREMENT-ROUND-4.md`.
+
 **Question:** can the camera AI handle a wide view of a full office, like a camera high on the wall?
 
 **Material:** one public video, "Open office space" (Mixkit free licence, source in `ai/samples/round3/SOURCES.md`). Two moments of it

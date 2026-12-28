@@ -51,9 +51,9 @@ Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
 5. **Check a real camera first:** on the AI computer run `python -m dempo_ai.check` (it tests the server, token, camera address, picture quality, people and seats and tells you what to fix). The whole real-camera procedure is in `docs/CAMERA-TEST-SHEET.md`.
 6. `BACKEND_URL` is the API address and ends with `/api/v1`. When DEMPO runs in the cloud, the server cannot reach an office camera: the *Connection test* button then says so and does not mark the camera offline; the AI program in the office turns it Online. To draw areas on an IP camera, press *Get picture from camera* in the area editor: the AI program sends one still picture (kept 24 hours, deletable).
 
-A laptop without a graphics card needs about 0.45 s per camera picture, so plan at most two cameras at one picture per second on it; test with the real cameras at handover.
+A laptop without a graphics card needs about 0.8 s per camera picture, so plan one camera at one picture per second on it (two cameras at one picture every two seconds); test with the real cameras at handover.
 Put each camera close to the desks: on a wide office view 29 of 31 near people were found but only 7 of 20 in the far rows (`docs/AI-MEASUREMENT-ROUND-3.md`). Measured accuracy (AI rounds 1 and 2, public clips) is in `docs/AI-MEASUREMENT-ROUND-2.md`;
-posture 75% and movement 50% were below the 80% target, so treat the AI score as a helper and keep human review on. A later test of working / idle on new clips was right only 4 times in 9 (`docs/AI-MEASUREMENT-ROUND-4.md`): until it is proven, consider a lower *Active time* weight in Settings > Scoring. **My webcam** is an alternative
+posture 75% and movement 50% were below the 80% target, so treat the AI score as a helper and keep human review on. A later test of working / idle on new clips was right only 3 times in 6 and 6 times in 9 (`docs/AI-MEASUREMENT-ROUND-4.md`): until it is proven, consider a lower *Active time* weight in Settings > Scoring. **My webcam** is an alternative
 for people at a computer.
 
 Live screen and webcam viewing between browsers needs a relay on most networks: set the Cloudflare TURN key (or your own TURN server) in the server settings (`.env.prod`).

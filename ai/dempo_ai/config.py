@@ -13,8 +13,8 @@ class Settings(BaseSettings):
     # YOLOv8 pose model. "yolov8n-pose.pt" is downloaded by Ultralytics on first use (about 6.5 MB).
     pose_model: str = "yolov8n-pose.pt"
     # The picture is scaled to this many pixels for the model. 1280 found 36 of 51 people in a busy office, 640 only 15
-    # (measurement round 3). It takes about three times as long (0.44 s against 0.14 s
-    # per picture on a laptop without a graphics card); use 640 on a slow computer with one person close to the camera.
+    # (measurement round 3). Above 640 the picture is also read at 640 for near people, whose body points are better there
+    # (round 4). Together about 0.8 s a picture without a graphics card.
     pose_image_size: int = 1280
     # POST-05: detections below this confidence are "Uncertain".
     min_person_confidence: float = 0.5

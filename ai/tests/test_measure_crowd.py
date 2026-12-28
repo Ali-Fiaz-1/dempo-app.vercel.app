@@ -1,6 +1,7 @@
 from dempo_ai.config import Settings
 from dempo_ai.keypoints import KEYPOINT_NAMES, Keypoint, PersonPose
 from dempo_ai.measure_crowd import head_point, match
+from dempo_ai.pose import merge_sizes
 
 
 def person(x, y, confidence=0.9):
@@ -20,3 +21,12 @@ def test_without_a_visible_face_the_top_of_the_box_is_the_head():
 def test_the_large_picture_size_is_the_default(monkeypatch):
     monkeypatch.delenv("POSE_IMAGE_SIZE", raising=False)
     assert Settings(_env_file=None).pose_image_size == 1280
+
+
+def test_near_people_come_from_the_small_picture_and_far_people_from_the_big_one():
+    def box(x1, y1, x2, y2, confidence):
+        return PersonPose(box=(x1, y1, x2, y2), confidence=confidence, keypoints=[])
+
+    near_small, near_large, far_large = box(0, 100, 200, 600, 0.9), box(5, 105, 205, 600, 0.8), box(600, 50, 640, 150, 0.7)
+    merged = merge_sizes([near_large, far_large], [near_small], frame_height=720)
+    assert merged == [near_small, far_large]
