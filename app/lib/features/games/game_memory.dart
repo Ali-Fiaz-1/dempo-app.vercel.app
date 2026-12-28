@@ -4,12 +4,14 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
+import 'games_screen.dart';
 
 /// Memory match: find the 8 pairs with as few turns as you can. Score = 500 minus 15 per turn minus 1 per second (at least 10).
 class MemoryGame extends StatefulWidget {
-  const MemoryGame({super.key, required this.onFinished});
+  const MemoryGame({super.key, required this.onFinished, this.best = 0});
 
   final void Function(int score) onFinished;
+  final int best;
 
   @override
   State<MemoryGame> createState() => _MemoryGameState();
@@ -17,6 +19,7 @@ class MemoryGame extends StatefulWidget {
 
 class _MemoryGameState extends State<MemoryGame> {
   static const _icons = [Icons.star, Icons.favorite, Icons.bolt, Icons.cloud, Icons.pets, Icons.eco, Icons.coffee, Icons.rocket_launch];
+  static const _tints = [Color(0xFFF5B301), Color(0xFFEF4565), Color(0xFF2F6BFF), Color(0xFF22B8E6), Color(0xFFD957C8), Color(0xFF14B88A), Color(0xFFF97316), Color(0xFF8B5CF6)];
   late List<int> _cards;
   final Set<int> _open = {};
   final Set<int> _done = {};
@@ -48,12 +51,13 @@ class _MemoryGameState extends State<MemoryGame> {
     _won = false;
     _locked = false;
     _clock?.cancel();
-    _clock = Timer.periodic(const Duration(seconds: 1), (_) => setState(() => _seconds++));
+    _clock = null;
     setState(() {});
   }
 
   void _flip(int i) {
     if (_locked || _won || _open.contains(i) || _done.contains(i)) return;
+    _clock ??= Timer.periodic(const Duration(seconds: 1), (_) => setState(() => _seconds++)); // the clock starts with the first card
     setState(() => _open.add(i));
     if (_open.length < 2) return;
     _turns++;
@@ -85,9 +89,10 @@ class _MemoryGameState extends State<MemoryGame> {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Column(children: [
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text('Turns: $_turns   Time: ${_seconds}s', style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-        const SizedBox(width: 16),
+      Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 8, children: [
+        StatPill('Turns', '$_turns'),
+        StatPill('Time', '${_seconds}s'),
+        StatPill('Best', '${widget.best}'),
         OutlinedButton.icon(onPressed: _restart, icon: const Icon(Icons.refresh, size: 18), label: const Text('New game')),
       ]),
       const SizedBox(height: 8),
@@ -113,7 +118,7 @@ class _MemoryGameState extends State<MemoryGame> {
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: c.border),
                       ),
-                      child: (_open.contains(i) || _done.contains(i)) ? Icon(_icons[_cards[i]], size: 32, color: _done.contains(i) ? AppColors.accent : AppColors.primary) : Icon(Icons.help_outline, color: c.textMuted),
+                      child: (_open.contains(i) || _done.contains(i)) ? Icon(_icons[_cards[i]], size: 34, color: _tints[_cards[i]]) : Icon(Icons.help_outline, color: c.textMuted),
                     ),
                   ),
               ],

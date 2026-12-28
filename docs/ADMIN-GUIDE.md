@@ -33,7 +33,7 @@ Sessions: 15-minute access token, refreshed for 7 days (30 with Remember me).
 | Tab | What it controls |
 |---|---|
 | **Setup** | The checklist above. |
-| **Company** | Company name, legal name, contact email, phone, website and head office address. |
+| **Company** | Company name, legal name, contact email, phone, website and head office address. It also has the *Break games* switch: turn it off and the Games page says games are switched off and no scores are saved. |
 | **Branding** | Logo (PNG, JPG or WebP, up to 200 KB) and brand colour, shown on the sign-in page. |
 | **Scoring** | Weights of the daily score (attendance, posture, activity, tasks; must total 100), the bands, the low-performer line and the goal, valid **from a date you choose**. Older scores change only when you press *Work out again* (up to 3 months). |
 | **Camera rules** | **Threshold profiles**: the limits the cameras use to judge posture and activity, per position or department. One position can be in only one profile. |

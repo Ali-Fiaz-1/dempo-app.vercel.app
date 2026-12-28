@@ -7,9 +7,10 @@ import 'games_screen.dart';
 
 /// 2048: slide the tiles, join equal numbers. Score = the sum of the joined tiles.
 class Game2048 extends StatefulWidget {
-  const Game2048({super.key, required this.onFinished});
+  const Game2048({super.key, required this.onFinished, this.best = 0});
 
   final void Function(int score) onFinished;
+  final int best;
 
   @override
   State<Game2048> createState() => _Game2048State();
@@ -122,8 +123,8 @@ class _Game2048State extends State<Game2048> {
 
   Color _tile(int v) {
     if (v == 0) return context.colors.background;
-    final t = (log(v) / log(2) - 1) / 10; // 2 -> 0 ... 2048 -> 1
-    return Color.lerp(AppColors.info, AppColors.purple, t.clamp(0, 1).toDouble())!;
+    const steps = [Color(0xFF3B5B9D), Color(0xFF2F6BFF), Color(0xFF1E9BE8), Color(0xFF14B8A6), Color(0xFF14B88A), Color(0xFF84CC16), Color(0xFFF59F0A), Color(0xFFF97316), Color(0xFFEF4565), Color(0xFFD957C8), Color(0xFF8B5CF6)];
+    return steps[(log(v) / log(2)).round().clamp(1, 11) - 1];
   }
 
   @override
@@ -138,9 +139,9 @@ class _Game2048State extends State<Game2048> {
         return KeyEventResult.handled;
       },
       child: Column(children: [
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('Score: $_score', style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(width: 16),
+        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 8, children: [
+          StatPill('Score', '$_score'),
+          StatPill('Best', '${max(widget.best, _score)}'),
           OutlinedButton.icon(onPressed: _restart, icon: const Icon(Icons.refresh, size: 18), label: Text(_started ? 'New game' : 'Start')),
         ]),
         const SizedBox(height: 8),
@@ -173,7 +174,7 @@ class _Game2048State extends State<Game2048> {
                                 margin: const EdgeInsets.all(4),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(color: _tile(_g[y][x]), borderRadius: BorderRadius.circular(8)),
-                                child: _g[y][x] == 0 ? null : FittedBox(child: Padding(padding: const EdgeInsets.all(6), child: Text('${_g[y][x]}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24, color: Colors.white)))),
+                                child: _g[y][x] == 0 ? null : FittedBox(child: Padding(padding: const EdgeInsets.all(6), child: Text('${_g[y][x]}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 28, color: Colors.white)))),
                               ),
                             ),
                         ]),

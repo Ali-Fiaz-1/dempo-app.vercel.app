@@ -36,6 +36,7 @@ class SettingsOut(ORMModel):
     alert_repeat_minutes: int
     alert_overwork_minutes: int
     alert_email_critical: bool
+    games_enabled: bool
     data_retention_days: int
     monitoring_notice_text: str | None
     default_monitoring_notice: str = ""
@@ -62,6 +63,7 @@ class SettingsUpdate(BaseModel):
     alert_repeat_minutes: int | None = Field(default=None, ge=1, le=1440)
     alert_overwork_minutes: int | None = Field(default=None, ge=0, le=480)
     alert_email_critical: bool | None = None
+    games_enabled: bool | None = None
     data_retention_days: int | None = Field(default=None, ge=30, le=3650)
     monitoring_notice_text: str | None = Field(default=None, max_length=5000)
 

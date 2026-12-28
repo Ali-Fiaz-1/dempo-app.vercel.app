@@ -243,6 +243,18 @@ class _CompanyTabState extends State<_CompanyTab> {
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        SectionCard(
+          title: 'Break games',
+          subtitle: 'Snake, 2048 and Memory match in the Games page',
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Let employees play break games'),
+            subtitle: const Text('When this is off, the Games page explains that games are switched off and no scores are saved.'),
+            value: widget.settings.gamesEnabled,
+            onChanged: (v) => widget.onSave({'games_enabled': v}, v ? 'Games are on.' : 'Games are off.'),
+          ),
+        ),
       ],
     );
   }

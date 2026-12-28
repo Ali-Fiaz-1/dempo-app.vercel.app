@@ -38,6 +38,7 @@ class CompanySettings(UUIDPk, Timestamps, Base):
     alert_repeat_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
     alert_overwork_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=60)
     alert_email_critical: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    games_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)  # the break games (Games page)
 
     # NFR-05: how long per-minute AI results are kept before they are deleted.
     data_retention_days: Mapped[int] = mapped_column(Integer, nullable=False, default=365)
