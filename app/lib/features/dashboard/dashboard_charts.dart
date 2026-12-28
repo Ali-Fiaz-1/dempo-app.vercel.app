@@ -43,13 +43,19 @@ class ActivityItem {
 
 class DashboardCharts {
   DashboardCharts.fromJson(Map<String, dynamic> j)
-      : attendance = (j['attendance'] as List).map((e) => ChartDay.fromJson(e as Map<String, dynamic>)).toList(),
+      : totalPeople = j['total_people'] as int? ?? 0,
+        presentToday = j['present_today'] as int? ?? 0,
+        tasksCompleted = (j['tasks_completed'] as num?)?.toDouble(),
+        attendance = (j['attendance'] as List).map((e) => ChartDay.fromJson(e as Map<String, dynamic>)).toList(),
         efficiency = (j['efficiency'] as List).map((e) => ChartDay.fromJson(e as Map<String, dynamic>)).toList(),
         average = (j['average_efficiency'] as num?)?.toDouble(),
         change = (j['efficiency_change'] as num?)?.toDouble(),
         low = (j['low_performers'] as List).map((e) => LowPerformer.fromJson(e as Map<String, dynamic>)).toList(),
         activities = (j['activities'] as List).map((e) => ActivityItem.fromJson(e as Map<String, dynamic>)).toList();
 
+  final int totalPeople;
+  final int presentToday;
+  final double? tasksCompleted;
   final List<ChartDay> attendance;
   final List<ChartDay> efficiency;
   final double? average;

@@ -34,6 +34,6 @@ Everyone uses these steps. A few details differ by role.
 - Theme: the sun or moon icon switches light and dark. The account menu also has Same as device.
 - Bell: shows the number of unread notifications. Open it and press Mark all read.
 - Role and branch chip: on a computer the top bar shows your branch, or All branches for roles that see every branch. It is hidden on a phone. Your role shows in the account menu and under your name at the bottom of the menu.
-- Computer layout (1100 px and wider): the menu is on the left. Press Collapse menu to make it icons only. Between 700 and 1099 px it is always icons.
+- Computer layout (1100 px and wider): the menu is on the left. It starts as a narrow strip of icons (hold the mouse over one to see its name). Press Expand menu to see the names, and Collapse menu to go back. Below 900 px it is always icons.
 - Phone layout (under 700 px): the menu is at the bottom with up to three main pages and More. More lists all your pages and My profile. Search is the magnifier icon.
 - I cannot find a page: your role may not have it. See the roles guide.

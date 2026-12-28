@@ -174,7 +174,7 @@ class _Sidebar extends ConsumerWidget {
           Divider(height: 1, indent: collapsed ? 14 : 18, endIndent: collapsed ? 14 : 18),
           Expanded(
             child: ListView(
-              padding: EdgeInsets.symmetric(horizontal: collapsed ? 12 : 12, vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 12, vertical: 8),
               children: [
                 for (final section in sections) ...[
                   if (!collapsed)
@@ -224,13 +224,44 @@ class _SidebarTile extends StatefulWidget {
 class _SidebarTileState extends State<_SidebarTile> {
   bool _hover = false;
 
+  /// Icon rail as in the Figma: a plain icon; the open page has a darker block and a blue bar on the left edge.
+  Widget _rail(BuildContext context) {
+    final c = context.colors;
+    final selected = widget.selected;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Material(
+              color: selected ? AppColors.primary.withValues(alpha: 0.14) : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                onTap: () => context.go(widget.item.path),
+                child: SizedBox(
+                  height: 48,
+                  width: double.infinity,
+                  child: Icon(selected ? widget.item.selectedIcon : widget.item.icon, size: 22, color: selected ? AppColors.primary : c.textSecondary),
+                ),
+              ),
+            ),
+          ),
+          if (selected)
+            Positioned(left: 0, top: 6, bottom: 6, child: Container(width: 4, decoration: const BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.horizontal(right: Radius.circular(4))))),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final item = widget.item;
     final selected = widget.selected;
     final color = selected ? Colors.white : (_hover ? c.textPrimary : c.textSecondary);
-    final tile = MouseRegion(
+    final tile = widget.collapsed ? _rail(context) : MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       // Only the slide is animated. A fading background made the selected tile pale with white text for a moment (light theme).

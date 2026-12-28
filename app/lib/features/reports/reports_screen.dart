@@ -118,14 +118,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 },
               ),
             ),
-          const SizedBox(width: 8),
-          for (final f in const [('pdf', 'PDF', Icons.picture_as_pdf_outlined), ('xlsx', 'Excel', Icons.table_chart_outlined), ('csv', 'CSV', Icons.description_outlined)])
-            FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 54)),
-              icon: _exporting == f.$1 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(f.$3, size: 16),
-              label: Text(f.$2),
-              onPressed: _exporting == null ? () => _export(f.$1) : null,
-            ),
         ]),
         const SizedBox(height: 16),
         FutureBuilder<ReportData>(
@@ -143,17 +135,28 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 if (r.rows.isEmpty)
                   const EmptyView(message: 'No data for these filters.', icon: Icons.table_rows_outlined)
                 else
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: DataTable(
-                      columnSpacing: 22,
-                      headingRowHeight: 40,
-                      dataRowMinHeight: 36,
-                      dataRowMaxHeight: 44,
-                      columns: [for (final c in r.columns) DataColumn(label: Text(c, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)))],
-                      rows: [
-                        for (final row in shown) DataRow(cells: [for (final c in row) DataCell(Text(c, style: const TextStyle(fontSize: 12)))]),
-                      ],
+                  LayoutBuilder(
+                    builder: (context, box) => Container(
+                      decoration: BoxDecoration(border: Border.all(color: colors.border), borderRadius: BorderRadius.circular(AppRadius.lg)),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minWidth: box.maxWidth - 2),
+                          child: DataTable(
+                            columnSpacing: 22,
+                            headingRowHeight: 48,
+                            dataRowMinHeight: 44,
+                            dataRowMaxHeight: 52,
+                            columns: [for (final c in r.columns) DataColumn(label: Text(c, style: TextStyle(color: colors.textSecondary, fontSize: 13)))],
+                            rows: [
+                              for (final row in shown)
+                                DataRow(cells: [
+                                  for (final c in row) DataCell(Text(c, style: TextStyle(fontSize: 13, color: c.toLowerCase() == 'active' ? AppColors.accent : null))),
+                                ]),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 if (r.rows.length > _shownRows)
@@ -165,6 +168,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             );
           },
         ),
+        const SizedBox(height: 16),
+        Wrap(alignment: WrapAlignment.end, spacing: 14, runSpacing: 10, children: [
+          for (final f in const [('pdf', 'Export PDF', Icons.picture_as_pdf_outlined), ('xlsx', 'Export Excel', Icons.table_chart_outlined), ('csv', 'Export CSV', Icons.description_outlined)])
+            FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size(180, 52)),
+              icon: _exporting == f.$1 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(f.$3, size: 18),
+              label: Text(f.$2),
+              onPressed: _exporting == null ? () => _export(f.$1) : null,
+            ),
+        ]),
       ],
     );
   }

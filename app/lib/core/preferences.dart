@@ -29,7 +29,7 @@ class SidebarController extends Notifier<bool> {
   static const _key = 'sidebar_collapsed';
 
   @override
-  bool build() => ref.read(sharedPreferencesProvider).getBool(_key) ?? false;
+  bool build() => ref.read(sharedPreferencesProvider).getBool(_key) ?? true;
 
   void toggle() {
     state = !state;

@@ -228,6 +228,41 @@ class StatCard extends StatelessWidget {
 
 /// Cards in equal columns and equal heights. The number of columns follows the width, and a single card is never
 /// left alone on the last row. Use it for every row of stat cards so pages line up the same way.
+/// Figma number card: small title, big number, one line under it.
+class FigureCard extends StatelessWidget {
+  const FigureCard({super.key, required this.label, required this.value, this.caption, this.valueColor, this.captionColor, this.onTap});
+
+  final String label;
+  final String value;
+  final String? caption;
+  final Color? valueColor;
+  final Color? captionColor;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Appear(
+      child: HoverCard(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: TextStyle(color: c.textSecondary, fontSize: 14)),
+              const SizedBox(height: 4),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: TextStyle(fontSize: 32, height: 1.15, fontWeight: FontWeight.w800, color: valueColor ?? c.textPrimary, fontFeatures: tabularFigures))),
+              if (caption != null) Text(caption!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: captionColor ?? AppColors.primary, fontSize: 12.5)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class CardGrid extends StatelessWidget {
   const CardGrid({super.key, required this.children, this.minTileWidth = 210, this.maxColumns = 4, this.gap = 16});
 

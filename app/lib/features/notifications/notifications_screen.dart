@@ -7,6 +7,8 @@ import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import 'notifications_api.dart';
 
+final _unreadProvider = FutureProvider.autoDispose<int>((ref) => ref.watch(notificationsApiProvider).unreadCount());
+
 /// Notification centre: every alert, reminder and update with tabs and mark as read.
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -46,12 +48,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (n.unread) {
       await api.markRead(n.id).catchError((_) {});
     }
-    if (n.link != null && mounted) context.go(n.link!);
+    if (!mounted) return;
+    ref.invalidate(_unreadProvider);
+    if (n.link != null) context.go(n.link!);
     _load();
   }
 
   Future<void> _readAll() async {
     await ref.read(notificationsApiProvider).markAllRead();
+    ref.invalidate(_unreadProvider);
     _load();
   }
 
@@ -71,6 +76,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final items = _items;
+    final unread = ref.watch(_unreadProvider).value ?? 0;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -82,22 +88,33 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             actions: [OutlinedButton.icon(onPressed: _readAll, icon: const Icon(Icons.done_all, size: 18), label: const Text('Mark all as read'))],
           ),
           const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final (key, label) in _tabs)
-                ChoiceChip(
-                  label: Text(label),
-                  selected: _tab == key,
-                  onSelected: (_) {
-                    setState(() {
-                      _tab = key;
-                      _items = null;
-                    });
-                    _load();
-                  },
-                ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final (key, label) in _tabs)
+                  InkWell(
+                    onTap: () {
+                      setState(() {
+                        _tab = key;
+                        _items = null;
+                      });
+                      _load();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: _tab == key ? c.surface : null,
+                        border: Border(bottom: BorderSide(width: 3, color: _tab == key ? AppColors.primary : Colors.transparent)),
+                      ),
+                      child: Text(
+                        key == 'unread' && unread > 0 ? '$label ($unread)' : label,
+                        style: TextStyle(fontWeight: _tab == key ? FontWeight.w700 : FontWeight.w500, color: _tab == key ? c.textPrimary : c.textSecondary),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           Expanded(
@@ -107,40 +124,43 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     ? const SkeletonList()
                     : items.isEmpty
                         ? const EmptyState(icon: Icons.notifications_none_rounded, title: 'You are all caught up', message: 'New alerts and reminders will appear here.')
-                        : ListView.separated(
-                            itemCount: items.length,
-                            separatorBuilder: (_, _) => const SizedBox(height: 8),
-                            itemBuilder: (_, i) {
-                              final n = items[i];
-                              return HoverCard(
-                                onTap: () => _open(n),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(14),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(8),
-                                        decoration: BoxDecoration(color: _color(n).withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
-                                        child: Icon(_icon(n), size: 18, color: _color(n)),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(n.title, style: TextStyle(fontWeight: n.unread ? FontWeight.w700 : FontWeight.w500)),
-                                            if (n.body != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(n.body!, style: TextStyle(color: c.textSecondary, fontSize: 13))),
-                                            Padding(padding: const EdgeInsets.only(top: 4), child: Text(timeAgo(n.createdAt), style: TextStyle(color: c.textMuted, fontSize: 12))),
-                                          ],
-                                        ),
-                                      ),
-                                      if (n.unread) Container(margin: const EdgeInsets.only(top: 6), width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
+                        : Align(
+                            alignment: Alignment.topCenter,
+                            child: Card(
+                              clipBehavior: Clip.antiAlias,
+                              child: ListView.separated(
+                                shrinkWrap: true,
+                                itemCount: items.length,
+                                separatorBuilder: (_, _) => const Divider(height: 1),
+                                itemBuilder: (_, i) {
+                                  final n = items[i];
+                                  // On a phone the time goes under the text, so the title keeps the width.
+                                  final narrow = MediaQuery.sizeOf(context).width < 600;
+                                  final time = Text(timeAgo(n.createdAt), style: TextStyle(color: c.textMuted, fontSize: 12));
+                                  return ListTile(
+                                    onTap: () => _open(n),
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                                    leading: CircleAvatar(radius: 21, backgroundColor: _color(n), child: Icon(_icon(n), size: 20, color: Colors.white)),
+                                    title: Text(n.title, style: TextStyle(fontWeight: n.unread ? FontWeight.w700 : FontWeight.w500)),
+                                    subtitle: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        if (n.body != null) Text(n.body!, style: TextStyle(color: c.textSecondary, fontSize: 13)),
+                                        if (narrow) time,
+                                      ],
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (!narrow) time,
+                                        if (n.unread) Container(margin: const EdgeInsets.only(left: 8), width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
+                                        Icon(Icons.chevron_right_rounded, color: c.textMuted),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
                           ),
           ),
         ],

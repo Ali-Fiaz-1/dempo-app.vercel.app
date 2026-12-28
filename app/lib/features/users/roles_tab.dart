@@ -182,7 +182,29 @@ class _RolesTabState extends ConsumerState<RolesTab> {
         ),
       ],
     );
-    return LayoutBuilder(
+    final matrix = Card(
+      clipBehavior: Clip.antiAlias,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          columnSpacing: 26,
+          showCheckboxColumn: false,
+          columns: [const DataColumn(label: Text('Roles', style: TextStyle(fontWeight: FontWeight.w700))), for (final g in _groups) DataColumn(label: Text(g.area))],
+          rows: [
+            for (final r in _roles!)
+              DataRow(
+                selected: r.id == sel.id,
+                onSelectChanged: (_) => setState(() => _pick(r)),
+                cells: [
+                  DataCell(Text(r.name, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600))),
+                  for (final g in _groups) DataCell(Center(child: _AreaMark(have: g.permissions.where(r.permissions.contains).length, of: g.permissions.length))),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+    final below = LayoutBuilder(
       builder: (_, box) => box.maxWidth >= 900
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,5 +212,28 @@ class _RolesTabState extends ConsumerState<RolesTab> {
             )
           : ListView(children: [list, const SizedBox(height: 16), SizedBox(height: 700, child: editor)]),
     );
+    return ListView(
+      children: [
+        matrix,
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text('Full box: everything in that area. Dash: some of it. Press a role to change it below.', style: TextStyle(color: c.textMuted, fontSize: 12)),
+        ),
+        SizedBox(height: 720, child: below),
+      ],
+    );
+  }
+}
+
+class _AreaMark extends StatelessWidget {
+  const _AreaMark({required this.have, required this.of});
+
+  final int have;
+  final int of;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = have == 0 ? Icons.check_box_outline_blank_rounded : (have == of ? Icons.check_box_rounded : Icons.indeterminate_check_box_rounded);
+    return Icon(icon, size: 22, color: have == 0 ? context.colors.textMuted : AppColors.primary, semanticLabel: '$have of $of');
   }
 }

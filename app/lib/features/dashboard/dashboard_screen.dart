@@ -52,50 +52,47 @@ class DashboardScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Appear(
-            child: Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                gradient: AppColors.brand,
-                borderRadius: BorderRadius.circular(AppRadius.xl),
-                boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.30), blurRadius: 30, offset: const Offset(0, 12))],
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('${_greeting()}, ${me.firstName}', style: context.text.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${me.role.name}${me.branch != null ? ' · ${me.role.scope == 'all' ? 'All branches' : me.branch!.name}' : ''}'
-                          ' · ${DateFormat('EEEE, d MMMM y').format(DateTime.now())}',
-                          style: context.text.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (MediaQuery.sizeOf(context).width >= 560) ...[
-                    const SizedBox(width: 12),
-                    Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(16)),
-                      child: const Icon(Icons.waving_hand_rounded, color: Colors.white, size: 26),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          _QuickStart(me: me),
-          const SizedBox(height: 24),
+          if (isEmployee) _Welcome(me: me) else _BranchHeading(me: me, greeting: _greeting()),
+          const SizedBox(height: 18),
           summary.when(
             loading: () => const Column(children: [SkeletonCards(), SizedBox(height: 24), SkeletonList(rows: 5)]),
             error: (error, _) => ErrorView(message: friendlyError(error), onRetry: () => ref.invalidate(dashboardSummaryProvider)),
             data: (data) => isEmployee ? _EmployeeDashboard(me: me) : _ManagerDashboard(me: me, data: data),
+          ),
+          const SizedBox(height: 20),
+          _QuickStart(me: me),
+        ],
+      ),
+    );
+  }
+}
+
+/// Figma heading of the manager dashboard: the branch name with a list icon.
+class _BranchHeading extends StatelessWidget {
+  const _BranchHeading({required this.me, required this.greeting});
+
+  final Me me;
+  final String greeting;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final name = me.branch?.name ?? '';
+    // "Karachi Branch" and "Lahore Head Office" already say what they are; only a bare city name gets "Branch" added.
+    final title = me.role.scope == 'all' || me.branch == null ? 'All Branches' : (RegExp(r'(branch|office)$', caseSensitive: false).hasMatch(name) ? name : '$name Branch');
+    return Appear(
+      child: Row(
+        children: [
+          Icon(Icons.segment_rounded, size: 26, color: c.textPrimary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                Text('$greeting, ${me.firstName} · ${DateFormat('EEEE, d MMMM y').format(DateTime.now())}', style: TextStyle(color: c.textSecondary, fontSize: 13)),
+              ],
+            ),
           ),
         ],
       ),
@@ -103,61 +100,69 @@ class DashboardScreen extends ConsumerWidget {
   }
 }
 
-class _ManagerDashboard extends StatelessWidget {
+/// Figma heading of the employee dashboard: photo, "Welcome back" and the job title.
+class _Welcome extends StatelessWidget {
+  const _Welcome({required this.me});
+
+  final Me me;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Appear(
+      child: Row(
+        children: [
+          AppAvatar(name: me.fullName, url: me.avatarUrl, size: 72),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Welcome back, ${me.fullName}', style: context.text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                const SizedBox(height: 2),
+                Text(me.role.name, style: TextStyle(color: c.textSecondary, fontSize: 15)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ManagerDashboard extends ConsumerWidget {
   const _ManagerDashboard({required this.me, required this.data});
 
   final Me me;
   final DashboardSummary data;
 
   @override
-  Widget build(BuildContext context) {
-    final total = StatCard(label: 'Total employees', value: '${data.totalEmployees}', icon: Icons.groups_rounded, caption: '${data.departments} departments');
-    final active = StatCard(label: 'Active employees', value: '${data.activeEmployees}', icon: Icons.verified_user_outlined, color: AppColors.accent);
-    final onLeave = StatCard(label: 'On leave', value: '${data.onLeave}', icon: Icons.beach_access_outlined, color: AppColors.warning);
-    final branches = StatCard(
-      label: data.scope == 'all' ? 'Active branches' : 'My branch',
-      value: data.scope == 'all' ? '${data.branches}' : (me.branch?.name ?? '—'),
-      icon: Icons.apartment_rounded,
-      color: AppColors.purple,
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final charts = ref.watch(dashboardChartsProvider).value;
+    final change = charts?.change;
+    final moved = change != null && change.abs() >= 0.05;
+    String percent(double? v) => v == null ? '—' : '${v.toStringAsFixed(v == v.roundToDouble() ? 0 : 1)}%';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // With today's numbers the company cards join the same grid (8 cards: 4+4), and "On leave" is shown once, for today.
-        if (me.can(Perm.attendanceManage)) TodaySection(leading: [total, active, branches]) else CardGrid(children: [total, active, onLeave, branches]),
+        CardGrid(children: [
+          FigureCard(label: 'Total Employees', value: '${data.totalEmployees}', caption: '${data.activeEmployees} active · ${data.departments} departments', onTap: () => context.go('/employees')),
+          FigureCard(label: 'Present Today', value: charts == null ? '—' : '${charts.presentToday}', caption: 'checked in, on time or late', onTap: () => context.go('/attendance')),
+          FigureCard(
+            label: 'Avg. Efficiency',
+            value: percent(charts?.average),
+            valueColor: AppColors.accent,
+            caption: change == null ? 'this week' : (moved ? '${change.abs().toStringAsFixed(1)} ${change > 0 ? 'up' : 'down'} from last week' : 'same as last week'),
+            captionColor: !moved ? null : (change > 0 ? AppColors.accent : AppColors.danger),
+          ),
+          FigureCard(label: 'Tasks Completed', value: percent(charts?.tasksCompleted), caption: 'of tasks due in 30 days', onTap: () => context.go('/tasks')),
+        ]),
         const SizedBox(height: 20),
         const DashboardChartsSection(),
+        if (me.can(Perm.attendanceManage)) ...[const SizedBox(height: 20), const TodaySection()],
         if (me.can(Perm.scoresView)) ...[const SizedBox(height: 20), TeamScoreCard(onOpen: () => context.go('/scores'))],
         if (me.can(Perm.alertsView)) ...[const SizedBox(height: 20), OpenAlertsCard(onOpen: () => context.go('/alerts'))],
-        const SizedBox(height: 20),
-        CardGrid(
-          minTileWidth: 360,
-          maxColumns: 1,
-          children: [
-            SectionCard(
-              title: 'Quick actions',
-              child: Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  if (me.canAny(Perm.anyEmployees))
-                    OutlinedButton.icon(
-                      onPressed: () => context.go('/employees'),
-                      icon: const Icon(Icons.groups_outlined),
-                      label: const Text('View employees'),
-                    ),
-                  if (me.canAny(Perm.anyBranches))
-                    OutlinedButton.icon(
-                      onPressed: () => context.go('/branches'),
-                      icon: const Icon(Icons.apartment_outlined),
-                      label: const Text('View branches'),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }
@@ -172,6 +177,7 @@ class _EmployeeDashboard extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (me.can(Perm.scoresSelf)) ...[const MyFigures(), const SizedBox(height: 20)],
           const MyDaySection(),
           if (me.can(Perm.scoresSelf)) ...[const SizedBox(height: 20), MyScoreCard(onOpen: () => context.go('/scores'))],
           if (me.can(Perm.alertsSelf)) ...[const SizedBox(height: 20), OpenAlertsCard(onOpen: () => context.go('/alerts'))],

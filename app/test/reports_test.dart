@@ -77,7 +77,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Hira Javed'), findsOneWidget);
     expect(find.text('Performance: 1 employees.'), findsOneWidget);
-    for (final label in ['PDF', 'Excel', 'CSV']) {
+    for (final label in ['Export PDF', 'Export Excel', 'Export CSV']) {
       expect(find.text(label), findsOneWidget);
     }
     await tester.tap(find.text('Attendance'));

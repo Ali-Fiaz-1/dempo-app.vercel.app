@@ -113,6 +113,9 @@ class DashboardCharts(BaseModel):
     efficiency_change: float | None  # this week's average minus last week's
     low_performers: list[LowPerformer]
     activities: list[ActivityItem]
+    total_people: int
+    present_today: int
+    tasks_completed: float | None  # % of tasks due in the last 30 days that are done (None: no tasks)
 
 
 @router.get("/dashboard/charts", response_model=DashboardCharts, summary="Charts for the manager dashboard (people in my reach)")
@@ -180,6 +183,12 @@ def dashboard_charts(user: CurrentUser, db: DbSession) -> DashboardCharts:
         for lv in db.scalars(select(LeaveRequest).where(LeaveRequest.employee_id.in_(ids)).order_by(LeaveRequest.created_at.desc()).limit(4)):
             items.append(ActivityItem(kind="leave", text=f"{lv.employee.full_name} asked for leave ({lv.status})", at=lv.created_at))
     items.sort(key=lambda i: i.at, reverse=True)
+    due = []
+    if ids:
+        now = att.utcnow()
+        due = list(db.scalars(select(Task.status).where(Task.assignee_id.in_(ids), Task.due_at >= now - timedelta(days=30), Task.due_at <= now)))
     return DashboardCharts(
+        total_people=len(ids), present_today=present.get(today, 0),
+        tasks_completed=round(100 * due.count("done") / len(due), 1) if due else None,
         attendance=attendance, efficiency=efficiency, average_efficiency=mean_now, efficiency_change=change, low_performers=low, activities=items[:8]
     )

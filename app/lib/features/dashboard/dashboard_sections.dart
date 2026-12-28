@@ -11,6 +11,7 @@ import '../attendance/attendance_api.dart';
 import '../attendance/attendance_screen.dart' show dayColor, dayLabel;
 import '../leave/leave_api.dart';
 import '../announcements/announcements_screen.dart';
+import '../scores/scores_api.dart';
 import '../tasks/tasks_api.dart';
 
 class HrDashboardData {
@@ -59,25 +60,20 @@ final myDashboardProvider = FutureProvider.autoDispose<MyDashboardData>((ref) as
 
 /// Today's attendance, pending leave and late arrivals for HR and managers (DASH-03).
 class TodaySection extends ConsumerWidget {
-  const TodaySection({super.key, this.leading = const []});
-
-  /// Company cards shown first, in the same grid as today's numbers, so the whole block lines up.
-  final List<Widget> leading;
+  const TodaySection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(hrDashboardProvider);
     final c = context.colors;
     return data.when(
-      loading: () => Column(children: [CardGrid(children: leading), const SizedBox(height: 16), const SkeletonList(rows: 3)]),
-      error: (e, _) => Column(children: [CardGrid(children: leading), const SizedBox(height: 16), ErrorView(message: friendlyError(e), onRetry: () => ref.invalidate(hrDashboardProvider))]),
+      loading: () => const SkeletonList(rows: 3),
+      error: (e, _) => ErrorView(message: friendlyError(e), onRetry: () => ref.invalidate(hrDashboardProvider)),
       data: (d) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CardGrid(
             children: [
-              ...leading,
-              _tile(context, 'Present today', '${(d.today['present'] ?? 0) + (d.today['late'] ?? 0)}', Icons.how_to_reg_outlined, AppColors.accent, () => context.go('/attendance')),
               _tile(context, 'Late', '${d.today['late'] ?? 0}', Icons.schedule, AppColors.warning, () => context.go('/attendance')),
               _tile(context, 'Absent or not marked', '${(d.today['absent'] ?? 0) + (d.today['not_marked'] ?? 0)}', Icons.person_off_outlined, AppColors.danger, () => context.go('/attendance')),
               _tile(context, 'On leave', '${d.today['leave'] ?? 0}', Icons.beach_access_outlined, AppColors.info, () => context.go('/leave')),
@@ -161,22 +157,13 @@ class MyDaySection extends ConsumerWidget {
               children: [
                 SizedBox(
                   child: SectionCard(
-                    title: 'Coming up',
+                    title: 'Task Progress',
                     trailing: TextButton(onPressed: () => context.go('/tasks'), child: const Text('Open board')),
                     child: d.upcoming.isEmpty
                         ? Padding(padding: const EdgeInsets.all(8), child: Text('No open tasks.', style: TextStyle(color: c.textMuted)))
                         : Column(
                             children: [
-                              for (final t in d.upcoming)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 6),
-                                  child: Row(
-                                    children: [
-                                      Expanded(child: Text(t.title, overflow: TextOverflow.ellipsis)),
-                                      Text(DateFormat('d MMM, h:mm a').format(t.dueAt), style: TextStyle(fontSize: 12, color: t.overdue ? AppColors.danger : c.textMuted)),
-                                    ],
-                                  ),
-                                ),
+                              for (final t in d.upcoming) _TaskBar(task: t),
                             ],
                           ),
                   ),
@@ -206,22 +193,32 @@ class MyDaySection extends ConsumerWidget {
             if (d.news.isNotEmpty) ...[
               const SizedBox(height: 16),
               SectionCard(
-                title: 'Latest announcements',
+                title: 'Recent Announcements',
                 trailing: TextButton(onPressed: () => context.go('/announcements'), child: const Text('See all')),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final a in d.news.take(3))
+                    for (final (n, a) in d.news.take(3).indexed) ...[
+                      if (n > 0) const Divider(height: 1),
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Row(
                           children: [
-                            Text(a.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                            Text(a.body, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textSecondary, fontSize: 13)),
+                            CircleAvatar(radius: 18, backgroundColor: AppColors.primary.withValues(alpha: 0.14), child: const Icon(Icons.campaign_outlined, size: 18, color: AppColors.primary)),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(a.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                  Text(a.body, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.textSecondary, fontSize: 13)),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -230,5 +227,79 @@ class MyDaySection extends ConsumerWidget {
         );
       },
     );
+  }
+}
+
+/// One task in "Task Progress": name, state and a bar showing how far along it is.
+class _TaskBar extends StatelessWidget {
+  const _TaskBar({required this.task});
+
+  final Task task;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (label, share, color) = switch (task.status) {
+      'done' => ('Completed', 1.0, AppColors.accent),
+      'review' => ('In Review', 0.8, AppColors.purple),
+      'in_progress' => ('In Progress', 0.5, AppColors.primary),
+      _ => ('To Do', 0.05, c.textMuted),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(task.title, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
+              const SizedBox(width: 10),
+              Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13)),
+            ],
+          ),
+          Text('Due ${DateFormat('d MMM, h:mm a').format(task.dueAt)}', style: TextStyle(fontSize: 11.5, color: task.overdue ? AppColors.danger : c.textMuted)),
+          const SizedBox(height: 6),
+          ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(value: share, minHeight: 4, color: color, backgroundColor: c.border)),
+        ],
+      ),
+    );
+  }
+}
+
+final _myFiguresProvider = FutureProvider.autoDispose<(double?, double?)>((ref) async {
+  final api = ref.watch(scoresApiProvider);
+  final now = DateTime.now();
+  double? mean(List<DailyScore> s) => s.isEmpty ? null : s.map((x) => x.score).reduce((a, b) => a + b) / s.length;
+  final recent = await api.mine(start: now.subtract(const Duration(days: 29)), end: now);
+  final before = await api.mine(start: now.subtract(const Duration(days: 59)), end: now.subtract(const Duration(days: 30)));
+  return (mean(recent), mean(before));
+});
+
+/// The four Figma cards of the employee dashboard.
+class MyFigures extends ConsumerWidget {
+  const MyFigures({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scores = ref.watch(_myFiguresProvider).value;
+    final mine = ref.watch(myDashboardProvider).value;
+    final recent = scores?.$1, before = scores?.$2;
+    final totals = mine?.totals ?? const <String, int>{};
+    final came = (totals['present'] ?? 0) + (totals['late'] ?? 0);
+    final days = came + (totals['absent'] ?? 0);
+    final diff = recent == null || before == null || (recent - before).abs() < 0.05 ? null : recent - before;
+    return CardGrid(children: [
+      FigureCard(
+        label: 'My Efficiency',
+        value: recent == null ? '—' : '${recent.round()}%',
+        valueColor: AppColors.accent,
+        caption: diff == null ? 'last 30 days' : '${diff.abs().toStringAsFixed(1)} points ${diff >= 0 ? 'up' : 'down'}',
+        captionColor: diff == null ? null : (diff >= 0 ? AppColors.accent : AppColors.danger),
+        onTap: () => context.go('/scores'),
+      ),
+      FigureCard(label: 'My Attendance', value: days == 0 ? '—' : '${(100 * came / days).round()}%', caption: 'this month', onTap: () => context.go('/attendance')),
+      FigureCard(label: 'My Tasks', value: mine == null ? '—' : '${mine.taskStats['completed'] ?? 0}/${mine.taskStats['total'] ?? 0}', caption: 'done', onTap: () => context.go('/tasks')),
+      FigureCard(label: 'Past Performance', value: before == null ? '—' : '${before.round()}%', valueColor: AppColors.accent, caption: 'the 30 days before', onTap: () => context.go('/scores')),
+    ]);
   }
 }
