@@ -15,6 +15,7 @@ import '../shell/navigation.dart';
 import '../alerts/alerts_screen.dart';
 import '../suggestions/suggestions_screen.dart';
 import '../scores/scores_widgets.dart';
+import 'dashboard_charts.dart';
 import 'dashboard_sections.dart';
 
 final dashboardSummaryProvider = FutureProvider.autoDispose<DashboardSummary>((ref) async {
@@ -45,6 +46,7 @@ class DashboardScreen extends ConsumerWidget {
         ref.invalidate(hrDashboardProvider);
         ref.invalidate(myDashboardProvider);
         ref.invalidate(dashboardSummaryProvider);
+        ref.invalidate(dashboardChartsProvider);
         await ref.read(dashboardSummaryProvider.future);
       },
       child: ListView(
@@ -124,6 +126,8 @@ class _ManagerDashboard extends StatelessWidget {
       children: [
         // With today's numbers the company cards join the same grid (8 cards: 4+4), and "On leave" is shown once, for today.
         if (me.can(Perm.attendanceManage)) TodaySection(leading: [total, active, branches]) else CardGrid(children: [total, active, onLeave, branches]),
+        const SizedBox(height: 20),
+        const DashboardChartsSection(),
         if (me.can(Perm.scoresView)) ...[const SizedBox(height: 20), TeamScoreCard(onOpen: () => context.go('/scores'))],
         if (me.can(Perm.alertsView)) ...[const SizedBox(height: 20), OpenAlertsCard(onOpen: () => context.go('/alerts'))],
         const SizedBox(height: 20),

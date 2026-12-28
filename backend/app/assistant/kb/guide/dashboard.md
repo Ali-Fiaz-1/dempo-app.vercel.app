@@ -19,11 +19,12 @@ Every role can open it. Employees see their own day. Branch Managers, HR Manager
 - Today section: Present today, Late, Absent or not marked, On leave and Leave to approve. Click a card to open Attendance or Leave.
 - Late arrivals today lists up to 8 people with the minutes late. Press Open attendance for more.
 - You also see the team score card and the open alerts card, with a link to open each page.
+- Four chart boxes: Attendance Overview (bars: percent of people present on each of the last 7 days), Efficiency Trend (line: average score over 14 days, with the change against last week), Low Performers (the five lowest average scores this week) and Recent Activities (latest check-ins, new tasks and leave requests).
 - Quick actions has View employees and View branches buttons when you are allowed to use them.
 - Everything is limited to your own branch.
 ### HR Manager
 - You see the same cards as a Branch Manager, but for all branches. The last card says Active branches and shows a number.
-- Today section, Late arrivals today, team score and open alerts work the same way.
+- Today section, Late arrivals today, the four chart boxes (Attendance Overview, Efficiency Trend, Low Performers, Recent Activities), team score and open alerts work the same way.
 - Leave to approve counts leave requests waiting for a decision.
 - Quick actions has View employees and View branches.
 ### Super Admin

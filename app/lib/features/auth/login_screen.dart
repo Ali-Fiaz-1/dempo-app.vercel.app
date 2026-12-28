@@ -180,11 +180,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Align(alignment: Alignment.centerLeft, child: BrandMark(size: 36)),
-              const SizedBox(height: 32),
-              Text('Welcome back', style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+              const Center(child: BrandMark(size: 44)),
+              const SizedBox(height: 18),
+              Text('Digital Employee Management &\nPerformance Optimization System', textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: context.colors.textSecondary)),
               const SizedBox(height: 6),
-              Text('Sign in to continue to your dashboard.', style: text.bodyMedium?.copyWith(color: context.colors.textSecondary)),
               const SizedBox(height: 28),
               if (_error != null) ...[
                 _ErrorBanner(message: _error!),

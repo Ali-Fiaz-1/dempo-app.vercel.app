@@ -3,9 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 
 /// Brand and status colours. They are the same in the light and dark theme.
 class AppColors {
-  static const primary = Color(0xFF6D5DF6); // violet: buttons, links, the selected page
-  static const primaryDark = Color(0xFF5746D9);
-  static const brandBlue = Color(0xFF3FA3FF); // second colour of the brand gradient
+  static const primary = Color(0xFF2F6BFF); // blue: buttons, links, the selected page
+  static const primaryDark = Color(0xFF1D4FD8);
+  static const brandBlue = Color(0xFF22B8E6); // second colour of the brand gradient
   static const accent = Color(0xFF14B88A); // success, on time, present
   static const warning = Color(0xFFF59F0A); // late, pending
   static const danger = Color(0xFFEF4565); // absent, alert, error
@@ -74,21 +74,21 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color skeletonHighlight;
 
   static const dark = AppPalette(
-    background: Color(0xFF0B0C14),
-    sidebar: Color(0xFF0F111B),
-    surface: Color(0xFF151827),
-    surfaceHigh: Color(0xFF1C2033),
-    border: Color(0xFF282D45),
-    hover: Color(0xFF1E2238),
+    background: Color(0xFF0A0F1C),
+    sidebar: Color(0xFF0D1424),
+    surface: Color(0xFF111A2E),
+    surfaceHigh: Color(0xFF17223A),
+    border: Color(0xFF243153),
+    hover: Color(0xFF1A2742),
     textPrimary: Color(0xFFECEEF8),
     textSecondary: Color(0xFFA0A6C0),
     textMuted: Color(0xFF6B7190),
-    skeleton: Color(0xFF1C2033),
-    skeletonHighlight: Color(0xFF282D45),
+    skeleton: Color(0xFF17223A),
+    skeletonHighlight: Color(0xFF243153),
   );
 
   static const light = AppPalette(
-    background: Color(0xFFF5F5FB),
+    background: Color(0xFFF3F6FC),
     sidebar: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
     surfaceHigh: Color(0xFFF0F0F8),

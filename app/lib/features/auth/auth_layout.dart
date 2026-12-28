@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 
@@ -43,8 +42,8 @@ class AuthLayout extends StatelessWidget {
           if (!wide) return _Glow(child: SafeArea(child: form));
           return Row(
             children: [
-              Expanded(flex: 5, child: Theme(data: buildDarkTheme(), child: const _BrandPanel())),
               Expanded(flex: 4, child: _Glow(child: form)),
+              Expanded(flex: 5, child: Theme(data: buildDarkTheme(), child: const _BrandPanel())),
             ],
           );
         },
@@ -79,95 +78,133 @@ class _Glow extends StatelessWidget {
 class _BrandPanel extends StatelessWidget {
   const _BrandPanel();
 
-  static const _features = [
-    (Icons.videocam_outlined, 'Office cameras help check sitting and work activity'),
-    (Icons.speed_rounded, 'A daily score for every employee'),
-    (Icons.apartment_rounded, 'All branches and staff in one place'),
-    (Icons.notifications_active_outlined, 'Instant alerts when something needs attention'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Container(
       clipBehavior: Clip.hardEdge,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [Color(0xFF1B1647), Color(0xFF0B0C14)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        gradient: LinearGradient(colors: [Color(0xFF12275A), Color(0xFF0A0F1C)], begin: Alignment.topLeft, end: Alignment.bottomRight),
       ),
       child: Stack(
         children: [
-          // Two large soft circles of brand colour, for depth.
           Positioned(top: -140, right: -120, child: _Blob(size: 420, color: AppColors.primary.withValues(alpha: 0.35))),
           Positioned(bottom: -160, left: -140, child: _Blob(size: 460, color: AppColors.brandBlue.withValues(alpha: 0.22))),
           Positioned.fill(
             child: LayoutBuilder(
               builder: (context, box) => SingleChildScrollView(
-                padding: const EdgeInsets.all(56),
+                padding: const EdgeInsets.all(48),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: (box.maxHeight - 112).clamp(0, double.infinity)),
+                  constraints: BoxConstraints(minHeight: (box.maxHeight - 96).clamp(0, double.infinity)),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Appear(child: BrandMark(size: 46)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 40),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Appear(
-                              delay: const Duration(milliseconds: 100),
-                              child: Text.rich(
-                                TextSpan(
-                                  children: [
-                                    const TextSpan(text: 'Manage your team\n'),
-                                    TextSpan(text: 'simply', style: TextStyle(foreground: Paint()..shader = AppColors.brand.createShader(const Rect.fromLTWH(0, 0, 220, 60)))),
-                                    const TextSpan(text: ', in every branch.'),
-                                  ],
-                                ),
-                                style: text.displaySmall?.copyWith(fontWeight: FontWeight.w800, height: 1.12, letterSpacing: -1),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Appear(
-                              delay: const Duration(milliseconds: 180),
-                              child: Text(AppConfig.appFullName, style: text.titleMedium?.copyWith(color: context.colors.textSecondary)),
-                            ),
-                            const SizedBox(height: 32),
-                            for (final (i, (icon, label)) in _features.indexed)
-                              Appear(
-                                delay: Duration(milliseconds: 260 + i * 90),
-                                child: Container(
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  padding: const EdgeInsets.all(12),
-                                  constraints: const BoxConstraints(maxWidth: 460),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.05),
-                                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(gradient: AppColors.brand, borderRadius: BorderRadius.circular(12)),
-                                        child: Icon(icon, color: Colors.white, size: 20),
-                                      ),
-                                      const SizedBox(width: 14),
-                                      Expanded(child: Text(label, style: text.bodyLarge)),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
+                      const Appear(delay: Duration(milliseconds: 120), child: _Laptop()),
+                      const SizedBox(height: 36),
+                      Appear(
+                        delay: const Duration(milliseconds: 220),
+                        child: Text('Know how your team is doing, every day.', textAlign: TextAlign.center, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
                       ),
-                      Text('© 2026 DEMPO', style: text.bodySmall?.copyWith(color: context.colors.textMuted)),
+                      const SizedBox(height: 10),
+                      Appear(
+                        delay: const Duration(milliseconds: 300),
+                        child: Text('Attendance, tasks and efficiency scores for every branch, in one place.', textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: context.colors.textSecondary)),
+                      ),
                     ],
                   ),
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A laptop showing a small dashboard (the picture of the Figma sign-in page), drawn with plain widgets.
+class _Laptop extends StatelessWidget {
+  const _Laptop();
+
+  @override
+  Widget build(BuildContext context) {
+    const bars = [0.45, 0.7, 0.55, 0.85, 0.65, 0.9, 0.75];
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 480),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF05080F),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+              border: Border.all(color: const Color(0xFF2B3A63), width: 2),
+              boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 50, offset: const Offset(0, 20))],
+            ),
+            child: AspectRatio(
+              aspectRatio: 16 / 10,
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(color: const Color(0xFF0D1730), borderRadius: BorderRadius.circular(8)),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Avg. efficiency', style: TextStyle(fontSize: 11, color: Color(0xFF8FA0C8))),
+                          const Text('86%', style: TextStyle(fontSize: 46, fontWeight: FontWeight.w800, height: 1.1)),
+                          const Text('+4.2% this week', style: TextStyle(fontSize: 11, color: AppColors.accent)),
+                          const Spacer(),
+                          SizedBox(
+                            height: 64,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                for (final b in bars)
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                                      child: FractionallySizedBox(heightFactor: b, child: DecoratedBox(decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(3)))),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        children: [
+                          for (final (label, v) in const [('Present', '110'), ('Tasks', '76%'), ('Alerts', '3')])
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(color: const Color(0xFF16254A), borderRadius: BorderRadius.circular(8)),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFF8FA0C8))), Text(v, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800))],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Container(
+            height: 12,
+            margin: const EdgeInsets.symmetric(horizontal: 0),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(colors: [Color(0xFF3A4A75), Color(0xFF1B2644)]),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(14)),
             ),
           ),
         ],

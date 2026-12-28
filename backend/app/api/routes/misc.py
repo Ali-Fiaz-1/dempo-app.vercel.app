@@ -85,3 +85,101 @@ def dashboard_summary(user: CurrentUser, db: DbSession) -> DashboardSummary:
         on_leave=by_status.get("on_leave", 0),
         inactive_employees=by_status.get("inactive", 0),
     )
+
+
+class ChartDay(BaseModel):
+    day: str
+    label: str
+    value: float | None
+
+
+class LowPerformer(BaseModel):
+    employee_id: uuid.UUID
+    name: str
+    detail: str
+    score: float
+
+
+class ActivityItem(BaseModel):
+    kind: str  # attendance | task | leave
+    text: str
+    at: UtcDatetime
+
+
+class DashboardCharts(BaseModel):
+    attendance: list[ChartDay]  # % of people present (on time or late) on each of the last 7 days
+    efficiency: list[ChartDay]  # average efficiency score on each of the last 14 days (None: no scores)
+    average_efficiency: float | None
+    efficiency_change: float | None  # this week's average minus last week's
+    low_performers: list[LowPerformer]
+    activities: list[ActivityItem]
+
+
+@router.get("/dashboard/charts", response_model=DashboardCharts, summary="Charts for the manager dashboard (people in my reach)")
+def dashboard_charts(user: CurrentUser, db: DbSession) -> DashboardCharts:
+    from datetime import timedelta
+
+    from app.api.scope import limit_to_scope
+    from app.models import Attendance, DailyScore, LeaveRequest, Task
+    from app.services import attendance_service as att
+
+    today = att.today_local()
+    people = limit_to_scope(select(Employee.id), user).where(Employee.status != "inactive")
+    ids = [r for r in db.scalars(people)]
+    total = len(ids) or 1
+
+    days7 = [today - timedelta(days=i) for i in range(6, -1, -1)]
+    present = dict(
+        db.execute(
+            select(Attendance.work_date, func.count())
+            .where(Attendance.employee_id.in_(ids), Attendance.work_date.in_(days7), Attendance.status.in_(("present", "late")))
+            .group_by(Attendance.work_date)
+        ).all()
+    ) if ids else {}
+    attendance = [ChartDay(day=d.isoformat(), label=d.strftime("%a"), value=round(100 * present.get(d, 0) / total, 1)) for d in days7]
+
+    days14 = [today - timedelta(days=i) for i in range(13, -1, -1)]
+    avg = dict(
+        db.execute(
+            select(DailyScore.work_date, func.avg(DailyScore.score))
+            .where(DailyScore.employee_id.in_(ids), DailyScore.work_date >= days14[0]).group_by(DailyScore.work_date)
+        ).all()
+    ) if ids else {}
+    efficiency = [ChartDay(day=d.isoformat(), label=d.strftime("%d %b"), value=round(float(avg[d]), 1) if d in avg else None) for d in days14]
+    this_week = [x.value for x in efficiency[7:] if x.value is not None]
+    last_week = [x.value for x in efficiency[:7] if x.value is not None]
+    mean_now = round(sum(this_week) / len(this_week), 1) if this_week else None
+    change = round(mean_now - sum(last_week) / len(last_week), 1) if this_week and last_week else None
+
+    low: list[LowPerformer] = []
+    if ids:
+        rows = db.execute(
+            select(Employee, func.avg(DailyScore.score).label("s"))
+            .join(DailyScore, DailyScore.employee_id == Employee.id)
+            .where(Employee.id.in_(ids), DailyScore.work_date >= days7[0])
+            .group_by(Employee.id).order_by("s").limit(5)
+        ).all()
+        low = [
+            LowPerformer(
+                employee_id=e.id, name=e.full_name,
+                detail=" · ".join(x for x in (e.department.name if e.department else None, e.position) if x) or "Employee",
+                score=round(float(s), 1),
+            )
+            for e, s in rows
+        ]
+
+    items: list[ActivityItem] = []
+    if ids:
+        for rec, emp in db.execute(
+            select(Attendance, Employee).join(Employee, Employee.id == Attendance.employee_id)
+            .where(Attendance.employee_id.in_(ids), Attendance.check_in_at.is_not(None)).order_by(Attendance.check_in_at.desc()).limit(6)
+        ).all():
+            items.append(ActivityItem(kind="attendance", text=f"{emp.full_name} checked in", at=rec.check_in_at))
+        for t in db.scalars(select(Task).where(Task.assignee_id.in_(ids)).order_by(Task.created_at.desc()).limit(5)):
+            items.append(ActivityItem(kind="task", text=f"Task assigned to {t.assignee.full_name}: {t.title}", at=t.created_at))
+        for lv in db.scalars(select(LeaveRequest).where(LeaveRequest.employee_id.in_(ids)).order_by(LeaveRequest.created_at.desc()).limit(4)):
+            items.append(ActivityItem(kind="leave", text=f"{lv.employee.full_name} asked for leave ({lv.status})", at=lv.created_at))
+    items.sort(key=lambda i: i.at, reverse=True)
+    return DashboardCharts(
+        attendance=attendance, efficiency=efficiency, average_efficiency=mean_now, efficiency_change=change, low_performers=low, activities=items[:8]
+    )
