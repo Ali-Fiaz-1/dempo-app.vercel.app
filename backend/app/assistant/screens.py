@@ -28,6 +28,7 @@ SCREENS: tuple[Screen, ...] = (
     Screen("/shifts", "Shifts & holidays", "Shifts per branch and the holiday list.", "HR, Super Admin", ("shift", "holiday")),
     Screen("/tasks", "Tasks", "Task board: To do, In progress, Review, Done, with month strip.", "everyone", ("todo", "kanban", "work")),
     Screen("/wallet", "My Wallet", "Monthly salary estimate, working days, absences and tasks of the month.", "everyone", ("salary", "pay", "money", "violet")),
+    Screen("/meetings", "Meetings", "Meetings with a pasted Google Meet or Zoom link; invite a department, team, group or one person; accept or decline.", "everyone reads and answers; Team Lead, Branch Manager, HR, Super Admin create", ("meeting", "invite", "zoom", "google meet", "call")),
     Screen("/chat", "Team chat", "Chat with everyone, your branch or one colleague.", "everyone", ("message", "dm", "talk")),
     Screen("/games", "Games", "Snake, 2048 and Memory match with a top-10 list.", "everyone", ("play", "snake", "2048", "memory")),
     Screen("/announcements", "Announcements", "Company or branch messages.", "Branch Manager, HR, Super Admin write; everyone reads", ("news", "notice")),

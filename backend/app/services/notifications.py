@@ -17,7 +17,11 @@ from app.api.deps import has_permission
 from app.core.config import settings
 from app.core.permissions import P
 from app.models import Announcement, Employee, Notification, Task, User
-from app.services import alerts, camera_health
+from app.services import (
+    alerts,
+    camera_health,
+    meetings_service,  # noqa: E402
+)
 from app.services import announcements as annc
 from app.services import attendance_service as att
 
@@ -128,6 +132,7 @@ def remove_announcement(db: Session, announcement: Announcement) -> None:
 def sync_for_user(db: Session, user: User) -> None:
     """Bring one user's notification centre up to date (called before listing or counting)."""
     _checkin_reminder(db, user)
+    meetings_service.remind(db, user)
     if user.employee is not None:
         _task_due_reminders(db, [user.employee.id])
     _sync_announcements(db, user)

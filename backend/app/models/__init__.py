@@ -17,6 +17,7 @@ from app.models.camera import Camera, CameraSnapshot, CameraStatusChange, Camera
 from app.models.document import Document
 from app.models.employee import Employee
 from app.models.face import FaceChallenge, FaceProfile
+from app.models.meeting import Meeting, MeetingInvitee
 from app.models.notification import Announcement, Notification
 from app.models.organization import Branch, Department
 from app.models.photo import Photo
@@ -36,7 +37,8 @@ __all__ = [
     "Alert", "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraSnapshot",
     "CameraStatusChange", "CameraViewLog", "ChatAttachment", "ChatMessage", "CompanySettings",
     "CorrectionRequest", "DailyScore", "Department", "Document", "Employee", "FaceChallenge", "FaceProfile", "GameScore", "Holiday", "LeavePolicy",
-    "LeaveRequest", "Notification", "PasswordToken", "Photo", "PostureEvent", "PushSubscription", "RefreshToken", "Role", "RosterEntry",
+    "LeaveRequest", "Meeting", "MeetingInvitee", "Notification", "PasswordToken", "Photo", "PostureEvent", "PushSubscription", "RefreshToken", "Role",
+    "RosterEntry",
     "ScoreRule", "Shift", "Suggestion", "SwapRequest", "Task", "TaskAttachment", "TaskComment", "Team", "TeamMember", "ThresholdProfile", "User", "ViewSession",
     "Webhook", "Zone", "ZoneCount",
 ]

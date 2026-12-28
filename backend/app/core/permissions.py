@@ -52,6 +52,8 @@ class P(StrEnum):
     ANNOUNCEMENTS_VIEW = "announcements.view"
     TEAMS_MANAGE = "teams.manage"  # create teams, choose the lead and the members
     TEAMS_VIEW = "teams.view"
+    MEETINGS_CREATE = "meetings.create"  # create meetings and invite people
+    MEETINGS_VIEW = "meetings.view"  # see and answer the meetings I am invited to
 
 
 ALL_PERMISSIONS: list[str] = [p.value for p in P]
@@ -81,7 +83,7 @@ DEFAULT_ROLES: dict[str, dict] = {
             P.ATTENDANCE_MANAGE, P.ATTENDANCE_APPROVE, P.ATTENDANCE_SELF,
             P.TASKS_MANAGE, P.TASKS_VIEW, P.MONITORING_VIEW, P.SCORES_VIEW,
             P.REPORTS_VIEW, P.AI_VIEW, P.ALERTS_VIEW,
-            P.ANNOUNCEMENTS_MANAGE, P.ANNOUNCEMENTS_VIEW, P.TEAMS_MANAGE, P.TEAMS_VIEW,
+            P.ANNOUNCEMENTS_MANAGE, P.ANNOUNCEMENTS_VIEW, P.TEAMS_MANAGE, P.TEAMS_VIEW, P.MEETINGS_CREATE, P.MEETINGS_VIEW,
         ],
     },
     RoleKey.HR_MANAGER: {
@@ -93,7 +95,7 @@ DEFAULT_ROLES: dict[str, dict] = {
             P.EMPLOYEES_MANAGE, P.EMPLOYEES_VIEW, P.ATTENDANCE_SETTINGS,
             P.ATTENDANCE_MANAGE, P.ATTENDANCE_APPROVE, P.ATTENDANCE_SELF, P.TASKS_VIEW, P.SCORES_VIEW,
             P.REPORTS_VIEW, P.AI_VIEW, P.ALERTS_VIEW,
-            P.ANNOUNCEMENTS_MANAGE, P.ANNOUNCEMENTS_VIEW, P.TEAMS_MANAGE, P.TEAMS_VIEW,
+            P.ANNOUNCEMENTS_MANAGE, P.ANNOUNCEMENTS_VIEW, P.TEAMS_MANAGE, P.TEAMS_VIEW, P.MEETINGS_CREATE, P.MEETINGS_VIEW,
         ],
     },
     RoleKey.TEAM_LEAD: {
@@ -103,7 +105,7 @@ DEFAULT_ROLES: dict[str, dict] = {
         "permissions": [
             P.EMPLOYEES_VIEW, P.ATTENDANCE_MANAGE, P.ATTENDANCE_APPROVE, P.ATTENDANCE_SELF,
             P.TASKS_MANAGE, P.TASKS_VIEW, P.MONITORING_VIEW, P.SCORES_VIEW, P.REPORTS_VIEW,
-            P.ALERTS_VIEW, P.ANNOUNCEMENTS_VIEW, P.TEAMS_VIEW,
+            P.ALERTS_VIEW, P.ANNOUNCEMENTS_VIEW, P.TEAMS_VIEW, P.MEETINGS_CREATE, P.MEETINGS_VIEW,
         ],
     },
     RoleKey.EMPLOYEE: {
@@ -112,7 +114,7 @@ DEFAULT_ROLES: dict[str, dict] = {
         "scope": Scope.SELF,
         "permissions": [
             P.ATTENDANCE_SELF, P.TASKS_SELF, P.MONITORING_SELF, P.SCORES_SELF,
-            P.REPORTS_SELF, P.AI_SELF, P.ALERTS_SELF, P.ANNOUNCEMENTS_VIEW,
+            P.REPORTS_SELF, P.AI_SELF, P.ALERTS_SELF, P.ANNOUNCEMENTS_VIEW, P.MEETINGS_VIEW,
         ],
     },
 }

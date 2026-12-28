@@ -188,6 +188,15 @@ const navSections = [
       description: 'Your salary, days worked, absences and tasks for the month.',
     ),
     NavItem(
+      label: 'Meetings',
+      path: '/meetings',
+      icon: Icons.event_outlined,
+      selectedIcon: Icons.event_rounded,
+      permissions: Perm.anyMeetings,
+      keywords: ['meeting', 'invite', 'zoom', 'google meet', 'calendar', 'call'],
+      description: 'Meetings with a video link: invite a department, team, group or one person.',
+    ),
+    NavItem(
       label: 'Team chat',
       path: '/chat',
       icon: Icons.forum_outlined,
