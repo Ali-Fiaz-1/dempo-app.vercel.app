@@ -64,9 +64,5 @@ cd ai && ruff check . && pytest
 | [`docs/USER-MANUAL.md`](docs/USER-MANUAL.md) | Employees, managers and HR |
 | [`docs/ADMIN-GUIDE.md`](docs/ADMIN-GUIDE.md) | Super Admin |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Installing on an office server |
-| [`docs/DEMPO-FINAL-TEST-AND-FEATURES.md`](docs/DEMPO-FINAL-TEST-AND-FEATURES.md) | Every feature and a test list per role |
-| [`docs/PHASE-5.md`](docs/PHASE-5.md) | Security check, load test and acceptance results |
 | [`docs/CAMERA-TEST-SHEET.md`](docs/CAMERA-TEST-SHEET.md) | Testing the real cameras |
-| [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md) | Requirement to test map |
-| [`docs/AI-MEASUREMENT-ROUND-1.md`](docs/AI-MEASUREMENT-ROUND-1.md), [`ROUND-2`](docs/AI-MEASUREMENT-ROUND-2.md) | AI accuracy results |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Team GitHub workflow |
+| [`docs/DEMPO-FINAL-TEST-AND-FEATURES.md`](docs/DEMPO-FINAL-TEST-AND-FEATURES.md) | Every feature and a test list per role |

@@ -6,7 +6,6 @@ import 'package:dempo_app/features/assistant/voice_logic.dart';
 import 'package:dempo_app/features/auth/auth_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _SignedIn extends AuthController {
@@ -41,15 +40,6 @@ class _FakeApi implements AssistantApi {
 
 void main() {
   voiceTests();
-  setUpAll(() async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    // Load the bundled font now, so it cannot finish loading in the middle of a test.
-    for (final w in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700, FontWeight.w800]) {
-      GoogleFonts.plusJakartaSans(fontWeight: w);
-    }
-    await GoogleFonts.pendingFonts();
-  });
-
   test('actions explain themselves in plain words', () {
     final leave = AssistantAction.fromJson({'type': 'apply_leave', 'label': 'x', 'leave_type': 'sick', 'start_date': '2026-12-21', 'end_date': '2026-12-22', 'reason': 'Fever'});
     expect(leave.summary, contains('sick leave request from 21/12/2026 to 22/12/2026'));

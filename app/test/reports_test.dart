@@ -7,7 +7,6 @@ import 'package:dempo_app/features/suggestions/suggestions_api.dart';
 import 'package:dempo_app/features/suggestions/suggestions_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _FakeReports implements ReportsApi {
@@ -61,15 +60,6 @@ final _me = Me(
 );
 
 void main() {
-  setUpAll(() async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    // Load the bundled font now, so it cannot finish loading in the middle of a test.
-    for (final w in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700, FontWeight.w800]) {
-      GoogleFonts.plusJakartaSans(fontWeight: w);
-    }
-    await GoogleFonts.pendingFonts();
-  });
-
   testWidgets('a report shows its table and the three export buttons send the format', (tester) async {
     final api = _FakeReports();
     await tester.binding.setSurfaceSize(const Size(1200, 1400));

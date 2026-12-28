@@ -86,7 +86,7 @@ python -m dempo_ai.measure --sweep         # also tries other limits
 ```
 
 The labels file lists each clip's stretches with the human label (good/bad, working/idle). See the top of
-`dempo_ai/measure.py`. Results: `docs/AI-MEASUREMENT-ROUND-1.md`, `-2.md` and `-3.md`.
+`dempo_ai/measure.py`.
 Round 3 (many people in one office picture): `python -m dempo_ai.measure_crowd`.
 
 ## Test clips

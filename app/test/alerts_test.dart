@@ -4,7 +4,6 @@ import 'package:dempo_app/core/theme.dart';
 import 'package:dempo_app/shared/toast.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 Map<String, dynamic> _alert(String id, String kind, String severity, {bool done = false}) => {
@@ -48,15 +47,6 @@ class _FakeApi implements AlertsApi {
 }
 
 void main() {
-  setUpAll(() async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    // Load the bundled font now, so it cannot finish loading in the middle of a test.
-    for (final w in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700, FontWeight.w800]) {
-      GoogleFonts.plusJakartaSans(fontWeight: w);
-    }
-    await GoogleFonts.pendingFonts();
-  });
-
   testWidgets('history shows severity and who acknowledged, and Mark as seen sends the id', (tester) async {
     final api = _FakeApi([
       AppAlert.fromJson(_alert('a1', 'inactivity', 'critical')),

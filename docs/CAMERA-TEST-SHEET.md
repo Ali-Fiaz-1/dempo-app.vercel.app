@@ -114,7 +114,7 @@ Ask the seated employee to do these things while you watch the **Live board** (i
 | Unplug the camera for 1 minute, plug it back | Camera shows Offline (after 2 minutes), then Online again by itself |
 
 **Where to put the camera:** close enough that each seated person is large in the picture. In a test on a wide office view, people near the camera were
-almost all found (29 of 31), but only 7 of 20 in the far rows (`docs/AI-MEASUREMENT-ROUND-3.md`). For a big room use more than one camera.
+almost all found (29 of 31), but only 7 of 20 in the far rows. For a big room use more than one camera.
 
 **Honest note on accuracy:** the AI was measured on public videos: posture about 75% and movement about 50%, below the 80% target. Treat the AI score
 as a helper for managers, keep human review, and do not use it alone for pay or discipline decisions. Real-camera angle, light and distance change results, so tell us what you see.

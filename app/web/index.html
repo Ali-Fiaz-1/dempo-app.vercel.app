@@ -23,6 +23,10 @@
 
   <title>DEMPO</title>
 
+  <!-- Start downloading the app at once, in parallel with the drawing engine. -->
+  <link rel="preload" href="main.dart.js" as="script">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+
   <style>
     html, body { margin: 0; height: 100%; background: #0B0C14; }
     #splash {

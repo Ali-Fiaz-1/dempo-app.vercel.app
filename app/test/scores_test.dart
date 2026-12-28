@@ -2,7 +2,6 @@ import 'package:dempo_app/core/theme.dart';
 import 'package:dempo_app/features/scores/scores_api.dart';
 import 'package:dempo_app/features/scores/scores_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 DailyScore _score({bool camera = true}) => DailyScore.fromJson({
@@ -24,15 +23,6 @@ Future<void> _show(WidgetTester tester, DailyScore score) async {
 }
 
 void main() {
-  setUpAll(() async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    // Load the bundled font now, so it cannot finish loading in the middle of a test.
-    for (final w in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700, FontWeight.w800]) {
-      GoogleFonts.plusJakartaSans(fontWeight: w);
-    }
-    await GoogleFonts.pendingFonts();
-  });
-
   test('the points add up to the score', () {
     final s = _score();
     expect(s.components.fold<double>(0, (a, c) => a + c.points), closeTo(s.score, 0.05));

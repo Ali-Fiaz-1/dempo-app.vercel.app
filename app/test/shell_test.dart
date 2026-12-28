@@ -5,7 +5,6 @@ import 'package:dempo_app/features/shell/command_palette.dart';
 import 'package:dempo_app/features/shell/navigation.dart';
 import 'package:dempo_app/shared/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 Me _me(String role, List<String> permissions, {String scope = 'branch'}) => Me.fromJson({
@@ -17,15 +16,6 @@ Me _me(String role, List<String> permissions, {String scope = 'branch'}) => Me.f
     });
 
 void main() {
-  setUpAll(() async {
-    GoogleFonts.config.allowRuntimeFetching = false;
-    // Load the bundled font now, so it cannot finish loading in the middle of a test.
-    for (final w in [FontWeight.w400, FontWeight.w500, FontWeight.w600, FontWeight.w700, FontWeight.w800]) {
-      GoogleFonts.plusJakartaSans(fontWeight: w);
-    }
-    await GoogleFonts.pendingFonts();
-  });
-
   group('theme', () {
     test('light and dark themes carry their own palette', () {
       expect(buildDarkTheme().extension<AppPalette>(), AppPalette.dark);
