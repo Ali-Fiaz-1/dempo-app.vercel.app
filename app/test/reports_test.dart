@@ -24,6 +24,9 @@ class _FakeReports implements ReportsApi {
   }
 
   @override
+  Future<Map<String, dynamic>> sendWeekly() async => {'sent': false, 'to': 'a@b.c', 'subject': 's', 'text': 't'};
+
+  @override
   Future<List<int>> export(String key, ReportFilter f, String format) async {
     exported.add('$key/$format');
     return [1, 2, 3];

@@ -85,6 +85,12 @@ Every user has the headset icon (top bar): text and voice help, answers from `US
 Reports (Performance, Employee, Attendance, Tasks, Posture, Posture log, Branch comparison) export to PDF, Excel and CSV. Managers get their branch; HR and the Super Admin get all.
 Employee exports show one person only. Exports for 500 employees have not been timed yet; narrow the dates if one feels slow.
 
+### The weekly summary e-mail
+- Turn it on in **Settings**, with the switch **E-mail managers last week's summary**. It is off until you do.
+- It is sent by the nightly job on Monday, shortly after midnight office time, once per week, to every active user who may view reports. Each gets
+  only the people they look after. E-mail must be set up (`SMTP_HOST` and the related variables).
+- Test it with **Reports > E-mail me the weekly summary**.
+
 ## 7. Other systems (webhooks)
 
 Each call is a JSON POST: `{"event", "sent_at", "data"}` with headers `X-DEMPO-Event` and `X-DEMPO-Signature: sha256=<hex>`. The signature is HMAC-SHA-256 of the raw body with the webhook secret

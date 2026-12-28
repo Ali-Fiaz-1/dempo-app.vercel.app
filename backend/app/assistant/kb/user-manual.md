@@ -107,6 +107,14 @@ Everything above for all branches, plus:
 - **Settings** — see `ADMIN-GUIDE.md`.
 - **Activity history** — who did what and when (logins, user changes, edits, views of screens), with filters.
 
+## 5b. Calendar, recognition and the weekly summary
+- **Calendar** shows one month of your shifts, meetings, leave, holidays and task due dates. Click a day for its list. Managers also see the approved
+  leave of their people.
+- **Recognition** is a wall of praise. Team Leads, Branch Managers, HR Managers and Super Admins press **Recognise someone**, pick a person and a
+  reason and write a few words. The person is notified and sees it on their dashboard. Colleagues of the same branch can read it.
+- **Weekly summary e-mail:** when the Super Admin has turned it on, managers get last week's attendance, average score, tasks and leave on Monday.
+  In **Reports**, **E-mail me the weekly summary** sends it to you at once, or shows the text when e-mail is not set up.
+
 ## 6. How the score works (short)
 
 A day's **efficiency score** (0–100) is made from four parts. The standard weights are activity 35, attendance 25, tasks 25 and posture 15; the Super Admin can change them in

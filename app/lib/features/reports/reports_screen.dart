@@ -51,6 +51,32 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     _reload();
   }
 
+  Future<void> _weekly() async {
+    try {
+      final result = await ref.read(reportsApiProvider).sendWeekly();
+      if (!mounted) return;
+      final sent = result['sent'] == true;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(sent ? 'Sent to ${result['to']}' : 'E-mail is not set up yet'),
+          content: SizedBox(
+            width: 460,
+            child: SingleChildScrollView(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                if (!sent) const Padding(padding: EdgeInsets.only(bottom: 12), child: Text('Nothing was sent. This is what the e-mail will say:')),
+                SelectableText('${result['text']}'),
+              ]),
+            ),
+          ),
+          actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+        ),
+      );
+    } catch (e) {
+      if (mounted) showMessage(context, friendlyError(e), error: true);
+    }
+  }
+
   Future<void> _export(String format) async {
     setState(() => _exporting = format);
     try {
@@ -78,7 +104,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const PageHeader(title: 'Reports', subtitle: 'Performance, employees, attendance, tasks and posture, as PDF, Excel or CSV'),
+        PageHeader(
+          title: 'Reports',
+          subtitle: 'Performance, employees, attendance, tasks and posture, as PDF, Excel or CSV',
+          actions: [
+            if (me.can(Perm.reportsView))
+              OutlinedButton.icon(onPressed: _weekly, icon: const Icon(Icons.mail_outline, size: 18), label: const Text('E-mail me the weekly summary')),
+          ],
+        ),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final e in reportKinds.entries)

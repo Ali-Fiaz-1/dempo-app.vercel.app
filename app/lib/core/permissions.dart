@@ -34,6 +34,7 @@ class Perm {
   static const teamsView = 'teams.view';
   static const meetingsCreate = 'meetings.create';
   static const meetingsView = 'meetings.view';
+  static const recognitionGive = 'recognition.give';
 
   static const anyBranches = [branchesView, branchesManage];
   static const anyEmployees = [employeesView, employeesManage];

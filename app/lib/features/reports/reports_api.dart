@@ -66,6 +66,9 @@ class ReportsApi {
   Future<ReportData> load(String key, ReportFilter f) async =>
       ReportData.fromJson(await _api.get('/reports/$key', query: f.query) as Map<String, dynamic>);
 
+  /// E-mails me last week's summary and returns it: {sent, to, subject, text}.
+  Future<Map<String, dynamic>> sendWeekly() async => await _api.post('/reports/weekly/send-me') as Map<String, dynamic>;
+
   Future<List<int>> export(String key, ReportFilter f, String format) {
     final q = {...f.query, 'format': format}.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent('${e.value}')}').join('&');
     return _api.download('/reports/$key/export?$q');

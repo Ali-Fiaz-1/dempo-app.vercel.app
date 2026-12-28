@@ -20,6 +20,8 @@ import '../features/employees/employees_screen.dart' deferred as employees;
 import '../features/profile/profile_screen.dart';
 import '../features/announcements/announcements_screen.dart';
 import '../features/meetings/meetings_screen.dart';
+import '../features/calendar/calendar_screen.dart';
+import '../features/recognition/recognition_screen.dart';
 import '../features/teams/teams_screen.dart';
 import '../features/face/face_enrolment_screen.dart' deferred as faces;
 import '../features/face/kiosk_screen.dart' deferred as kiosk;
@@ -101,6 +103,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/chat', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('chat'), load: chat.loadLibrary, build: () => chat.ChatScreen()))),
           GoRoute(path: '/games', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('games'), load: games.loadLibrary, build: () => games.GamesScreen()))),
           GoRoute(path: '/meetings', pageBuilder: (_, _) => page(const MeetingsScreen())),
+          GoRoute(path: '/calendar', pageBuilder: (_, _) => page(const CalendarScreen())),
+          GoRoute(path: '/recognition', pageBuilder: (_, _) => page(const RecognitionScreen())),
           GoRoute(path: '/teams', pageBuilder: (_, _) => page(const TeamsScreen())),
           GoRoute(path: '/announcements', pageBuilder: (_, _) => page(const AnnouncementsScreen())),
           GoRoute(path: '/notifications', pageBuilder: (_, _) => page(const NotificationsScreen())),

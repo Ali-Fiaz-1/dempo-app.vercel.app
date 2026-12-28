@@ -46,3 +46,17 @@ class GameScore(UUIDPk, Timestamps, Base):
     game: Mapped[str] = mapped_column(String(20), nullable=False)  # snake | 2048 | memory
     best: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     plays: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
+class Recognition(UUIDPk, Timestamps, Base):
+    """A manager's short praise for an employee, shown on the recognition wall."""
+
+    __tablename__ = "recognitions"
+
+    employee_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("employees.id", ondelete="CASCADE"), index=True, nullable=False)
+    from_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))
+    badge: Mapped[str] = mapped_column(String(20), nullable=False)
+    message: Mapped[str] = mapped_column(String(300), nullable=False)
+
+    employee = relationship("Employee", lazy="joined")
+    from_user = relationship("User", lazy="joined")

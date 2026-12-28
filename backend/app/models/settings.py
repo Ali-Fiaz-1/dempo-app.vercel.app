@@ -40,6 +40,8 @@ class CompanySettings(UUIDPk, Timestamps, Base):
     alert_email_critical: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     games_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)  # the break games (Games page)
 
+    weekly_report_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)  # Monday summary e-mail to managers
+
     # NFR-05: how long per-minute AI results are kept before they are deleted.
     data_retention_days: Mapped[int] = mapped_column(Integer, nullable=False, default=365)
 

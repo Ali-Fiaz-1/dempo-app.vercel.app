@@ -136,6 +136,14 @@ const navSections = [
   ]),
   NavSection('Time', [
     NavItem(
+      label: 'Calendar',
+      path: '/calendar',
+      icon: Icons.calendar_month_outlined,
+      selectedIcon: Icons.calendar_month_rounded,
+      keywords: ['month', 'schedule', 'shift', 'holiday', 'leave', 'meeting', 'due'],
+      description: 'Your shifts, meetings, leave, holidays and task dates.',
+    ),
+    NavItem(
       label: 'Attendance',
       path: '/attendance',
       icon: Icons.fact_check_outlined,
@@ -203,6 +211,14 @@ const navSections = [
       selectedIcon: Icons.forum_rounded,
       keywords: ['message', 'talk', 'colleagues', 'dm'],
       description: 'Chat with everyone, your branch or one colleague.',
+    ),
+    NavItem(
+      label: 'Recognition',
+      path: '/recognition',
+      icon: Icons.emoji_events_outlined,
+      selectedIcon: Icons.emoji_events_rounded,
+      keywords: ['praise', 'award', 'thanks', 'good work', 'badge'],
+      description: 'Praise for good work.',
     ),
     NavItem(
       label: 'Games',

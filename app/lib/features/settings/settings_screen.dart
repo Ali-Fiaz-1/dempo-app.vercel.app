@@ -255,6 +255,18 @@ class _CompanyTabState extends State<_CompanyTab> {
             onChanged: (v) => widget.onSave({'games_enabled': v}, v ? 'Games are on.' : 'Games are off.'),
           ),
         ),
+        const SizedBox(height: 16),
+        SectionCard(
+          title: 'Weekly summary e-mail',
+          subtitle: 'Sent to managers on Monday, shortly after midnight',
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('E-mail managers last week\'s summary'),
+            subtitle: const Text('Attendance, average score, tasks and leave of the people each manager looks after. Needs e-mail to be set up on the server.'),
+            value: widget.settings.weeklyReportEnabled,
+            onChanged: (v) => widget.onSave({'weekly_report_enabled': v}, v ? 'The weekly e-mail is on.' : 'The weekly e-mail is off.'),
+          ),
+        ),
       ],
     );
   }

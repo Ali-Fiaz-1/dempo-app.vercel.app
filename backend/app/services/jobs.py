@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.timeutil import utcnow
 from app.models import AuditLog, CameraSnapshot, Employee, FaceChallenge, Notification, PostureEvent
-from app.services import agent, alerts, audit, scoring
+from app.services import agent, alerts, audit, scoring, weekly_report
 from app.services import attendance_service as att
 from app.services import company_settings as company
 
@@ -75,5 +75,8 @@ def nightly(db: Session) -> dict:
     db.commit()
     purged = purge(db)
     db.commit()
-    return {"day": yesterday.isoformat(), "absent_marked": closed["absent_marked"], "auto_checkouts": closed["auto_checkouts"],
-            "suggestions": len(suggestions), "purged": purged}
+    result = {"day": yesterday.isoformat(), "absent_marked": closed["absent_marked"], "auto_checkouts": closed["auto_checkouts"],
+              "suggestions": len(suggestions), "purged": purged}
+    if att.today_local().weekday() == 0:  # Monday: last week's summary to the managers
+        result["weekly_report"] = weekly_report.send_weekly(db)
+    return result

@@ -4,7 +4,7 @@ import uuid
 from datetime import date, timedelta
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 
 from app.api.deps import DbSession, allowed_branch_ids, require
 from app.api.scope import scoped_employees
@@ -12,7 +12,7 @@ from app.core.permissions import P
 from app.models import Branch, Employee, User
 from app.schemas.suggestion import ReportOut
 from app.services import attendance_service as att
-from app.services import audit, export, reports
+from app.services import audit, email, export, reports, weekly_report
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
@@ -43,6 +43,15 @@ def _prepare(db, user: User, start: date | None, end: date | None, branch_id: uu
 def _table(db, user, key, start, end, branch_id, employee_id, kind):
     employees, start, end, label = _prepare(db, user, start, end, branch_id)
     return reports.build(db, key, employees, start, end, scope_label=label, employee_id=employee_id, kind=kind)
+
+
+@router.post("/weekly/send-me", summary="E-mail me this week's summary now (also shows the text)")
+def send_my_weekly(user: Annotated[User, Depends(require(P.REPORTS_VIEW))], db: DbSession) -> dict:
+    message = weekly_report.build(db, user, *weekly_report.last_week())
+    if message is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "There is nobody to report on yet.")
+    sent = email.send_email(user.email, *message)
+    return {"sent": sent, "to": user.email, "subject": message[0], "text": message[1]}
 
 
 @router.get("/{key}", response_model=ReportOut, summary="One report as a table")

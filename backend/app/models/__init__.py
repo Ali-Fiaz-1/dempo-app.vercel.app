@@ -25,7 +25,7 @@ from app.models.posture import PostureEvent
 from app.models.push import PushSubscription
 from app.models.score import DailyScore, ScoreRule
 from app.models.settings import CompanySettings
-from app.models.social import ChatAttachment, ChatMessage, GameScore
+from app.models.social import ChatAttachment, ChatMessage, GameScore, Recognition
 from app.models.suggestion import Suggestion, Webhook
 from app.models.task import Task, TaskAttachment, TaskComment
 from app.models.team import Team, TeamMember
@@ -34,6 +34,7 @@ from app.models.user import RefreshToken, Role, User
 from app.models.view_session import ViewSession
 
 __all__ = [
+    "Recognition",
     "Alert", "Announcement", "Attendance", "AuditLog", "Branch", "Camera", "CameraSnapshot",
     "CameraStatusChange", "CameraViewLog", "ChatAttachment", "ChatMessage", "CompanySettings",
     "CorrectionRequest", "DailyScore", "Department", "Document", "Employee", "FaceChallenge", "FaceProfile", "GameScore", "Holiday", "LeavePolicy",

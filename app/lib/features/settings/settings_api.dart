@@ -24,6 +24,7 @@ class CompanySettings {
         alertOverworkMinutes = j['alert_overwork_minutes'] as int,
         alertEmailCritical = j['alert_email_critical'] as bool,
         gamesEnabled = j['games_enabled'] as bool? ?? true,
+        weeklyReportEnabled = j['weekly_report_enabled'] as bool? ?? false,
         retentionDays = j['data_retention_days'] as int,
         noticeText = j['monitoring_notice_text'] as String?,
         defaultNotice = j['default_monitoring_notice'] as String? ?? '',
@@ -48,6 +49,7 @@ class CompanySettings {
   final int alertOverworkMinutes;
   final bool alertEmailCritical;
   final bool gamesEnabled;
+  final bool weeklyReportEnabled;
   final int retentionDays;
   final String? noticeText;
   final String defaultNotice;
