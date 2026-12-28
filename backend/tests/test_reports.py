@@ -226,3 +226,27 @@ def test_timesheet_counts_days_hours_and_overtime(client, admin, db, hira):
     # the export has the same rows
     csv_text = client.get(f"{API}/reports/timesheet/export", params={**params, "format": "csv"}, headers=admin).content.decode("utf-8-sig")
     assert len(csv_text.strip().splitlines()) == 2
+
+
+# ---------------------------------------------------------------- speed: pages must not ask the database once per day or per person
+def test_common_pages_stay_within_a_query_budget(client, admin, employee):
+    from sqlalchemy import event
+    from sqlalchemy.engine import Engine
+
+    from tests.helpers import API
+
+    count = [0]
+
+    def seen(*_args):
+        count[0] += 1
+
+    for path, who in (("/reports/performance", admin), ("/dashboard/me", employee), ("/scores/me", employee)):
+        client.get(f"{API}{path}", headers=who)  # the first view may still be calculating scores
+    event.listen(Engine, "before_cursor_execute", seen)
+    try:
+        for path, who, budget in (("/reports/performance", admin, 60), ("/dashboard/me", employee, 30), ("/scores/me", employee, 15)):
+            count[0] = 0
+            assert client.get(f"{API}{path}", headers=who).status_code == 200
+            assert count[0] <= budget, f"{path} now needs {count[0]} queries"
+    finally:
+        event.remove(Engine, "before_cursor_execute", seen)

@@ -182,7 +182,8 @@ def _performance(db, employees, start, end, kind) -> Table:
     facts = {"people": len(rows), "days": sum(r[3] for r in rows), "average": _avg([a for _, a, _ in avgs]),
              "best": (rows[0][1], rows[0][4]) if rows else None, "worst": (rows[-1][1], rows[-1][4]) if rows else None,
              "low": sum(1 for r in rows if r[4] < rules.low_performer_below)}
-    late = sum(1 for e in employees for a in _records(db, [e], start, end)[e.id] if a.late_minutes > 0)
+    records = _records(db, employees, start, end)  # one query for everybody
+    late = sum(1 for e in employees for a in records[e.id] if a.late_minutes > 0)
     facts["late"] = late
     return Table("", "", ["Code", "Employee", "Branch", "Days scored", "Average", "Band", "Attendance", "Active time", "Posture", "Tasks",
                           "Lowest day", "Highest day", "Trend", "Expected in 7 days"], rows, summary=agent.summarise("Performance", facts))

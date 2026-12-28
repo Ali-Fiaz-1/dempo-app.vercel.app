@@ -228,10 +228,15 @@ def is_working_day(branch: Branch, day: date) -> bool:
 
 
 def _roster(session: Session, day: date) -> dict:
-    """{employee_id: shift_id or None} planned for a day. Read once per day and kept for the life of the session."""
+    """{employee_id: shift_id or None} planned for a day. Read a month each side at a time (pages walk through many days) and kept for the session."""
     cache = session.info.setdefault("roster", {})
     if day not in cache:
-        cache[day] = {r.employee_id: r.shift_id for r in session.scalars(select(RosterEntry).where(RosterEntry.work_date == day))}
+        first, last = day - timedelta(days=31), day + timedelta(days=31)
+        fresh: dict = {first + timedelta(days=i): {} for i in range((last - first).days + 1)}
+        for r in session.scalars(select(RosterEntry).where(RosterEntry.work_date >= first, RosterEntry.work_date <= last)):
+            fresh[r.work_date][r.employee_id] = r.shift_id
+        for d, planned in fresh.items():
+            cache.setdefault(d, planned)
     return cache[day]
 
 

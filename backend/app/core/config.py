@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     assistant_model: str = "claude-sonnet-5-5"
     # Free engine: a Google AI Studio key (no card). The free tier may let Google use the text to improve its products: demo data only.
     gemini_api_key: str | None = None
+    notification_sync_seconds: int = 30  # how often the bell poll also creates due reminders
     assistant_gemini_model: str = "gemini-flash-latest"
     assistant_gemini_fallback_model: str = "gemini-flash-lite-latest"  # used when the first one is busy or over its limit
     assistant_provider: str = "auto"  # auto = Claude if its key is set, else Gemini if its key is set, else the built-in guide; or claude | gemini | guide

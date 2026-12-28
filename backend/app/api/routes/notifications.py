@@ -1,5 +1,6 @@
 """Notification centre (ALRT-09): All, Unread, Alerts and Reminders tabs, unread counter, mark as read."""
 
+import time
 import uuid
 from typing import Annotated, Literal
 
@@ -9,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUser, DbSession, require
+from app.core.config import settings
 from app.core.permissions import P
 from app.models import Notification, User
 from app.schemas.common import Page
@@ -21,6 +23,9 @@ router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
 Tab = Literal["all", "unread", "alerts", "reminders"]
 TAB_CATEGORY = {"alerts": "alert", "reminders": "reminder"}
+
+
+_last_sync: dict = {}  # user id -> when the bell last ran the housekeeping (per server process)
 
 
 def _sync(db: Session, user: User) -> None:
@@ -58,7 +63,10 @@ def list_notifications(
 @router.get("/unread-count", response_model=UnreadCount, summary="Unread counter for the bell icon (poll every 10 s)")
 def unread_count(user: CurrentUser, db: DbSession) -> UnreadCount:
     jobs.tick_if_due(db)
-    _sync(db, user)
+    # The bell asks every 10 s. Creating due reminders is many queries, so it runs less often; the count itself is always live.
+    if time.monotonic() - _last_sync.get(user.id, -1e9) >= settings.notification_sync_seconds:
+        _last_sync[user.id] = time.monotonic()
+        _sync(db, user)
     rows = dict(db.execute(
         select(Notification.category, func.count()).where(Notification.user_id == user.id, Notification.read_at.is_(None)).group_by(Notification.category)
     ).all())
