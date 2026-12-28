@@ -301,3 +301,9 @@ def test_a_busy_gemini_model_is_replaced_by_the_lighter_one(client, employee, mo
     out = ask(client, employee, "how do I request leave").json()
     assert out["mode"] == "gemini" and out["answer"] == "Open Leave."
     assert len(urls) == 2 and settings.assistant_gemini_fallback_model in urls[1]
+
+
+def test_page_addresses_are_removed_from_model_answers(client, employee, monkeypatch):
+    monkeypatch.setattr(settings, "anthropic_api_key", "sk-test")
+    mock_claude(monkeypatch, '{"answer": "Open the Activity history page (/audit). Page: /tasks", "actions": []}')
+    assert ask(client, employee, "history").json()["answer"] == "Open the Activity history page."

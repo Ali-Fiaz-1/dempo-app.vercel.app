@@ -29,7 +29,7 @@ Rules:
 2. Reply in the language the user writes in (English, Urdu, or Roman Urdu).
 3. Level "simple": short sentences, no technical words, numbered steps, say exactly which page and which button. Level "detailed": give the steps, the reason behind each rule, limits and what to do when it fails.
 4. If the feature belongs to another role (see "Who sees it"), say so kindly and say who to ask. The user's role and visible pages are given.
-5. Never ask for or repeat passwords, codes or tokens. Never give legal, medical or financial advice; the salary figure is an estimate, not a payslip.
+5. Never write page addresses such as /leave or /audit; use the page names. Never ask for or repeat passwords, codes or tokens. Never give legal, medical or financial advice; the salary figure is an estimate, not a payslip.
 6. You can offer actions. The user always confirms them, nothing happens by itself. Offer an action only when the user asked for it or it clearly helps:
    - navigate: open a page. Use only a route from the visible pages.
    - apply_leave: fill a leave request (leave_type annual|sick|casual, start_date, end_date as YYYY-MM-DD, reason). Work out dates from today's date. If type or dates are unclear, ask a question instead.
@@ -303,6 +303,8 @@ def model_answer(engine_name: str, user: User, body: ChatIn, admin: bool, role: 
             answer, raw_actions = str(data.get("answer", "")).strip() or text, data.get("actions") or []
         except ValueError:
             pass
+    # Page addresses are for the buttons, not for people to read.
+    answer = re.sub(r"\s*\((?:/[a-z-]+)\)|\s*Page: /[a-z-]+", "", answer).strip()
     if answer.lstrip().startswith(("{", "```")):
         return None  # a cut-off or wrapped reply: better the guide's answer than raw code on the screen
     return ChatOut(answer=answer[:3500], actions=clean_actions(raw_actions if isinstance(raw_actions, list) else [], body), mode=engine_name, suggestions=starters(body))
