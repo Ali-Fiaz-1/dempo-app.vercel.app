@@ -258,17 +258,23 @@ def call_model(engine_name: str, system: str, messages: list[dict]) -> str | Non
             )
             response.raise_for_status()
             return "".join(part.get("text", "") for part in response.json().get("content", []) if part.get("type") == "text").strip()
-        response = httpx.post(
-            GEMINI.format(model=settings.assistant_gemini_model), timeout=24,
-            headers={"x-goog-api-key": settings.gemini_api_key or "", "content-type": "application/json"},
-            json={
-                "systemInstruction": {"parts": [{"text": system}]},
-                "contents": [{"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["content"]}]} for m in messages],
-                # Gemini counts its thinking in this limit, so a small one cuts the answer off.
-                "generationConfig": {"maxOutputTokens": 4000, "temperature": 0.2, "responseMimeType": "application/json"},
-            },
-        )
-        response.raise_for_status()
+        payload = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["content"]}]} for m in messages],
+            # Gemini counts its thinking in this limit, so a small one cuts the answer off.
+            "generationConfig": {"maxOutputTokens": 4000, "temperature": 0.2, "responseMimeType": "application/json"},
+        }
+        models = list(dict.fromkeys(m for m in (settings.assistant_gemini_model, settings.assistant_gemini_fallback_model) if m))
+        for number, model in enumerate(models, 1):
+            try:
+                response = httpx.post(GEMINI.format(model=model), timeout=15, headers={"x-goog-api-key": settings.gemini_api_key or "", "content-type": "application/json"}, json=payload)
+                response.raise_for_status()
+                break
+            except httpx.HTTPError as error:
+                busy = not isinstance(error, httpx.HTTPStatusError) or error.response.status_code in (429, 500, 502, 503, 504)
+                if not busy or number == len(models):
+                    raise
+                log.warning("gemini model %s is busy, trying the next one", model)
         parts = response.json()["candidates"][0]["content"]["parts"]
         return "".join(p.get("text", "") for p in parts).strip()
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as error:

@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     # Free engine: a Google AI Studio key (no card). The free tier may let Google use the text to improve its products: demo data only.
     gemini_api_key: str | None = None
     assistant_gemini_model: str = "gemini-flash-latest"
+    assistant_gemini_fallback_model: str = "gemini-flash-lite-latest"  # used when the first one is busy or over its limit
     assistant_provider: str = "auto"  # auto = Claude if its key is set, else Gemini if its key is set, else the built-in guide; or claude | gemini | guide
     assistant_per_hour: int = 30  # questions one person may ask per hour (keeps the bill predictable)
     ai_service_token: str | None = None  # the AI service sends posture events with this token (POST-06)

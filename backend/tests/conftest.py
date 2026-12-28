@@ -4,6 +4,9 @@ import os
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ.setdefault("SEED_PASSWORD", "Dempo@12345")
+# Tests never use real keys from a .env file: no outside calls, same results on every computer.
+os.environ["GEMINI_API_KEY"] = ""
+os.environ["ANTHROPIC_API_KEY"] = ""
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

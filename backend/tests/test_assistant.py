@@ -283,3 +283,21 @@ def test_a_cut_off_model_reply_is_not_shown_as_code(client, employee, monkeypatc
     mock_claude(monkeypatch, '{"answer": "Open the Leave pa')
     out = ask(client, employee, "how do I request leave").json()
     assert out["mode"] == "guide" and "{" not in out["answer"]
+
+
+def test_a_busy_gemini_model_is_replaced_by_the_lighter_one(client, employee, monkeypatch):
+    monkeypatch.setattr(settings, "anthropic_api_key", None)
+    monkeypatch.setattr(settings, "gemini_api_key", "g-test")
+    urls = []
+
+    def post(url, **kw):
+        urls.append(url)
+        if len(urls) == 1:
+            return httpx.Response(503, request=httpx.Request("POST", url))
+        body = {"candidates": [{"content": {"parts": [{"text": '{"answer": "Open Leave.", "actions": []}'}]}}]}
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(engine.httpx, "post", post)
+    out = ask(client, employee, "how do I request leave").json()
+    assert out["mode"] == "gemini" and out["answer"] == "Open Leave."
+    assert len(urls) == 2 and settings.assistant_gemini_fallback_model in urls[1]
