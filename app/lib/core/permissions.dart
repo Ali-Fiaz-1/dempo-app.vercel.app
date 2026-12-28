@@ -30,6 +30,8 @@ class Perm {
   static const alertsSelf = 'alerts.self';
   static const announcementsManage = 'announcements.manage';
   static const announcementsView = 'announcements.view';
+  static const teamsManage = 'teams.manage';
+  static const teamsView = 'teams.view';
 
   static const anyBranches = [branchesView, branchesManage];
   static const anyEmployees = [employeesView, employeesManage];
@@ -37,6 +39,7 @@ class Perm {
   static const anyAttendance = [attendanceManage, attendanceApprove, attendanceSelf];
   static const anyLeave = [attendanceSelf, attendanceApprove, attendanceManage];
   static const anyTasks = [tasksManage, tasksView, tasksSelf];
+  static const anyTeams = [teamsView, teamsManage];
   static const anyAnnouncements = [announcementsView, announcementsManage];
   static const anyCameras = [camerasView, camerasManage];
   static const anyScores = [scoresView, scoresSelf];

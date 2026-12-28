@@ -148,6 +148,7 @@ class _RolesTabState extends ConsumerState<RolesTab> {
           segments: const [
             ButtonSegment(value: 'all', label: Text('All branches')),
             ButtonSegment(value: 'branch', label: Text('Own branch')),
+            ButtonSegment(value: 'team', label: Text('Own team')),
             ButtonSegment(value: 'self', label: Text('Own records')),
           ],
           selected: {_scope},

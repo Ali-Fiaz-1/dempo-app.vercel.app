@@ -19,6 +19,7 @@ import '../features/dashboard/dashboard_screen.dart';
 import '../features/employees/employees_screen.dart' deferred as employees;
 import '../features/profile/profile_screen.dart';
 import '../features/announcements/announcements_screen.dart';
+import '../features/teams/teams_screen.dart';
 import '../features/face/face_enrolment_screen.dart' deferred as faces;
 import '../features/face/kiosk_screen.dart' deferred as kiosk;
 import '../features/monitoring/cameras_screen.dart' deferred as cameras;
@@ -98,6 +99,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/wallet', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('wallet'), load: wallet.loadLibrary, build: () => wallet.WalletScreen()))),
           GoRoute(path: '/chat', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('chat'), load: chat.loadLibrary, build: () => chat.ChatScreen()))),
           GoRoute(path: '/games', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('games'), load: games.loadLibrary, build: () => games.GamesScreen()))),
+          GoRoute(path: '/teams', pageBuilder: (_, _) => page(const TeamsScreen())),
           GoRoute(path: '/announcements', pageBuilder: (_, _) => page(const AnnouncementsScreen())),
           GoRoute(path: '/notifications', pageBuilder: (_, _) => page(const NotificationsScreen())),
           GoRoute(path: '/audit', pageBuilder: (_, _) => page(LazyPage(key: const ValueKey('audit'), load: audit.loadLibrary, build: () => audit.AuditScreen()))),

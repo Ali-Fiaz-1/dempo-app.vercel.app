@@ -40,6 +40,7 @@ from app.api.routes import (
     suggestions,
     system,
     tasks,
+    teams,
     threshold_profiles,
     users,
     view_sessions,
@@ -105,7 +106,7 @@ for router in (
     face.router, shifts.router, holidays.router, camera_live.router, cameras.router, attendance.router, corrections.router, leave.router, documents.router,
     posture.router, roster.router, wallet.router, chat.router, games.router, assistant.router,
     tasks.router, announcements.router, notifications.router, live.router, view_sessions.router, threshold_profiles.router,
-    scores.router, alerts.router, reports.router, suggestions.router, push.router, photos.router, system.router, misc.router,
+    teams.router, scores.router, alerts.router, reports.router, suggestions.router, push.router, photos.router, system.router, misc.router,
 ):
     app.include_router(router, prefix=settings.api_prefix)
 

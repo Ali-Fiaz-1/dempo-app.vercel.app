@@ -27,7 +27,7 @@ def empty_db():
 
 def test_first_admin_can_sign_in_on_an_empty_system(empty_db):
     create_admin(empty_db, " Owner@Company.com ", "Owner", PASSWORD)
-    assert empty_db.scalar(select(func.count()).select_from(Role)) == 4
+    assert empty_db.scalar(select(func.count()).select_from(Role)) == 5
     assert empty_db.scalar(select(func.count()).select_from(Branch)) == 0  # no demo data
     assert empty_db.scalar(select(func.count()).select_from(Employee)) == 0
     assert empty_db.scalar(select(AuditLog.action)) == "user_created"

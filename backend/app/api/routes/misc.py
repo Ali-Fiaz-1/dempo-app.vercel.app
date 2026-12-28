@@ -65,6 +65,10 @@ def dashboard_summary(user: CurrentUser, db: DbSession) -> DashboardSummary:
     dep_q = select(func.count()).select_from(Department)
     if scope == Scope.SELF:
         emp_q = emp_q.where(Employee.user_id == user.id)
+    elif scope == Scope.TEAM:
+        from app.api.scope import limit_to_scope
+
+        emp_q = limit_to_scope(emp_q, user)
     elif allowed is not None:
         emp_q = emp_q.where(Employee.branch_id.in_(allowed))
     if allowed is not None:

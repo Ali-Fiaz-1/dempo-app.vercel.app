@@ -1,7 +1,7 @@
 # DEMPO user manual
 
 DEMPO shows who is at work, how the day is going and how each person is doing. This manual is for everyday users. The setup and server
-side is in `ADMIN-GUIDE.md`. What you see depends on your role: **Employee**, **Branch Manager**, **HR Manager** or **Super Admin**.
+side is in `ADMIN-GUIDE.md`. What you see depends on your role: **Employee**, **Team Lead**, **Branch Manager**, **HR Manager** or **Super Admin**.
 
 ## 1. Getting started
 
@@ -73,6 +73,12 @@ You see only your own branch. In addition to everything an employee has:
   *Check now* runs the rules immediately; they also run every night. Each employee also has a short **score forecast**.
 - **Check-in desk** — a face check-in screen for a tablet at the door (HR and the Super Admin have it too).
 - **Reports** — Performance, Employee, Attendance, Tasks, Posture, Posture log and Branch comparison for a period, as PDF, Excel or CSV.
+
+## 3b. Team Lead
+
+A Team Lead sees only the people of the teams they lead, nobody else in the branch. HR, a Branch Manager or the Super Admin makes a team under **Teams**
+(name, branch, lead, people); a Super Admin gives the person the Team Lead role first. A lead can see attendance, tasks, scores, reports and alerts of their team,
+approve their leave and corrections and create tasks for them. An inactive team gives its lead no access.
 
 ## 4. HR Manager
 

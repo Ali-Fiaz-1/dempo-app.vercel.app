@@ -3,6 +3,7 @@
 Each role has a *scope* that limits which records it can see:
   all    -> every branch
   branch -> only the user's own branch
+  team   -> the employees of the teams the user leads (and the user's own records)
   self   -> only the user's own records
 The Super Admin can change role permissions later (AUTH-10).
 """
@@ -13,6 +14,7 @@ from enum import StrEnum
 class Scope(StrEnum):
     ALL = "all"
     BRANCH = "branch"
+    TEAM = "team"
     SELF = "self"
 
 
@@ -48,6 +50,8 @@ class P(StrEnum):
     ALERTS_SELF = "alerts.self"
     ANNOUNCEMENTS_MANAGE = "announcements.manage"
     ANNOUNCEMENTS_VIEW = "announcements.view"
+    TEAMS_MANAGE = "teams.manage"  # create teams, choose the lead and the members
+    TEAMS_VIEW = "teams.view"
 
 
 ALL_PERMISSIONS: list[str] = [p.value for p in P]
@@ -57,6 +61,7 @@ class RoleKey(StrEnum):
     SUPER_ADMIN = "super_admin"
     BRANCH_MANAGER = "branch_manager"
     HR_MANAGER = "hr_manager"
+    TEAM_LEAD = "team_lead"
     EMPLOYEE = "employee"
 
 
@@ -76,7 +81,7 @@ DEFAULT_ROLES: dict[str, dict] = {
             P.ATTENDANCE_MANAGE, P.ATTENDANCE_APPROVE, P.ATTENDANCE_SELF,
             P.TASKS_MANAGE, P.TASKS_VIEW, P.MONITORING_VIEW, P.SCORES_VIEW,
             P.REPORTS_VIEW, P.AI_VIEW, P.ALERTS_VIEW,
-            P.ANNOUNCEMENTS_MANAGE, P.ANNOUNCEMENTS_VIEW,
+            P.ANNOUNCEMENTS_MANAGE, P.ANNOUNCEMENTS_VIEW, P.TEAMS_MANAGE, P.TEAMS_VIEW,
         ],
     },
     RoleKey.HR_MANAGER: {
@@ -88,7 +93,17 @@ DEFAULT_ROLES: dict[str, dict] = {
             P.EMPLOYEES_MANAGE, P.EMPLOYEES_VIEW, P.ATTENDANCE_SETTINGS,
             P.ATTENDANCE_MANAGE, P.ATTENDANCE_APPROVE, P.ATTENDANCE_SELF, P.TASKS_VIEW, P.SCORES_VIEW,
             P.REPORTS_VIEW, P.AI_VIEW, P.ALERTS_VIEW,
-            P.ANNOUNCEMENTS_MANAGE, P.ANNOUNCEMENTS_VIEW,
+            P.ANNOUNCEMENTS_MANAGE, P.ANNOUNCEMENTS_VIEW, P.TEAMS_MANAGE, P.TEAMS_VIEW,
+        ],
+    },
+    RoleKey.TEAM_LEAD: {
+        "name": "Team Lead",
+        "description": "Leads one or more teams: sees and guides only the people in those teams.",
+        "scope": Scope.TEAM,
+        "permissions": [
+            P.EMPLOYEES_VIEW, P.ATTENDANCE_MANAGE, P.ATTENDANCE_APPROVE, P.ATTENDANCE_SELF,
+            P.TASKS_MANAGE, P.TASKS_VIEW, P.MONITORING_VIEW, P.SCORES_VIEW, P.REPORTS_VIEW,
+            P.ALERTS_VIEW, P.ANNOUNCEMENTS_VIEW, P.TEAMS_VIEW,
         ],
     },
     RoleKey.EMPLOYEE: {

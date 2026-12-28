@@ -10,10 +10,10 @@ HR Managers and Super Admins. HR Managers see only the Accounts tab and can work
 ### HR Manager
 - Open Accounts & access. Use "Search name or email", the Role filter (All roles or one role) and the Status filter (All, Active, Deactivated). Use the arrows at the bottom to change page.
 - Each row shows the name, email, last sign-in, role, branch, a status chip, and a "2-step" badge if two-step sign-in is on.
-- Add an account: click Add account. Fill Full name, Work email, Mobile number (optional), Role (only Employee is offered) and Branch. Click "Create & invite". The person gets an email with a link to set their own password. The link works for 48 hours.
+- Add an account: click Add account. Fill Full name, Work email, Mobile number (optional), Role (only Employee is offered) and Branch. DEMPO then shows a temporary password once (or type your own in "Temporary password"). Give it to the person yourself. Click "Create & invite": an activation link is e-mailed, which works once, for 24 hours, only for that e-mail address. The person opens it, enters the temporary password, chooses their own password and connects Google Authenticator. Every later sign-in asks for a 6-digit code.
 - Edit an account: click the three-dot menu on the row, then Edit, then Save.
 - Deactivate: three-dot menu, then Deactivate. The person is signed out everywhere. Choose Reactivate to let them in again.
-- "Resend set-password email" shows for people who have not set a password yet.
+- "Resend activation link" and "New temporary password + link" show for people who have not activated their account yet (the link expires after 24 hours).
 - You cannot turn off two-step sign-in. Ask the Super Admin.
 ### Super Admin
 - Everything the HR Manager can do, but for all roles. In Add account you can choose any role. A Super Admin account has no branch.

@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 from app.schemas.auth import RoleOut
 
-ScopeName = Literal["all", "branch", "self"]
+ScopeName = Literal["all", "branch", "team", "self"]
 
 
 class RoleDetail(RoleOut):

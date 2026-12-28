@@ -10,7 +10,7 @@ def roles_by_key(client, headers):
 
 def test_roles_and_permission_list(client, admin, hr, employee):
     roles = roles_by_key(client, admin)
-    assert set(roles) == {"super_admin", "branch_manager", "hr_manager", "employee"}
+    assert set(roles) == {"super_admin", "branch_manager", "hr_manager", "team_lead", "employee"}
     assert roles["employee"]["user_count"] == 1
     assert "users.view" in roles["hr_manager"]["permissions"]  # new permissions reach the built-in roles
     groups = {g["area"]: g["permissions"] for g in client.get(f"{API}/roles/permissions", headers=admin).json()}
@@ -84,4 +84,4 @@ def test_custom_role_edit_and_delete(client, admin):
     assert client.delete(f"{API}/roles/{role['id']}", headers=admin).status_code == 409  # still in use
     client.patch(f"{API}/users/{target['id']}", json={"role_key": "employee"}, headers=admin)
     assert client.delete(f"{API}/roles/{role['id']}", headers=admin).status_code == 204
-    assert client.get(f"{API}/roles", headers=admin).json().__len__() == 4
+    assert client.get(f"{API}/roles", headers=admin).json().__len__() == 5

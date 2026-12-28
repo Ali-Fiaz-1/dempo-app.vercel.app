@@ -144,6 +144,12 @@ def visible_to(user: User, query):
     from app.core.permissions import P
 
     if has_permission(user, P.ALERTS_VIEW):
+        from app.api.deps import user_scope
+        from app.api.scope import led_team_member_ids
+        from app.core.permissions import Scope
+
+        if user_scope(user) == Scope.TEAM:
+            return query.where(Alert.employee_id.in_(led_team_member_ids(user)))
         allowed = allowed_branch_ids(user)
         return query if allowed is None else query.where(Alert.branch_id.in_(allowed))
     if user.employee is None:

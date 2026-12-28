@@ -101,6 +101,10 @@ def list_events(
     query = select(PostureEvent)
     if user_scope(user) == Scope.SELF:  # employees see only their own results (privacy)
         query = query.join(Employee, PostureEvent.employee_id == Employee.id).where(Employee.user_id == user.id)
+    elif user_scope(user) == Scope.TEAM:  # a team lead sees the results of their team only
+        from app.api.scope import led_team_member_ids
+
+        query = query.where(PostureEvent.employee_id.in_(led_team_member_ids(user)))
     else:
         allowed = allowed_branch_ids(user)
         if allowed is not None:

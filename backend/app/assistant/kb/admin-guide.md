@@ -20,8 +20,8 @@ departments, shifts, holidays and employees. This is the full order, including w
 
 ## 2. Users, roles and branch limits
 
-Four roles: Super Admin (everything), HR Manager (all branches, people and attendance, no live monitoring), Branch Manager (own branch only),
-Employee (own data only). Every request is checked on the server, including the branch limit, so a manager can never read another
+Five roles: Super Admin (everything), HR Manager (all branches, people and attendance, no live monitoring), Branch Manager (own branch only),
+Team Lead (only the people of the teams they lead; made under *Teams*, role given by a Super Admin), Employee (own data only). Every request is checked on the server, including the branch limit, so a manager can never read another
 branch even by changing the address. Under *Accounts & access* a Super Admin can add roles and change what a role may do and can **deactivate** a user (refused at login,
 records kept) and **reactivate** later. HR can create Employee accounts only. **Keep at least two Super Admins.**
 

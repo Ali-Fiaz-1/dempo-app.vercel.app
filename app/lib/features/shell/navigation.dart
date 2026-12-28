@@ -100,6 +100,15 @@ const navSections = [
       keywords: ['staff', 'team', 'people', 'documents'],
     ),
     NavItem(
+      label: 'Teams',
+      path: '/teams',
+      icon: Icons.diversity_3_outlined,
+      selectedIcon: Icons.diversity_3_rounded,
+      permissions: Perm.anyTeams,
+      keywords: ['group', 'lead', 'team lead', 'members'],
+      description: 'Teams with a lead; a Team Lead sees only their own team.',
+    ),
+    NavItem(
       label: 'Branches',
       path: '/branches',
       icon: Icons.apartment_outlined,

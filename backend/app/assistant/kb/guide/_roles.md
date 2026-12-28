@@ -1,6 +1,6 @@
 # Roles and what each can do (/roles)
 ## What it is for
-Explains the four roles in DEMPO, which pages each sees in the menu, and what each can and cannot do. These are the standard settings; the Super Admin can change role permissions in Accounts & access.
+Explains the roles in DEMPO (Employee, Team Lead, Branch Manager, HR Manager, Super Admin), which pages each sees in the menu, and what each can and cannot do. These are the standard settings; the Super Admin can change role permissions in Accounts & access.
 ## What each role can do
 ### Employee
 - Sees only their own records. Menu: Dashboard, Attendance, Leave, Tasks, My Wallet, Team chat, Games, Announcements, My webcam, Alerts, Scores, Reports, Notifications and My profile.
@@ -12,6 +12,9 @@ Explains the four roles in DEMPO, which pages each sees in the menu, and what ea
 - Can watch the live board and the office TV, ask an employee to view their screen or webcam (the employee must accept), see cameras and areas of the branch, manage attendance and approve leave and corrections, create and review tasks, write announcements, and mark alerts as seen.
 - Can use the Check-in desk for face check-in.
 - Cannot change cameras, settings, users, shifts and holidays, and cannot see other branches. Has no My webcam and no activity history.
+### Team Lead
+- Sees only the people of the teams they lead (a Super Admin gives the role, HR or a Branch Manager makes the team). Menu: Dashboard, Teams, Employees, Attendance, Leave, Tasks, Alerts, Scores, Reports and the shared pages.
+- Can see attendance, tasks, scores, reports and alerts of their team, approve their leave and corrections, and create tasks for them. Cannot see other people in the branch, cameras, settings or users.
 ### HR Manager
 - Sees all branches. Menu: Dashboard, Employees, Branches, Register faces, Accounts & access, Attendance, Check-in desk, Leave, Shifts & holidays, Tasks, My Wallet, Team chat, Games, Announcements, Alerts, Suggestions, Scores, Reports, Notifications and My profile.
 - Can manage employee records, create Employee accounts, deactivate users, manage attendance, leave, shifts and holidays, and write announcements. Can delete public chat messages.

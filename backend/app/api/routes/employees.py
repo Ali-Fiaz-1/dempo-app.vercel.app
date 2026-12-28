@@ -9,8 +9,9 @@ from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from app.api.deps import CurrentUser, DbSession, allowed_branch_ids, ensure_branch_access, has_permission, require, user_scope
-from app.core.permissions import P, Scope
+from app.api.deps import CurrentUser, DbSession, ensure_branch_access, has_permission, require
+from app.api.scope import scoped_employees
+from app.core.permissions import P
 from app.core.security import decrypt_value, encrypt_value
 from app.models import Branch, Department, Employee, Shift, User
 from app.schemas.common import Page
@@ -51,13 +52,7 @@ def _to_out(employee: Employee, viewer: User) -> EmployeeOut:
 
 
 def _scoped_query(user: User):
-    query = select(Employee)
-    if user_scope(user) == Scope.SELF:
-        return query.where(Employee.user_id == user.id)
-    allowed = allowed_branch_ids(user)
-    if allowed is not None:
-        query = query.where(Employee.branch_id.in_(allowed))
-    return query
+    return scoped_employees(user)
 
 
 def _get_visible(db: Session, user: User, employee_id: uuid.UUID) -> Employee:
