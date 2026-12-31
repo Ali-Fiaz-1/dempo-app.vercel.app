@@ -207,15 +207,6 @@ def restricted_zone(db: Session, camera, zone, people: int, at: datetime) -> boo
     return alert is not None
 
 
-def face_mismatch(db: Session, employee: Employee) -> None:
-    raise_alert(
-        db, kind="face_mismatch", severity="high", employee=employee, link="/employees",
-        title=f"Face did not match for {employee.full_name}",
-        body="Someone may be trying to check in with another person's account.",
-        recipients=branch_managers(db, employee.branch_id) + admins(db) + hr_staff(db),
-    )
-
-
 def camera_offline(db: Session, camera, recipients: list[User], title: str, body: str) -> None:
     raise_alert(
         db, kind="camera_offline", severity="medium", branch_id=camera.branch_id, entity="camera", entity_id=camera.id,
